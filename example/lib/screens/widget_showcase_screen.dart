@@ -80,6 +80,7 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
   double _settingsVolume = 0.5;
   String _settingsLanguage = 'en';
   int _settingsResetCount = 0;
+  int _quantity = 3;
   int _tabIndex = 0;
   int _coins = 100;
   int _mailBadgeCount = 12;
@@ -8241,6 +8242,20 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                 ),
                               ),
                               _Demo(
+                                label: 'QuantityStepper (hold + / - to repeat)',
+                                child: Center(
+                                  child: QuantityStepper(
+                                    key: const Key('showcaseQuantityStepper'),
+                                    value: _quantity,
+                                    min: 1,
+                                    max: 99,
+                                    semanticLabel: 'Quantity',
+                                    onChanged: (v) =>
+                                        setState(() => _quantity = v),
+                                  ),
+                                ),
+                              ),
+                              _Demo(
                                 label: 'SettingsSection',
                                 child: SettingsSection(
                                   title: 'settings'.tr,
@@ -8248,30 +8263,45 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                     SettingsSwitchTile(
                                       title: 'sound'.tr,
                                       value: _settingsSound,
-                                      onChanged: (v) => setState(() => _settingsSound = v),
+                                      onChanged: (v) =>
+                                          setState(() => _settingsSound = v),
                                     ),
                                     SettingsSliderTile(
                                       title: 'bgm_volume'.tr,
                                       value: _settingsVolume,
-                                      valueLabel: '${(_settingsVolume * 100).round()}%',
-                                      onChanged: (v) => setState(() => _settingsVolume = v),
+                                      valueLabel:
+                                          '${(_settingsVolume * 100).round()}%',
+                                      onChanged: (v) =>
+                                          setState(() => _settingsVolume = v),
                                     ),
                                     SettingsChoiceTile<String>(
                                       title: 'language'.tr,
                                       subtitle: _settingsLanguage.toUpperCase(),
                                       selected: _settingsLanguage,
                                       options: [
-                                        SettingsChoiceOption(value: 'en', label: 'EN'),
-                                        SettingsChoiceOption(value: 'vi', label: 'VI'),
+                                        SettingsChoiceOption(
+                                          value: 'en',
+                                          label: 'EN',
+                                        ),
+                                        SettingsChoiceOption(
+                                          value: 'vi',
+                                          label: 'VI',
+                                        ),
                                       ],
-                                      onSelected: (v) => setState(() => _settingsLanguage = v),
+                                      onSelected: (v) =>
+                                          setState(() => _settingsLanguage = v),
                                     ),
                                     SettingsDangerTile(
-                                      title: 'settings_request_erasure_title'.tr,
-                                      subtitle: 'Demo resets: $_settingsResetCount',
-                                      confirmTitle: 'settings_erasure_dialog_title'.tr,
-                                      confirmMessage: 'settings_erasure_dialog_message'.tr,
-                                      onConfirmed: () => setState(() => _settingsResetCount++),
+                                      title:
+                                          'settings_request_erasure_title'.tr,
+                                      subtitle:
+                                          'Demo resets: $_settingsResetCount',
+                                      confirmTitle:
+                                          'settings_erasure_dialog_title'.tr,
+                                      confirmMessage:
+                                          'settings_erasure_dialog_message'.tr,
+                                      onConfirmed: () =>
+                                          setState(() => _settingsResetCount++),
                                     ),
                                   ],
                                 ),
