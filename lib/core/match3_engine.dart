@@ -1,7 +1,13 @@
 import 'dart:math' as math;
 
+/// Where a [Match3Engine] round stands: `ready` (nothing played yet),
+/// `playing`, `won` (score reached the level goal) or `lost` (moves ran out
+/// first). `won` and `lost` are terminal.
 enum Match3Status { ready, playing, won, lost }
 
+/// A request to swap two board cells, as indexes into the row-major board
+/// (`row * width + column`). The engine rejects a swap that is not between
+/// neighbouring cells or that forms no match.
 class Match3Swap {
   const Match3Swap(this.from, this.to);
 
@@ -9,6 +15,8 @@ class Match3Swap {
   final int to;
 }
 
+/// One level's rules: its 1-based [number], the [scoreGoal] to reach and the
+/// [moves] allowed. [levels] is the default 5-level table.
 class Match3Level {
   const Match3Level({
     required this.number,
@@ -40,6 +48,11 @@ class Match3Level {
   }
 }
 
+/// One round of a cascade after a swap: the [matched] cell indexes that were
+/// cleared, the board before clearing and after gravity and refill, the
+/// [scoreGained], this step's [cascadeIndex] in the chain, and whether the
+/// board had to be [shuffled] because no legal move was left. Collections are
+/// unmodifiable, so a UI can replay the steps to animate them.
 class Match3CascadeStep {
   Match3CascadeStep({
     required Set<int> matched,
@@ -124,6 +137,13 @@ class Match3Config {
   }
 }
 
+/// Pure-Dart match-3 rules engine (no Flutter imports): board generation
+/// without starting matches, swaps, cascades, boosters, scoring, levels and
+/// win/lose ([status]). Board shape and level table come from [config]
+/// ([Match3Config.classic] by default); pass a seeded `Random` for a
+/// reproducible game. The example app's Match-3 Lite screen is the reference
+/// UI. Constructor arguments that cannot describe a valid round (negative
+/// score, bad board) throw `ArgumentError`.
 class Match3Engine {
   Match3Engine({
     Match3Config? config,

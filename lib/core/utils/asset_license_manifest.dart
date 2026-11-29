@@ -123,6 +123,8 @@ class AssetLicenseManifest {
   }
 }
 
+/// Why an asset failed the license check: `missing` entry, `stale` entry,
+/// `incomplete` entry, or a `disallowedLicense` / non-distributable asset.
 enum AssetLicenseIssueKind {
   /// A runtime asset has no manifest entry at all.
   missing,
@@ -139,6 +141,8 @@ enum AssetLicenseIssueKind {
   disallowedLicense,
 }
 
+/// One problem found by [validateAssetLicenses]: its [kind], the asset [path]
+/// and a human-readable [detail].
 class AssetLicenseIssue {
   const AssetLicenseIssue({
     required this.kind,

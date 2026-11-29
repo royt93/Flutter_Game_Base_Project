@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import 'storage_service.dart';
 import 'utils/clamped_clock.dart';
 
+/// Whether a cooldown can be used now (`ready`) or is still counting down
+/// (`running`).
 enum CooldownStatus { ready, running }
 
 /// Immutable point-in-time read of one cooldown's state.

@@ -48,8 +48,11 @@ class DeprecatedApi {
   final String migrationHint;
 }
 
+/// `active`: still within its removal window. `pastGrace`: the current version
+/// has reached the planned removal version, so the API should already be gone.
 enum DeprecationStatus { active, pastGrace }
 
+/// A deprecated [api] together with its [status] for one checked version.
 class DeprecationCheckResult {
   const DeprecationCheckResult({required this.api, required this.status});
 

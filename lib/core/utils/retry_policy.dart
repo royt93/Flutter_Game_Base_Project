@@ -78,6 +78,8 @@ class RetryPolicy {
 /// Why a single attempt/the whole [RetryExecutor.run] call ended the way it
 /// did — passed to `onAttempt` for observability (logging, a debug
 /// overlay, ...).
+/// How one attempt ended: `success`, `retrying` (failed, will try again),
+/// `failedNonRetryable`, `failedExhausted` (out of attempts) or `cancelled`.
 enum RetryOutcome {
   success,
   retrying,
@@ -86,6 +88,9 @@ enum RetryOutcome {
   cancelled,
 }
 
+/// What happened on one attempt of a retried operation: its [attemptNumber],
+/// the [outcome], the [error] if it failed and, when another try is coming,
+/// the [nextDelay].
 class RetryAttemptEvent {
   const RetryAttemptEvent({
     required this.attemptNumber,

@@ -33,6 +33,7 @@ import 'safe_json.dart';
 import 'save_migration_registry.dart';
 import 'sdk_result.dart';
 
+/// Value type of one schema field: `string`, `int`, `double` or `boolean`.
 enum RemoteSchemaFieldType { string, int, double, boolean }
 
 /// One field in one [RemoteSchemaVersion]'s shape.
@@ -51,6 +52,8 @@ class RemoteSchemaVersion {
   final List<RemoteSchemaField> fields;
 }
 
+/// Thrown when a remote schema definition is invalid (bad identifier, no
+/// versions, duplicate or negative version, empty field list).
 class RemoteSchemaCompilerException implements Exception {
   const RemoteSchemaCompilerException(this.message);
   final String message;

@@ -4,6 +4,9 @@ import 'audio_manager.dart';
 import 'haptics.dart';
 import 'storage_service.dart';
 
+/// Named feedback moments (tap, pop, success, warning, chestOpen, coinTick);
+/// each maps to a haptic strength via `hapticLevelForJuicyPreset`, and a game
+/// pairs it with its own sound effect.
 enum JuicyPreset { tap, pop, success, warning, chestOpen, coinTick }
 
 HapticLevel hapticLevelForJuicyPreset(JuicyPreset preset) => switch (preset) {

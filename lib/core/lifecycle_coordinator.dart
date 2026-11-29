@@ -7,12 +7,21 @@ import 'audio_manager.dart';
 import 'debug_log.dart';
 import 'storage_service.dart';
 
+/// App visibility as the coordinator sees it. Everything except `resumed`
+/// (inactive, paused, hidden, detached) counts as `background`.
 enum RoyLifecycleState { foreground, background }
 
+/// What a lifecycle hook is told: the app just went to `background`, or came
+/// back (`resumed`). Only fired when [RoyLifecycleState] actually changes.
 enum RoyLifecycleEvent { background, resumed }
 
+/// A callback registered with [RoyLifecycleCoordinator.registerHook]. Hooks
+/// run one at a time in registration order; one that throws or exceeds
+/// `hookTimeout` is recorded as a failure and does not stop the others.
 typedef RoyLifecycleHook = Future<void> Function(RoyLifecycleEvent event);
 
+/// A lifecycle step that failed: the hook's registered [name] (or the built-in
+/// `storage.flush` / `memory.trim`) and the [error] it threw.
 class RoyLifecycleHookFailure {
   const RoyLifecycleHookFailure(this.name, this.error);
   final String name;

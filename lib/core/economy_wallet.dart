@@ -6,6 +6,19 @@ import 'storage_service.dart';
 import 'utils/async_action_guard.dart';
 import 'utils/sdk_result.dart';
 
+/// On-device balance ledger for a game's soft/hard currencies, persisted in
+/// [StorageService].
+///
+/// [earn] and [trySpend] take a `transactionId`: replaying an id that was
+/// already applied returns the current balance without applying it twice, so a
+/// retry after a crash or timeout is safe (the last 200 ids are remembered).
+/// [batchTransaction] applies several currencies all-or-nothing. A balance can
+/// never go below 0 or above 2,147,483,647; breaking that returns an
+/// [SdkFailure] with `validation` and changes nothing. Writes are serialized so
+/// two concurrent calls cannot interleave.
+///
+/// This only records balances. Verifying a purchase with a store is the job of
+/// a `PurchaseSeam` adapter plus `PurchaseLedgerService`, not this class.
 class EconomyWallet extends GetxService {
   EconomyWallet({
     required this.storage,

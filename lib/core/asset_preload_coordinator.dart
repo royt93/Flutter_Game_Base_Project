@@ -43,7 +43,10 @@ class AssetManifestItem {
   final double weight;
 }
 
+/// Loads one asset of a scene manifest. Called at most once per asset id until
+/// that asset is unloaded.
 typedef AssetLoaderFn = Future<void> Function(AssetManifestItem item);
+/// Releases one asset when the last scene using it is unloaded.
 typedef AssetUnloaderFn = void Function(AssetManifestItem item);
 
 /// Preloads a scene's assets against a typed, dependency-aware manifest —

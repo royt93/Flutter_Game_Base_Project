@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+/// One schema hop: [migrate] turns a save at [fromVersion] into one at
+/// [toVersion] (which must be higher).
 class SaveMigrationStep {
   const SaveMigrationStep({
     required this.fromVersion,
@@ -12,6 +14,8 @@ class SaveMigrationStep {
   final Map<String, Object?> Function(Map<String, Object?> input) migrate;
 }
 
+/// Thrown when a migration chain is invalid (bad version order, a duplicate or
+/// missing hop) or a save is newer than `currentVersion`.
 class SaveMigrationException implements Exception {
   const SaveMigrationException(this.message);
   final String message;
