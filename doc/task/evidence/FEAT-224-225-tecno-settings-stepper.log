@@ -1,0 +1,16 @@
+FEAT-224/225 TECNO device check
+Date: 2026-11-29
+TECNO TECNO KJ7 14 34
+Source: commit a520bbbb + uncommitted example/integration_test/settings_stepper_device_test.dart; example debug, E2E_TEST=true
+Command: cd example && flutter test integration_test/settings_stepper_device_test.dart -d <TECNO KJ7 serial> --dart-define=E2E_TEST=true
+Verifies: language row (SettingsChoiceTile) opens the sheet and changes then restores the locale; QuantityStepper one tap = +1, hold repeats (>+3 in 2s), stops on release, hold on minus stops at min 1. Does NOT verify: screen-reader gestures, RTL on device, performance numbers.
+Attempt 1 and 2 failed (test code: demo not scrolled into view), fixed; attempt 3 passed.
+---- run log (attempt 3) ----
+00:00 +0: loading /Users/<user>/StudioProjects/roy/Flutter_Game_Base_Project/example/integration_test/settings_stepper_device_test.dart
+Running Gradle task 'assembleDebug'...                             16.0s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...           5.5s
+00:00 +0: settings language row and QuantityStepper hold on device
+00:31 +1: (tearDownAll)
+00:31 +1: All tests passed!
+exit=0
