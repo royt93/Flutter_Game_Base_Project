@@ -101,6 +101,7 @@ export 'pooled_particle_burst.dart';
 export 'panel_card.dart';
 export 'list_tile_row.dart';
 export 'section_header.dart';
+export 'settings_section_tile.dart';
 export 'empty_state_placeholder.dart';
 export 'avatar_frame.dart';
 export 'ribbon_badge.dart';

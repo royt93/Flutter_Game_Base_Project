@@ -76,6 +76,10 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
   final _rng = SeededRandomService(DateTime.now().millisecondsSinceEpoch);
 
   bool _toggleOn = false;
+  bool _settingsSound = true;
+  double _settingsVolume = 0.5;
+  String _settingsLanguage = 'en';
+  int _settingsResetCount = 0;
   int _tabIndex = 0;
   int _coins = 100;
   int _mailBadgeCount = 12;
@@ -1917,6 +1921,7 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                 child: Row(
                                   children: [
                                     CandyToggleSwitch(
+                                      key: const Key('showcaseCandyToggle'),
                                       value: _toggleOn,
                                       onChanged: (v) =>
                                           setState(() => _toggleOn = v),
@@ -2076,6 +2081,7 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                 child: SizedBox(
                                   width: 280,
                                   child: CandySlider(
+                                    key: const Key('showcaseCandySlider'),
                                     value: _candySliderValue,
                                     onChanged: (v) =>
                                         setState(() => _candySliderValue = v),
@@ -8230,6 +8236,42 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                     Text(
                                       'Streaks repaired: $_streakRepairCount',
                                       key: const Key('streakRepairStatus'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              _Demo(
+                                label: 'SettingsSection',
+                                child: SettingsSection(
+                                  title: 'settings'.tr,
+                                  children: [
+                                    SettingsSwitchTile(
+                                      title: 'sound'.tr,
+                                      value: _settingsSound,
+                                      onChanged: (v) => setState(() => _settingsSound = v),
+                                    ),
+                                    SettingsSliderTile(
+                                      title: 'bgm_volume'.tr,
+                                      value: _settingsVolume,
+                                      valueLabel: '${(_settingsVolume * 100).round()}%',
+                                      onChanged: (v) => setState(() => _settingsVolume = v),
+                                    ),
+                                    SettingsChoiceTile<String>(
+                                      title: 'language'.tr,
+                                      subtitle: _settingsLanguage.toUpperCase(),
+                                      selected: _settingsLanguage,
+                                      options: [
+                                        SettingsChoiceOption(value: 'en', label: 'EN'),
+                                        SettingsChoiceOption(value: 'vi', label: 'VI'),
+                                      ],
+                                      onSelected: (v) => setState(() => _settingsLanguage = v),
+                                    ),
+                                    SettingsDangerTile(
+                                      title: 'settings_request_erasure_title'.tr,
+                                      subtitle: 'Demo resets: $_settingsResetCount',
+                                      confirmTitle: 'settings_erasure_dialog_title'.tr,
+                                      confirmMessage: 'settings_erasure_dialog_message'.tr,
+                                      onConfirmed: () => setState(() => _settingsResetCount++),
                                     ),
                                   ],
                                 ),

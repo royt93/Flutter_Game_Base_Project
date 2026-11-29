@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Added `SettingsSection`, `SettingsSwitchTile`, `SettingsSliderTile`, `SettingsChoiceTile`/`SettingsChoiceOption` and `SettingsDangerTile` (FEAT-224): thin settings rows composed from the existing candy list tile, switch, slider, bottom sheet and confirm dialog. Rows only report changes through callbacks, so the app keeps its own storage; the danger row always asks for confirmation first. The example Settings screen now uses them.
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.10.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
 
 ## 0.10.0

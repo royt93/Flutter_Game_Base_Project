@@ -51,14 +51,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _requestErasure() async {
     final rights = _dataRights;
     if (rights == null) return;
-    final confirmed = await showConfirmDialog(
-      context,
-      title: 'settings_erasure_dialog_title'.tr,
-      message: 'settings_erasure_dialog_message'.tr,
-      confirmLabel: 'settings_erasure_dialog_confirm'.tr,
-      color: NeonTheme.red,
-    );
-    if (!confirmed || !mounted) return;
     final receipt = await rights.requestErasure();
     if (!mounted) return;
     ToastBanner.show(
@@ -98,15 +90,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: ListView(
                   children: [
                     Obx(
-                      () => CommonListTile(
+                      () => SettingsChoiceTile<Locale>(
                         title: 'language'.tr,
                         subtitle: locale.current.value.languageCode
                             .toUpperCase(),
-                        trailing: Icon(
-                          Icons.chevron_right,
-                          color: NeonTheme.inkSoft,
-                        ),
-                        onTap: () => _pickLanguage(context, locale),
+                        options: [
+                          for (final language in AppTranslations.supported)
+                            SettingsChoiceOption(
+                              value: language,
+                              label: language.languageCode.toUpperCase(),
+                            ),
+                        ],
+                        selected: locale.current.value,
+                        onSelected: locale.change,
                       ),
                     ),
                     // AudioManager may not be registered (e.g.
@@ -116,12 +112,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     // "improper use of a GetX".
                     if (audio != null) ...[
                       Obx(
-                        () => CommonListTile(
+                        () => SettingsSwitchTile(
                           title: 'sound'.tr,
-                          trailing: CandyToggleSwitch(
-                            value: !audio.muted.value,
-                            onChanged: (_) => audio.toggleMute(),
-                          ),
+                          value: !audio.muted.value,
+                          onChanged: (_) => audio.toggleMute(),
                         ),
                       ),
                       // ENH-95: mute is a separate orthogonal gate — these
@@ -130,37 +124,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       // mixer stay where you left them while the channel is
                       // muted.
                       Obx(
-                        () => Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: NeonTheme.s16,
-                          ),
-                          child: Semantics(
-                            label: 'bgm_volume'.tr,
-                            value: '${(audio.bgmVolume.value * 100).round()}%',
-                            slider: true,
-                            child: CandySlider(
-                              value: audio.bgmVolume.value,
-                              activeColor: NeonTheme.purple,
-                              onChanged: audio.setBgmVolume,
-                            ),
-                          ),
+                        () => SettingsSliderTile(
+                          title: 'bgm_volume'.tr,
+                          valueLabel:
+                              '${(audio.bgmVolume.value * 100).round()}%',
+                          value: audio.bgmVolume.value,
+                          activeColor: NeonTheme.purple,
+                          onChanged: audio.setBgmVolume,
                         ),
                       ),
                       Obx(
-                        () => Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: NeonTheme.s16,
-                          ),
-                          child: Semantics(
-                            label: 'sfx_volume'.tr,
-                            value: '${(audio.sfxVolume.value * 100).round()}%',
-                            slider: true,
-                            child: CandySlider(
-                              value: audio.sfxVolume.value,
-                              activeColor: NeonTheme.cyan,
-                              onChanged: audio.setSfxVolume,
-                            ),
-                          ),
+                        () => SettingsSliderTile(
+                          title: 'sfx_volume'.tr,
+                          valueLabel:
+                              '${(audio.sfxVolume.value * 100).round()}%',
+                          value: audio.sfxVolume.value,
+                          activeColor: NeonTheme.cyan,
+                          onChanged: audio.setSfxVolume,
                         ),
                       ),
                     ],
@@ -169,43 +149,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     // boots without the wakeLock module).
                     if (wakeLock != null)
                       Obx(
-                        () => CommonListTile(
+                        () => SettingsSwitchTile(
                           title: 'keep_screen_on'.tr,
-                          trailing: CandyToggleSwitch(
-                            value: wakeLock.enabled.value,
-                            onChanged: (v) => wakeLock.setEnabled(v),
-                          ),
+                          value: wakeLock.enabled.value,
+                          onChanged: wakeLock.setEnabled,
                         ),
                       ),
-                    CommonListTile(
+                    SettingsSwitchTile(
                       title: 'dark_mode'.tr,
-                      trailing: CandyToggleSwitch(
-                        value: NeonTheme.dark,
-                        onChanged: (v) {
-                          StorageService.maybe?.setBool(
-                            StorageKeys.themeDark,
-                            v,
-                          );
-                          // NeonTheme.dark is a plain static, not observable —
-                          // setState re-renders this screen with the new
-                          // palette immediately; other already-mounted screens
-                          // pick it up next time they rebuild/navigate.
-                          setState(() => NeonTheme.dark = v);
-                        },
-                      ),
+                      value: NeonTheme.dark,
+                      onChanged: (v) {
+                        StorageService.maybe?.setBool(StorageKeys.themeDark, v);
+                        setState(() => NeonTheme.dark = v);
+                      },
                     ),
-                    CommonListTile(
+                    SettingsSwitchTile(
                       title: 'color_blind_safe'.tr,
-                      trailing: CandyToggleSwitch(
-                        value: NeonTheme.colorBlindSafe,
-                        onChanged: (v) {
-                          StorageService.maybe?.setBool(
-                            StorageKeys.colorBlindSafe,
-                            v,
-                          );
-                          setState(() => NeonTheme.colorBlindSafe = v);
-                        },
-                      ),
+                      value: NeonTheme.colorBlindSafe,
+                      onChanged: (v) {
+                        StorageService.maybe?.setBool(
+                          StorageKeys.colorBlindSafe,
+                          v,
+                        );
+                        setState(() => NeonTheme.colorBlindSafe = v);
+                      },
                     ),
                     // FEAT-79: QA-only, never shown in a release build —
                     // catches hardcoded strings (stay plain ASCII while
@@ -213,13 +180,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     // (pseudo-localized text runs ~40% longer) before a
                     // real translator ever touches a key.
                     if (kDebugMode)
-                      CommonListTile(
+                      SettingsSwitchTile(
                         title: 'Pseudo-locale (QA)',
                         subtitle: 'settings_pseudo_locale_subtitle'.tr,
-                        trailing: CandyToggleSwitch(
-                          value: _pseudoLocaleEnabled,
-                          onChanged: (v) => _togglePseudoLocale(v, locale),
-                        ),
+                        value: _pseudoLocaleEnabled,
+                        onChanged: (v) => _togglePseudoLocale(v, locale),
                       ),
                     // IDEA-59: QA/support self-check — "is the save
                     // currently healthy" without pulling device logs.
@@ -245,15 +210,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         onTap: _requestExport,
                       ),
-                      CommonListTile(
+                      SettingsDangerTile(
                         key: const Key('settingsRequestErasure'),
                         title: 'settings_request_erasure_title'.tr,
                         subtitle: 'settings_request_erasure_subtitle'.tr,
-                        trailing: Icon(
+                        leading: Icon(
                           Icons.delete_outline,
                           color: NeonTheme.red,
                         ),
-                        onTap: _requestErasure,
+                        confirmTitle: 'settings_erasure_dialog_title'.tr,
+                        confirmMessage: 'settings_erasure_dialog_message'.tr,
+                        confirmLabel: 'settings_erasure_dialog_confirm'.tr,
+                        onConfirmed: _requestErasure,
                       ),
                     ],
                   ],
@@ -265,44 +233,4 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
-}
-
-/// Opens a candy-styled bottom sheet (common widget kit's
-/// [showCommonBottomSheet]/[CommonListTile]) listing every locale in
-/// [AppTranslations.supported], instead of a plain [DropdownButton] —
-/// dogfoods the kit and matches the rest of the app's visual language.
-void _pickLanguage(BuildContext context, LocaleService locale) {
-  showCommonBottomSheet(
-    context,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: NeonTheme.s16),
-          child: Text(
-            'language'.tr,
-            style: TextStyle(
-              color: NeonTheme.ink,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        for (final l in AppTranslations.supported) ...[
-          CommonListTile(
-            title: l.languageCode.toUpperCase(),
-            trailing: locale.isCurrent(l)
-                ? Icon(Icons.check_circle, color: NeonTheme.purple)
-                : null,
-            onTap: () {
-              locale.change(l);
-              Navigator.of(context).pop();
-            },
-          ),
-          const SizedBox(height: NeonTheme.s8),
-        ],
-      ],
-    ),
-  );
 }

@@ -2685,7 +2685,7 @@ void main() {
     await _pumpShowcase(tester);
 
     // Toggle the candy switch.
-    await tester.tap(find.byType(CandyToggleSwitch));
+    await tester.tap(find.byKey(const Key('showcaseCandyToggle')));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('On'), findsOneWidget);
 
@@ -5243,7 +5243,7 @@ void main() {
         tester,
       ) async {
         await _pumpShowcase(tester);
-        final slider = find.byType(CandySlider);
+        final slider = find.byKey(const Key('showcaseCandySlider'));
         expect(slider, findsOneWidget);
         await tester.drag(slider, const Offset(50, 0));
         await tester.pump();
