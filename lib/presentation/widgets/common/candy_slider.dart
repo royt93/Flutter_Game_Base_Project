@@ -4,6 +4,12 @@ import '../../../core/haptics.dart';
 import '../../../core/neon_theme.dart';
 import '../../../core/storage_service.dart';
 
+/// Candy-styled wrapper around Material [Slider] with a rounded track and a
+/// pop-scaling thumb (no scale when reduced motion is on).
+/// Throws [ArgumentError] unless `min < max` are finite, `value` is within
+/// range, `divisions` is positive and track/thumb sizes are positive. Passing
+/// a null `onChanged` disables it. Fires a light haptic on each discrete step
+/// or at either end when `enableHaptic` is true and storage is registered.
 class CandySlider extends StatefulWidget {
   CandySlider({
     super.key,

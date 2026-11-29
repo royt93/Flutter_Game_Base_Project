@@ -4,6 +4,9 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// One caller-built row for [MemoryWatchdogPanel]: kind, owner text and age
+/// text, plus an optional label. The constructor throws [ArgumentError] if any
+/// provided text is blank.
 @immutable
 class WatchdogRow {
   WatchdogRow({

@@ -4,6 +4,9 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Outcome of handling a deep link, as shown by [DeepLinkResultCard].
+///
+/// Only [rejected] and [handlerFailed] offer a retry action.
 enum DeepLinkResultStatus {
   dispatched,
   queued,

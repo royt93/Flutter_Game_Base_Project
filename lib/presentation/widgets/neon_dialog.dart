@@ -18,6 +18,11 @@ class NeonDialogAction {
 const _kDialogDuration = Duration(milliseconds: 220);
 const _kDialogCurve = Curves.easeOutBack;
 
+/// Static helpers for the candy dialog panel. [panel] builds the panel widget;
+/// [show] displays it as a route dialog with the action taps wrapped to close
+/// it first; [overlay] and [overlaySlot] render it inside the widget tree
+/// instead, so it works on top of a full-screen Flame game where a route
+/// cannot be pushed.
 class NeonDialog {
   /// Panel hình ảnh thuần (không route) — dùng được cho cả overlay trong game
   /// (render TRÊN GameWidget của Flame) lẫn route dialog.

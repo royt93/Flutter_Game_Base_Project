@@ -4,8 +4,16 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Preload state of a scene's assets, as shown by [ScenePreloadStatusPanel].
 enum ScenePreloadStatus { idle, loading, ready, error, cancelled }
 
+/// Read-only panel for one scene's asset preload: scene id, asset count,
+/// progress and a status line.
+///
+/// Shows a start button when idle or cancelled, retry on error, and cancel
+/// while loading, each only if its callback is given. A start or retry callback
+/// that throws shows [actionErrorLabel]. Throws [ArgumentError] for a blank
+/// [sceneId] or label, a negative [itemCount], or a [progress] outside 0..1.
 class ScenePreloadStatusPanel extends StatefulWidget {
   ScenePreloadStatusPanel({
     super.key,

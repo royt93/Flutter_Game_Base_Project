@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+/// Shape of the clip used by [sceneWipePath]. `fade` always covers the full
+/// rectangle; the others grow from a center point as progress increases.
 enum SceneWipeShape { fade, iris, star, diamond }
 
 /// Farthest screen-corner distance from [center], enough to cover full viewport.

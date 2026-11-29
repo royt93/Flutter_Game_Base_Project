@@ -4,6 +4,10 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// One onboarding flow shown by [OnboardingFlowQueueCard]: id, label,
+/// priority, version, and whether it is seen or next in line.
+/// Throws [ArgumentError] for a blank `flowId` or `label`, a `version` below
+/// 1, or a row that is both seen and next.
 @immutable
 class OnboardingFlowRow {
   OnboardingFlowRow({

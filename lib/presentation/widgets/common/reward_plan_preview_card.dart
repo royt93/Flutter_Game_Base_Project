@@ -24,6 +24,10 @@ class RewardPlanPreviewLine {
   final String amountText;
 }
 
+/// Card previewing a caller-computed reward plan, with confirm, refresh and
+/// cancel actions driven by [RewardPlanPreviewStatus]. It only displays the
+/// plan; applying it is up to the [onConfirm] callback. The constructor throws
+/// [ArgumentError] for a blank label.
 class RewardPlanPreviewCard extends StatefulWidget {
   /// Shows a caller-computed preview; displaying it does not grant rewards or
   /// guarantee they remain available. Confirm is enabled only when [status]

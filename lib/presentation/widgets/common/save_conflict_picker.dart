@@ -4,8 +4,11 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Which save [SaveConflictPicker] reports as the one to keep.
 enum SaveConflictChoice { local, cloud }
 
+/// Display summary of one save (revision, saved-at text, progress text) for
+/// [SaveConflictPicker]. Throws [ArgumentError] if any field is blank.
 @immutable
 class SaveConflictSummary {
   SaveConflictSummary({
@@ -29,6 +32,11 @@ class SaveConflictSummary {
   final String progressText;
 }
 
+/// Panel that lets the player pick between a local and a cloud save when they
+/// conflict. Picking one shows a confirmation; confirming calls `onResolve`
+/// with the choice and both revisions. If `onResolve` throws, `errorLabel` is
+/// shown and the choice resets. The selection also resets when either
+/// revision or `busy` changes. Throws [ArgumentError] for any blank label.
 class SaveConflictPicker extends StatefulWidget {
   SaveConflictPicker({
     super.key,

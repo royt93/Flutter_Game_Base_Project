@@ -4,6 +4,9 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// One row in [ContentRevisionHistoryPanel]: an opaque revision reference,
+/// a non-negative version number and caller-formatted display text. Throws
+/// [ArgumentError] for a blank field or negative version.
 @immutable
 class ContentRevisionSummary {
   ContentRevisionSummary({
@@ -35,6 +38,10 @@ class ContentRevisionSummary {
   final String label;
 }
 
+/// Lists content revisions and lets the user restore one through a confirm
+/// step. [onRollback] receives the chosen revision reference; the current
+/// revision cannot be selected. Throws [ArgumentError] for blank text,
+/// duplicate revision references, or a [currentRevision] not in [revisions].
 class ContentRevisionHistoryPanel extends StatefulWidget {
   ContentRevisionHistoryPanel({
     super.key,

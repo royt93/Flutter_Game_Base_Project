@@ -50,6 +50,9 @@ class CurrencyCounter extends StatefulWidget {
   State<CurrencyCounter> createState() => CurrencyCounterState();
 }
 
+/// State of [CurrencyCounter]. Exposes the number currently shown
+/// ([displayedValue]), whether it is rolling ([isAnimating]), and
+/// [skipToEnd] to jump straight to the target value.
 class CurrencyCounterState extends State<CurrencyCounter>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;

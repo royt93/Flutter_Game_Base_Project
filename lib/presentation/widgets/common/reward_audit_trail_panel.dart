@@ -4,9 +4,14 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// State of a reward transaction: not applied yet, partly applied, or fully
+/// applied.
 enum RewardAuditStatus { pending, partial, committed }
 
 @immutable
+/// One reward transaction row for [RewardAuditTrailPanel]: source, time and
+/// summary display text plus a [RewardAuditStatus]. Throws [ArgumentError]
+/// for blank text.
 class RewardAuditRow {
   RewardAuditRow({
     required this.sourceLabel,
@@ -31,6 +36,10 @@ class RewardAuditRow {
   final RewardAuditStatus status;
 }
 
+/// Shows reward transactions oldest first, newest [maxVisibleRows] only, with
+/// a status label per row. If [onResumePending] is set, offers a retry action
+/// for unfinished rewards. Throws [ArgumentError] for blank text or a
+/// non-positive [maxVisibleRows].
 class RewardAuditTrailPanel extends StatefulWidget {
   RewardAuditTrailPanel({
     super.key,

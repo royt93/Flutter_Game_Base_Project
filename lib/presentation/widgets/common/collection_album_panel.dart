@@ -25,6 +25,8 @@ class CollectionAlbumItem {
   bool get isOwned => ownedCount >= requiredCount;
 }
 
+/// Ownership filter for the collection album: all items, owned items only,
+/// or missing (not owned) items only.
 enum CollectionAlbumFilter { all, owned, missing }
 
 /// Collection album with caller-owned item/quantity state and a lazy 3-column grid.

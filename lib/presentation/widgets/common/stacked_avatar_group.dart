@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../core/neon_theme.dart';
 import 'avatar_frame.dart';
 
+/// One avatar in a [StackedAvatarGroup], built either from a ready widget
+/// ([StackedAvatarItem.widget]) or a network image URL
+/// ([StackedAvatarItem.url]). The URL form shows [placeholder] (default person
+/// icon) while loading or if the image fails.
 class StackedAvatarItem {
   const StackedAvatarItem.widget(this.child, {this.semanticLabel, this.onTap})
     : imageUrl = null,
@@ -35,6 +39,11 @@ class StackedAvatarItem {
   }
 }
 
+/// A row of overlapping avatars showing at most [maxAvatars] items, with an
+/// extra overflow tile for the rest ([onOverflowTap] is called when it is
+/// tapped). Renders nothing for an empty list. The constructor throws
+/// [ArgumentError] unless [maxAvatars] > 0, [size] is positive and finite,
+/// and 0 <= [overlap] < [size].
 class StackedAvatarGroup extends StatelessWidget {
   StackedAvatarGroup({
     super.key,

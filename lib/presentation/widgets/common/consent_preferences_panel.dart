@@ -5,6 +5,9 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// One consent choice shown in [ConsentPreferencesPanel]: an [id], a [label],
+/// a [description] and the current [status]. Throws [ArgumentError] if [id],
+/// [label] or [description] is blank.
 @immutable
 class ConsentPreferenceItem {
   ConsentPreferenceItem({

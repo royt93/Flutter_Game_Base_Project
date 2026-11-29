@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/neon_theme.dart';
 import '../pressable_scale.dart';
 
+/// One selectable choice for a [CandyRadioGroup]: a [value] of type `T`, a
+/// [label], and optional [subtitle] and [semanticLabel] text.
 class CandyRadioOption<T> {
   const CandyRadioOption({
     required this.value,
@@ -17,6 +19,11 @@ class CandyRadioOption<T> {
   final String? semanticLabel;
 }
 
+/// A vertical list of candy-styled single-choice tiles. [value] is the
+/// selected option (null means none) and [onChanged] receives the tapped
+/// option's value; a null [onChanged] disables every tile. The constructor
+/// throws [ArgumentError] for empty [options], duplicate option values, a
+/// [value] that matches no option, or a negative or non-finite [spacing].
 class CandyRadioGroup<T> extends StatelessWidget {
   CandyRadioGroup({
     super.key,
@@ -78,6 +85,8 @@ class CandyRadioGroup<T> extends StatelessWidget {
   );
 }
 
+/// A single candy-styled checkbox tile that shows [value]. Tapping calls
+/// [onChanged] with the inverted value; a null [onChanged] disables it.
 class CandyCheckboxTile extends StatelessWidget {
   const CandyCheckboxTile({
     super.key,

@@ -52,6 +52,7 @@ dart run tool/dependency_sbom_check.dart --suppressions=tool/dependency_sbom_sup
 dart run tool/asset_license_check.dart
 dart run tool/performance_budget_check.dart check
 dart run tool/deprecation_check.dart
+dart run tool/dartdoc_coverage_check.dart   # every exported type needs a /// doc
 
 # before tagging a release (read-only; never tags or publishes)
 dart run tool/release_readiness_check.dart
@@ -74,7 +75,7 @@ in order: the API-compatibility check, `flutter analyze`, `flutter test`,
 export in `lib/roy_casual_kit.dart` will fail CI until you run the
 `tool/api_compatibility.dart snapshot` command above and commit the updated
 `tool/api_snapshot.json`. A separate `quality-gate` job (only triggered when
-`lib/`, `tool/`, or `pubspec.yaml` changed, via `paths-filter`) runs the 5
+`lib/`, `tool/`, or `pubspec.yaml` changed, via `paths-filter`) runs the
 `tool/*_check.dart` commands listed above — easy to miss since it's
 conditional, so a PR touching those paths can fail CI on one of these even
 though they aren't in the always-run `analyze-test` job above. A third job,

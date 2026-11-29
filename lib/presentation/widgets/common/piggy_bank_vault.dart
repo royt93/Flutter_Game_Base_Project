@@ -16,6 +16,13 @@ double piggyBankFillRatio({required int amount, required int capacity}) {
 bool piggyBankIsFull({required int amount, required int capacity}) =>
     piggyBankFillRatio(amount: amount, capacity: capacity) >= 1;
 
+/// Piggy bank showing [amount] out of [capacity] with a fill bar and a button.
+///
+/// While locked the button calls [onUnlock]. Once unlocked, the break button is
+/// enabled only when the bank is full and then calls [onBreak]. A full,
+/// unlocked bank pulses unless [animateWhenFull] is false or reduced motion is
+/// on. Throws [ArgumentError] if [capacity] is not positive or [amount] is
+/// negative.
 class PiggyBankVault extends StatefulWidget {
   const PiggyBankVault({
     super.key,

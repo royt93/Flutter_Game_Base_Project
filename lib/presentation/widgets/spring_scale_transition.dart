@@ -3,6 +3,8 @@ import 'package:flutter/physics.dart';
 
 import '../../core/neon_theme.dart';
 
+/// Spring feel for [SpringSimulationController], mapped to the matching
+/// `NeonTheme.spring*` description.
 enum SpringMotionPreset { bouncy, gentle, snappy }
 
 SpringDescription springDescriptionFor(SpringMotionPreset preset) =>
@@ -12,6 +14,11 @@ SpringDescription springDescriptionFor(SpringMotionPreset preset) =>
       SpringMotionPreset.snappy => NeonTheme.springSnappy,
     };
 
+/// Drives an unbounded value with a spring simulation toward a target.
+///
+/// [animateTo] starts from the current value and velocity, or jumps straight to
+/// the target under reduced motion. Call [dispose] when done. Throws
+/// [ArgumentError] for a non-finite initial value or target.
 class SpringSimulationController {
   SpringSimulationController({
     required TickerProvider vsync,
@@ -70,6 +77,9 @@ class SpringSimulationController {
   }
 }
 
+/// Scales [child] from [begin] to [end] as the controller value goes 0 to 1.
+///
+/// With [opacity] true it also fades by the controller value, clamped to 0..1.
 class SpringScaleTransition extends StatelessWidget {
   const SpringScaleTransition({
     super.key,

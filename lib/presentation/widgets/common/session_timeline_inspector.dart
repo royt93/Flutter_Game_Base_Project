@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../core/neon_theme.dart';
 import 'panel_card.dart';
 
+/// One row in [SessionTimelineInspector]: a session-relative offset text, a
+/// phase label and optional detail. Throws [ArgumentError] for a blank
+/// (non-null) string.
 @immutable
 class SessionTimelineRow {
   SessionTimelineRow({

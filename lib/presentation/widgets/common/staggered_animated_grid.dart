@@ -27,6 +27,12 @@ Duration staggerGridDelayForIndex({
   return stagger * (row + column);
 }
 
+/// Fixed-column grid whose items animate in with a delay that grows with
+/// their row plus column, so the animation sweeps diagonally.
+///
+/// Items are shown without animation when reduced motion is on. Invalid
+/// [itemCount], [crossAxisCount], [spacing], [stagger], [animationDuration] or
+/// [childAspectRatio] throw [ArgumentError] at build time.
 class StaggeredAnimatedGrid extends StatelessWidget {
   const StaggeredAnimatedGrid({
     super.key,

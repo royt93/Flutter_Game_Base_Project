@@ -5,6 +5,11 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// One experiment shown in [ExperimentVariantAssignmentCard].
+///
+/// Throws [ArgumentError] if [experimentKey] or [label] is blank, if
+/// [availableVariants] is empty, blank or has duplicates, or if
+/// [assignedVariant] is not one of [availableVariants].
 @immutable
 class ExperimentVariantRow {
   ExperimentVariantRow({

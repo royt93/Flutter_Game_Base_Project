@@ -4,6 +4,9 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Aggregate counts for [AnalyticsQueueStatusCard]: pending, uploaded and
+/// dropped events by caller-labelled reason. Throws [ArgumentError] for a
+/// negative count or a blank reason; [droppedCounts] is copied unmodifiable.
 @immutable
 class AnalyticsQueueSnapshot {
   AnalyticsQueueSnapshot({

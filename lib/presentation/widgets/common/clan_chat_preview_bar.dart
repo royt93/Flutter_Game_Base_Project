@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../core/neon_theme.dart';
 import 'badge_dot.dart';
 
+/// Single-line tappable preview of the latest clan chat message.
+///
+/// Shows [senderName], [message] and [timestampText], or [emptyMessage] when
+/// [message] is null. [message] and [senderName] must both be nonblank or both
+/// null. A positive [unreadCount] adds a badge capped at "99+"; a negative
+/// count throws [ArgumentError].
 class ClanChatPreviewBar extends StatelessWidget {
   ClanChatPreviewBar({
     super.key,

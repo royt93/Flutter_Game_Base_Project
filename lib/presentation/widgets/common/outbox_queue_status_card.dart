@@ -4,8 +4,15 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Caller-reported state of an offline outbox queue shown by
+/// [OutboxQueueStatusCard].
 enum OutboxQueueStatus { idle, draining, offline, error }
 
+/// Read-only card showing an offline outbox queue: a status line plus the
+/// pending and needs-review counts. A sync button appears when [onDrain] is
+/// set and is disabled while draining (or [busy]) or when the status is
+/// offline. The constructor throws [ArgumentError] for a negative count or a
+/// blank label.
 class OutboxQueueStatusCard extends StatelessWidget {
   OutboxQueueStatusCard({
     super.key,

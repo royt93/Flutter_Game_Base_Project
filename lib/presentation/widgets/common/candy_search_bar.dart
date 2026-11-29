@@ -6,6 +6,12 @@ import '../../../core/neon_theme.dart';
 import 'candy_text_field.dart';
 import '../pressable_scale.dart';
 
+/// Search field with a leading search icon and a clear button that appears
+/// once the controller holds text.
+///
+/// [onChanged] is debounced by [debounce] (default 300 ms), including the call
+/// with an empty string after clear. A negative [debounce] throws
+/// [ArgumentError]. [onSubmitted] fires immediately.
 class CandySearchBar extends StatefulWidget {
   const CandySearchBar({
     super.key,
@@ -136,6 +142,8 @@ class _CandySearchBarState extends State<CandySearchBar> {
   );
 }
 
+/// One option for [FilterChipRow]: a [value] the caller tracks and the [label]
+/// shown on its chip.
 class CandyFilter<T> {
   const CandyFilter({required this.value, required this.label});
 
@@ -143,6 +151,11 @@ class CandyFilter<T> {
   final String label;
 }
 
+/// Horizontally scrollable row of multi-select filter chips.
+///
+/// The caller owns [selectedValues]. A tap toggles that chip's value and calls
+/// [onChanged] with a new unmodifiable set. Throws [ArgumentError] if the
+/// filter values are not unique or [spacing] is negative or not finite.
 class FilterChipRow<T> extends StatelessWidget {
   FilterChipRow({
     super.key,

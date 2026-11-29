@@ -4,6 +4,7 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Sync state shown by [SyncStatusCard]; set by the caller.
 enum SyncStatus { idle, syncing, synced, failed }
 
 /// Presentation-only sync status with a manual sync/retry button, for the

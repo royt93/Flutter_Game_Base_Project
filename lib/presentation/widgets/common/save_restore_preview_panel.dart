@@ -4,6 +4,9 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Caller-formatted summary of one save slot in a backup: slot name, last
+/// played text and a saved-value count. The constructor throws
+/// [ArgumentError] for blank text or a negative [keyCount].
 @immutable
 class RestoreSlotPreview {
   RestoreSlotPreview({

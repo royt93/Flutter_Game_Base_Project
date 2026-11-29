@@ -7,6 +7,8 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../core/neon_theme.dart';
 
+/// Frame speed bucket: over 33 ms is [jank], over about 16.7 ms is [slow],
+/// anything else is [normal].
 enum FrameTimingClass { normal, slow, jank }
 
 FrameTimingClass classifyFrameDuration(Duration duration) {
@@ -19,6 +21,8 @@ FrameTimingClass classifyFrameDuration(Duration duration) {
   return FrameTimingClass.normal;
 }
 
+/// Frame-duration buffer that keeps only the newest [capacity] samples.
+/// Throws [ArgumentError] if [capacity] is below 1.
 class BoundedFrameSamples {
   BoundedFrameSamples(this.capacity) {
     if (capacity < 1) {

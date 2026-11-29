@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../core/neon_theme.dart';
 import 'panel_card.dart';
 
+/// Aggregate schema-validation counts for [EventSchemaAuditCard]. Throws
+/// [ArgumentError] for a negative count, or when rejected, redacted or their
+/// sum exceeds [totalValidations].
 @immutable
 class EventSchemaAuditSnapshot {
   EventSchemaAuditSnapshot({

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/neon_theme.dart';
 
+/// Status of a [GiftLivesRequest]. Only a pending request can be answered.
 enum GiftLivesRequestState { pending, sent, expired }
 
 /// Caller-supplied life request; the widget never owns inventory or cooldowns.

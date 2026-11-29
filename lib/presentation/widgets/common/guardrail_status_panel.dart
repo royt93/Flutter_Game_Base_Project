@@ -3,8 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../core/neon_theme.dart';
 import 'panel_card.dart';
 
+/// Status of one guardrail row in [GuardrailStatusPanel]: no reading yet,
+/// within limits, or violated.
 enum GuardrailRowState { noData, ok, violated }
 
+/// One guardrail line in [GuardrailStatusPanel]: a feature and metric label,
+/// its [state], and optional caller-formatted [boundsText] and [currentText].
+/// Throws [ArgumentError] if any given text is blank.
 @immutable
 class GuardrailStatusRow {
   GuardrailStatusRow({

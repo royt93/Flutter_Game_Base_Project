@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../core/neon_theme.dart';
 import '../pressable_scale.dart';
 
+/// A tappable [header] that expands and collapses a [content] area with a
+/// height and chevron animation. With [lazy] (default) the content is not built
+/// until the first expansion. [onExpansionChanged] fires only for taps on the
+/// header, not when [isExpanded] is changed by the parent. Snaps without
+/// animating when reduced motion is on. Throws [ArgumentError] if [duration] is
+/// not positive.
 class ExpandablePanel extends StatefulWidget {
   const ExpandablePanel({
     super.key,
@@ -29,6 +35,8 @@ class ExpandablePanel extends StatefulWidget {
   State<ExpandablePanel> createState() => ExpandablePanelState();
 }
 
+/// State of [ExpandablePanel]. [toggle] flips the panel as a header tap would,
+/// including calling `onExpansionChanged`.
 class ExpandablePanelState extends State<ExpandablePanel>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;

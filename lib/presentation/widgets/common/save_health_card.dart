@@ -78,6 +78,8 @@ class SaveHealthCard extends StatefulWidget {
   State<SaveHealthCard> createState() => SaveHealthCardState();
 }
 
+/// State for [SaveHealthCard]. [check] re-runs the export/sign/verify check
+/// and updates the shown result.
 @visibleForTesting
 class SaveHealthCardState extends State<SaveHealthCard> {
   int? _sizeBytes;

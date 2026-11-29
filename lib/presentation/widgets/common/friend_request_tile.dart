@@ -5,8 +5,12 @@ import '../../../core/neon_theme.dart';
 import '../../../core/storage_service.dart';
 import 'common_button.dart';
 
+/// The two actions on a [FriendRequestTile]; also used as its `busyAction`.
 enum FriendRequestAction { accept, decline }
 
+/// Data for one [FriendRequestTile]: request id, name, optional avatar and
+/// subtitle, and mutual friend count. Throws [ArgumentError] for a blank id
+/// or name, or a negative [mutualFriendsCount].
 @immutable
 class FriendRequestItem {
   FriendRequestItem({
@@ -38,6 +42,10 @@ class FriendRequestItem {
   final int mutualFriendsCount;
 }
 
+/// Row for an incoming friend request with accept and decline buttons that
+/// call [onAccept] or [onDecline] with the request id. While [busyAction] is
+/// set, taps are ignored and that action's button shows a loading state.
+/// Buttons stack vertically on narrow screens with large text.
 class FriendRequestTile extends StatelessWidget {
   FriendRequestTile({
     super.key,

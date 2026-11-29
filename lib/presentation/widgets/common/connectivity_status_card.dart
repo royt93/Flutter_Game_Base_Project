@@ -4,6 +4,7 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Caller-reported connectivity state shown by [ConnectivityStatusCard].
 enum ConnectivityCardState { offline, checking, online, degraded }
 
 /// Read-only connectivity summary. The coordinator owns the retry queue and

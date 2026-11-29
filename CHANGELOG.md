@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Added dartdoc to every exported type (109 types) and a `tool/dartdoc_coverage_check.dart` gate (CI quality-gate) so a new exported type without a `///` doc fails. Comment-only; no behavior change.
 - Added `QuantityStepper` (FEAT-225): controlled `-` / value / `+` picker with `min`, `max` and `step`. Holding a button repeats and speeds up, and always stops on release, cancel, disable or dispose; the value never leaves `[min, max]` (an out-of-range `value` is shown clamped). One adjustable semantics node (increase/decrease) for screen readers, value shown with the locale thousands separator. `min > max` or `step <= 0` throws `ArgumentError`. No keyboard entry by design.
 - Added `SettingsSection`, `SettingsSwitchTile`, `SettingsSliderTile`, `SettingsChoiceTile`/`SettingsChoiceOption` and `SettingsDangerTile` (FEAT-224): thin settings rows composed from the existing candy list tile, switch, slider, bottom sheet and confirm dialog. Rows only report changes through callbacks, so the app keeps its own storage; the danger row always asks for confirmation first. The example Settings screen now uses them.
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.10.0`; `--kitVersion` and `--kitPath` overrides are unchanged.

@@ -19,8 +19,10 @@ class RewardTrackTier {
   final MilestoneReward? premiumReward;
 }
 
+/// Lane of a tier on [RewardTrackRoad]: the free reward or the premium one.
 enum RewardTrackLane { free, premium }
 
+/// Claim state of one reward, as computed by `rewardTrackClaimState`.
 enum RewardTrackClaimState { locked, claimable, claimed }
 
 RewardTrackClaimState rewardTrackClaimState({

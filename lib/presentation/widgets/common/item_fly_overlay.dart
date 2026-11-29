@@ -18,6 +18,15 @@ double itemScaleAt(double t) {
   return 1.25 - 0.35 * Curves.easeIn.transform((t - 0.5) * 2);
 }
 
+/// Overlay that flies `itemCount` copies of an item along a curved arc from
+/// `from` to `to`, starting each one `stagger` after the previous.
+/// `from`/`to` are positions in the overlay's own coordinates; use [show] to
+/// launch one from global offsets or widget keys. Item is `itemBuilder`, else
+/// `item`, else an icon. Fires `onItemArrive(index)` per item and `onDone`
+/// at the end; under reduced motion it skips the animation and fires both
+/// immediately. Throws [ArgumentError] for `itemCount` outside 1..20, a
+/// non-positive `flightDuration` or `itemSize`, a negative `stagger`, or
+/// non-finite offsets.
 class ItemFlyOverlay extends StatefulWidget {
   ItemFlyOverlay({
     super.key,

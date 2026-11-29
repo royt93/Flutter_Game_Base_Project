@@ -7,6 +7,10 @@
 //   dart run tool/dartdoc_coverage_check.dart --list   # print them and exit 0
 import 'dart:io';
 
+/// Path prefix of the package being checked (`lib/...` paths are resolved
+/// under it); tests point this at a fixture.
+String packageRoot = '';
+
 final _export = RegExp(
   r'''^export\s+['"]([^'"]+)['"]\s*(show\s+([^;]+))?[^;]*;''',
   multiLine: true,
@@ -28,7 +32,7 @@ Map<String, Set<String>?> exportedFiles(String entry) {
       final target = m.group(1)!;
       if (target.startsWith('dart:')) continue;
       final resolved = target.startsWith('package:roy_casual_kit/')
-          ? 'lib/${target.substring('package:roy_casual_kit/'.length)}'
+          ? '${packageRoot}lib/${target.substring('package:roy_casual_kit/'.length)}'
           : File(path).parent.uri.resolve(target).toFilePath();
       final names = m
           .group(3)
@@ -63,14 +67,21 @@ List<String> undocumentedTypes(String entry) {
         j--;
       }
       final documented = j >= 0 && lines[j].trimLeft().startsWith('///');
-      if (!documented) missing.add('${path.replaceFirst('lib/', '')}:$name');
+      if (!documented) {
+        missing.add('${path.replaceFirst('${packageRoot}lib/', '')}:$name');
+      }
     }
   });
   return missing..sort();
 }
 
 void main(List<String> args) {
-  final missing = undocumentedTypes('lib/roy_casual_kit.dart');
+  final rootArg = args.where((a) => a.startsWith('--root=')).firstOrNull;
+  if (rootArg != null) {
+    packageRoot = rootArg.substring('--root='.length);
+    if (!packageRoot.endsWith('/')) packageRoot += '/';
+  }
+  final missing = undocumentedTypes('${packageRoot}lib/roy_casual_kit.dart');
   if (args.contains('--list')) {
     missing.forEach(stdout.writeln);
     stdout.writeln('${missing.length} exported type(s) without dartdoc.');

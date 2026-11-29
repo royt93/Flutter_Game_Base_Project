@@ -56,6 +56,8 @@ class PooledParticleBurst extends StatefulWidget {
   State<PooledParticleBurst> createState() => PooledParticleBurstState();
 }
 
+/// State for [PooledParticleBurst]. Call [burst] to play the effect; the
+/// counters expose pool usage so tests can check that particles are reused.
 class PooledParticleBurstState extends State<PooledParticleBurst>
     with SingleTickerProviderStateMixin {
   late final math.Random _random;

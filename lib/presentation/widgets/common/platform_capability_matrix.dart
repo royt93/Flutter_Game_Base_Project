@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../core/neon_theme.dart';
 import 'panel_card.dart';
 
+/// One row of [PlatformCapabilityMatrix]: a capability label, whether it is
+/// supported, and an optional note. Throws [ArgumentError] if the label or
+/// note is blank.
 @immutable
 class PlatformCapabilityRow {
   PlatformCapabilityRow({

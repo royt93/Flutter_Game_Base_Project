@@ -97,6 +97,9 @@ jobs:
       - name: Deprecation removal-schedule gate
         if: steps.changes.outputs.relevant == 'true' || github.event_name == 'workflow_dispatch'
         run: dart run tool/deprecation_check.dart
+      - name: Dartdoc coverage gate
+        if: steps.changes.outputs.relevant == 'true' || github.event_name == 'workflow_dispatch'
+        run: dart run tool/dartdoc_coverage_check.dart
 
   # Sinh app consumer thật từ tool/create_consumer_app.dart (path dependency
   # vào PR này), rồi analyze + test + build APK + chạy integration test trên

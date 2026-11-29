@@ -442,6 +442,8 @@ class PlayableCharacter extends PositionComponent
   }
 }
 
+/// Emitted on [RoyGame.eventBus] (when one is set) each time the player
+/// character performs its attack action. Carries no data.
 class PlayerAttackedEvent extends GameEvent {
   const PlayerAttackedEvent();
 }

@@ -4,6 +4,11 @@ import '../../../core/neon_theme.dart';
 import '../neon_dialog.dart';
 import 'common_button.dart';
 
+/// Dialog panel offering to repair a lost daily streak, with a repair button
+/// (shows the gem cost unless `costGems` is null) and a skip button. Use
+/// [show] to display it through [NeonDialog]. The icon pulses unless reduced
+/// motion is on. Throws [ArgumentError] if `streakDays` is below 1 or
+/// `costGems` is negative.
 class StreakRepairDialog extends StatefulWidget {
   StreakRepairDialog({
     super.key,

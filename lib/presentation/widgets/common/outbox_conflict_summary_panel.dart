@@ -4,8 +4,13 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Choice for a queued change that conflicts with the remote version: keep
+/// the local change or accept the remote one.
 enum OutboxConflictResolution { keepLocal, acceptRemote }
 
+/// One conflict row for [OutboxConflictSummaryPanel]: an opaque reference
+/// plus local and remote display labels and an optional timestamp text.
+/// Throws [ArgumentError] for a blank string.
 @immutable
 class OutboxConflictSummary {
   OutboxConflictSummary({
@@ -32,6 +37,10 @@ class OutboxConflictSummary {
   final String? timestampText;
 }
 
+/// Lists conflicting queued changes; each row asks the user to pick keep
+/// local or accept remote, then confirm. [onResolve] gets the row reference
+/// and the choice. Throws [ArgumentError] for blank text or duplicate
+/// references.
 class OutboxConflictSummaryPanel extends StatelessWidget {
   OutboxConflictSummaryPanel({
     super.key,

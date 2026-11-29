@@ -4,6 +4,8 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Verification outcome shown by [EconomyCertificateStatusCard]. The caller
+/// maps its own verification result to one of these values.
 enum EconomyCertificateCardStatus {
   unverified,
   valid,

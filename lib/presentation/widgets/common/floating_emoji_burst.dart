@@ -5,6 +5,10 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../core/neon_theme.dart';
 
+/// Immutable parameters of one rising emoji: the glyph, a spawn point as a
+/// fraction of the burst bounds, its lifetime in seconds, and the sideways
+/// sine wobble (amplitude, frequency, phase). Used by [floatingEmojiOffsetAt]
+/// and [floatingEmojiOpacityAt].
 @immutable
 class FloatingEmojiParticle {
   const FloatingEmojiParticle({
@@ -51,6 +55,12 @@ double floatingEmojiOpacityAt(
   return (1 - (progress - 0.55) / 0.45).clamp(0.0, 1.0);
 }
 
+/// Non-interactive layer that floats emoji upward and fades them out. Call
+/// `burst` on its [FloatingEmojiBurstState] (via a `GlobalKey`) to spawn one.
+/// `origin` is a 0..1 fraction of the available size. At most [maxConcurrent]
+/// emoji are active at once, and nothing spawns when reduced motion is on.
+/// Throws [ArgumentError] for an out-of-range `origin` or a non-positive
+/// `duration` or `riseDistance`. `onFinished` fires when the last one ends.
 class FloatingEmojiBurst extends StatefulWidget {
   FloatingEmojiBurst({
     super.key,
@@ -99,6 +109,10 @@ class FloatingEmojiBurst extends StatefulWidget {
   State<FloatingEmojiBurst> createState() => FloatingEmojiBurstState();
 }
 
+/// State of [FloatingEmojiBurst]. `burst` spawns one emoji (throws
+/// [ArgumentError] for an empty emoji or out-of-range origin, and does nothing
+/// at the concurrency cap or under reduced motion). `activeCount` and
+/// `isAnimating` expose the running state.
 class FloatingEmojiBurstState extends State<FloatingEmojiBurst>
     with SingleTickerProviderStateMixin {
   late final Random _random = widget.random ?? Random();

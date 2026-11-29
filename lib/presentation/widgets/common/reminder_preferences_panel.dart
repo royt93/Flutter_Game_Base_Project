@@ -4,6 +4,9 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// One reminder interval choice for [ReminderPreferencesPanel]: an opaque
+/// caller [id] and a display [label]. The constructor throws [ArgumentError]
+/// if either is blank.
 @immutable
 class ReminderIntervalOption {
   ReminderIntervalOption({required this.id, required this.label}) {

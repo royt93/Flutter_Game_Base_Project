@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/neon_theme.dart';
 
+/// Stage of the [MysteryChestOpening] animation, derived from its progress by
+/// `mysteryChestPhaseAt`: idle at 0, shaking below 0.42, opened below 0.72,
+/// revealed after that.
 enum MysteryChestPhase { idle, shaking, opened, revealed }
 
 MysteryChestPhase mysteryChestPhaseAt(double progress) {
@@ -14,6 +17,13 @@ MysteryChestPhase mysteryChestPhaseAt(double progress) {
   return MysteryChestPhase.revealed;
 }
 
+/// Tap-to-open treasure chest: the chest shakes, opens with rotating light
+/// rays, then fades in [reward].
+///
+/// Plays once per tap while idle and calls [onRevealed] one time when it ends.
+/// With reduced motion it jumps to the end and skips the rays. Throws
+/// [ArgumentError] if [duration] is not positive or [size] is not finite and
+/// positive.
 class MysteryChestOpening extends StatefulWidget {
   const MysteryChestOpening({
     super.key,
@@ -36,6 +46,8 @@ class MysteryChestOpening extends StatefulWidget {
   State<MysteryChestOpening> createState() => MysteryChestOpeningState();
 }
 
+/// State of [MysteryChestOpening]; exposes the current [phase],
+/// [animationProgress] and [isAnimating] for tests and parent widgets.
 class MysteryChestOpeningState extends State<MysteryChestOpening>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
@@ -214,6 +226,8 @@ class MysteryChestOpeningState extends State<MysteryChestOpening>
   }
 }
 
+/// Paints 16 triangular light rays around the center, rotated by [animation]
+/// and tinted with [color]. Repaints when [animation] ticks.
 class SunburstGodRays extends CustomPainter {
   SunburstGodRays({required this.animation, required this.color})
     : super(repaint: animation);

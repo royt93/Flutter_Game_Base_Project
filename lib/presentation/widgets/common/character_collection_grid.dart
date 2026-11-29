@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/neon_theme.dart';
 import '../../../core/inventory_service.dart' show ItemRarity;
 
+/// Ownership filter for the character grid: all, owned only, or locked
+/// (not owned) only.
 enum CharacterCollectionFilter { all, owned, locked }
 
 /// Caller-supplied character presentation and unlock/selection state.

@@ -4,8 +4,14 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Load state shown by [ContentPackStatusCard]. The caller supplies it.
 enum ContentPackStatus { loading, ready, refreshing, error }
 
+/// Panel showing a remote content pack's load state, version number and an
+/// optional updated-at line, with a refresh button when `onRefresh` is set.
+/// The button is disabled while loading, refreshing or busy; if `onRefresh`
+/// throws, the card shows `actionErrorLabel`. Throws [ArgumentError] for a
+/// negative `contentVersion` or any blank label.
 class ContentPackStatusCard extends StatefulWidget {
   ContentPackStatusCard({
     super.key,

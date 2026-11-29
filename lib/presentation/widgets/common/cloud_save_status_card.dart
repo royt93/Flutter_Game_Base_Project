@@ -4,8 +4,14 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Sync state shown by [CloudSaveStatusCard]. The caller supplies it.
 enum CloudSaveStatus { ready, syncing, synced, offline, error }
 
+/// Panel showing cloud-save sync state, a pending-change count and an
+/// optional last-sync line, with a sync button when `onSync` is set.
+/// The button is disabled while busy or offline; if `onSync` throws, the card
+/// shows `errorLabel` and the button becomes a retry. Throws [ArgumentError]
+/// for a negative `pendingCount` or any blank label.
 class CloudSaveStatusCard extends StatefulWidget {
   CloudSaveStatusCard({
     super.key,

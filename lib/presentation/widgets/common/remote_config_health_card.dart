@@ -4,6 +4,9 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Where the active remote configuration came from, as shown by
+/// [RemoteConfigHealthCard]: not checked, bundled only, remote applied, or
+/// remote failed so bundled settings are used.
 enum RemoteConfigHealthSource { unknown, assetOnly, remoteMerged, remoteFailed }
 
 /// Safe remote-config diagnostics only: this card never accepts key/value data,

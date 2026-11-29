@@ -4,6 +4,9 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// Caller-formatted description of a saved checkpoint: an opaque [revision]
+/// plus display text for the save time and progress. The constructor throws
+/// [ArgumentError] if any field is blank.
 @immutable
 class CheckpointSummary {
   CheckpointSummary({
@@ -27,6 +30,12 @@ class CheckpointSummary {
   final String progressText;
 }
 
+/// Card offering to resume a saved checkpoint, or to start a new game when
+/// [onStartNew] is set. Starting new needs an inline confirmation first, since
+/// it discards the checkpoint. Both callbacks receive the checkpoint's
+/// revision; a thrown error shows [errorLabel]. Shows [emptyLabel] when
+/// [checkpoint] is null. The constructor throws [ArgumentError] for a blank
+/// label.
 class CheckpointResumeCard extends StatefulWidget {
   CheckpointResumeCard({
     super.key,

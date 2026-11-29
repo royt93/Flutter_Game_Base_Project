@@ -4,6 +4,10 @@ import '../../../core/neon_theme.dart';
 import 'common_button.dart';
 import 'panel_card.dart';
 
+/// One feature entry shown by the kill-switch panel: id, label, whether it is
+/// killed, the source of that state and an optional reason. Throws
+/// [ArgumentError] for a blank text field, or for `localOverride` set on a
+/// feature that is not killed.
 @immutable
 class KillSwitchItem {
   KillSwitchItem({
