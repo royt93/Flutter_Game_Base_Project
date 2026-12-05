@@ -101,6 +101,7 @@ class _ThrowingOnKeyStorage extends StorageService {
 }
 
 void main() {
+  _newWidgetDemoTests();
   tearDown(Get.reset);
 
   testWidgets('direct Home entry opens analytics ACK demo section', (
@@ -2736,10 +2737,12 @@ void main() {
     await _pumpShowcase(tester);
 
     expect(find.text('Page Dots'), findsOneWidget);
-    expect(find.byType(PaginatedDotsIndicator), findsOneWidget);
+    expect(find.byKey(const Key('showcasePageDots')), findsOneWidget);
     expect(
       tester
-          .widget<PaginatedDotsIndicator>(find.byType(PaginatedDotsIndicator))
+          .widget<PaginatedDotsIndicator>(
+            find.byKey(const Key('showcasePageDots')),
+          )
           .currentIndex,
       0,
     );
@@ -2750,7 +2753,9 @@ void main() {
     expect(find.text('Page 2'), findsOneWidget);
     expect(
       tester
-          .widget<PaginatedDotsIndicator>(find.byType(PaginatedDotsIndicator))
+          .widget<PaginatedDotsIndicator>(
+            find.byKey(const Key('showcasePageDots')),
+          )
           .currentIndex,
       1,
     );
@@ -5847,6 +5852,155 @@ class _GuardedAsyncWidgetState extends State<_GuardedAsyncWidget> {
 /// Ghi lại lời gọi thay vì chạm plugin thông báo thật: plugin chưa được nạp
 /// trong widget test nên `ReminderService` thật ném `LateInitializationError`
 /// (bị nuốt, chỉ in log) và test không kiểm được gì về lời gọi.
+void _newWidgetDemoTests() {
+  group(
+    'Settings, stepper, stat bar, dropdown, bottom nav and onboarding demos',
+    () {
+      testWidgets('QuantityStepper demo steps and stops at the bounds', (
+        tester,
+      ) async {
+        await _pumpShowcase(tester);
+        final stepper = find.byKey(const Key('showcaseQuantityStepper'));
+        expect(stepper, findsOneWidget);
+        expect(
+          find.descendant(of: stepper, matching: find.text('3')),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.descendant(
+            of: stepper,
+            matching: find.byIcon(Icons.add_rounded),
+          ),
+        );
+        await tester.pump();
+        expect(
+          find.descendant(of: stepper, matching: find.text('4')),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.descendant(
+            of: stepper,
+            matching: find.byIcon(Icons.remove_rounded),
+          ),
+        );
+        await tester.pump();
+        expect(
+          find.descendant(of: stepper, matching: find.text('3')),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('StatBar demo: Hurt lowers the value, Heal raises it', (
+        tester,
+      ) async {
+        await _pumpShowcase(tester);
+        final bar = find.byKey(const Key('showcaseStatBar'));
+        expect(
+          find.descendant(of: bar, matching: find.text('80 / 100')),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('showcaseStatHurt')));
+        await tester.pump();
+        expect(
+          find.descendant(of: bar, matching: find.text('55 / 100')),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('showcaseStatHeal')));
+        await tester.pump();
+        expect(
+          find.descendant(of: bar, matching: find.text('80 / 100')),
+          findsOneWidget,
+        );
+        // Let the lag strip's own delay and animation finish.
+        await _settle(tester, steps: 30, stepMs: 100);
+      });
+
+      testWidgets(
+        'CandyDropdown demo: search narrows, picking shows the choice',
+        (tester) async {
+          await _pumpShowcase(tester);
+          final dropdown = find.byKey(const Key('showcaseDropdown'));
+          expect(find.text('Choose a country'), findsOneWidget);
+          await tester.tap(dropdown);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+          await tester.enterText(find.byType(TextField).last, 'jap');
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            find.descendant(
+              of: find.byType(ListView).last,
+              matching: find.text('Japan'),
+            ),
+            findsOneWidget,
+          );
+          expect(find.text('Brazil'), findsNothing);
+          await tester.tap(
+            find.descendant(
+              of: find.byType(ListView).last,
+              matching: find.text('Japan'),
+            ),
+          );
+          // The showcase's ticker never settles, so step time instead.
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+          expect(
+            find.descendant(of: dropdown, matching: find.text('Japan')),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets('CandyBottomNavBar demo: tapping an item selects it', (
+        tester,
+      ) async {
+        await _pumpShowcase(tester);
+        final nav = find.byKey(const Key('showcaseBottomNav'));
+        CandyBottomNavBar bar() => tester.widget<CandyBottomNavBar>(nav);
+        expect(bar().currentIndex, 0);
+        await tester.tap(
+          find.descendant(of: nav, matching: find.text('Quests')),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(bar().currentIndex, 2);
+        expect(
+          find.descendant(of: nav, matching: find.text('99+')),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('OnboardingCarousel demo: Forward goes to the next page', (
+        tester,
+      ) async {
+        await _pumpShowcase(tester);
+        final carousel = find.byKey(const Key('showcaseOnboarding'));
+        expect(
+          find.descendant(
+            of: carousel,
+            matching: find.text('Match tiles to score'),
+          ),
+          findsOneWidget,
+        );
+        final next = find.descendant(
+          of: carousel,
+          matching: find.byKey(const ValueKey('onboardingNext')),
+        );
+        await tester.ensureVisible(next);
+        await tester.pump();
+        await tester.tap(next);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(
+          find.descendant(
+            of: carousel,
+            matching: find.text('Use boosters wisely'),
+          ),
+          findsOneWidget,
+        );
+      });
+    },
+  );
+}
+
 class _RecordingReminderService extends ReminderService {
   final scheduled = <({int id, Duration delay})>[];
   final cancelled = <int>[];

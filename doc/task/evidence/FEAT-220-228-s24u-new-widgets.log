@@ -1,0 +1,18 @@
+FEAT-220/223/226/227/228 widgets: S24U device check
+Date: 2026-12-05
+samsung SM-S928B 17 37
+Source: commit 8a949263 plus uncommitted work; example debug, E2E_TEST=true
+Command: cd example && flutter test integration_test/new_widgets_device_test.dart -d <S24U serial> --dart-define=E2E_TEST=true
+Verifies on the showcase: StatBar hurt/lag/heal; CandyDropdown search and pick; CandyBottomNavBar tap and 99+ badge; OnboardingCarousel real swipe and Forward; QuantityStepper tap, hold repeat, release, min.
+Does NOT verify: ReplayPlayer (pure Dart, host tests only), screen-reader gestures, RTL on device, performance numbers.
+---- run log ----
+00:00 +0: loading /Users/<user>/StudioProjects/roy/Flutter_Game_Base_Project/example/integration_test/new_widgets_device_test.dart
+Running Gradle task 'assembleDebug'...
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+Running Gradle task 'assembleDebug'...                             30.0s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...          16.2s
+00:00 +0: new showcase widgets respond on a real device
+00:33 +1: (tearDownAll)
+00:34 +1: All tests passed!
+exit=0

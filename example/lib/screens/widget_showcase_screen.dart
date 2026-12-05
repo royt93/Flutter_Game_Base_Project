@@ -81,6 +81,9 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
   String _settingsLanguage = 'en';
   int _settingsResetCount = 0;
   int _quantity = 3;
+  double _statHp = 80;
+  String? _dropdownCountry;
+  int _navIndex = 0;
   int _tabIndex = 0;
   int _coins = 100;
   int _mailBadgeCount = 12;
@@ -3002,6 +3005,7 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                     const SizedBox(height: NeonTheme.s16),
                                     Center(
                                       child: PaginatedDotsIndicator(
+                                        key: const Key('showcasePageDots'),
                                         count: 4,
                                         currentIndex: _dotsPageIndex,
                                       ),
@@ -8239,6 +8243,132 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                       key: const Key('streakRepairStatus'),
                                     ),
                                   ],
+                                ),
+                              ),
+                              _Demo(
+                                label: 'StatBar (drop HP to see the lag strip)',
+                                child: Column(
+                                  children: [
+                                    StatBar(
+                                      key: const Key('showcaseStatBar'),
+                                      value: _statHp,
+                                      max: 100,
+                                      label: 'HP',
+                                    ),
+                                    const SizedBox(height: NeonTheme.s8),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        TextButton(
+                                          key: const Key('showcaseStatHurt'),
+                                          onPressed: () => setState(
+                                            () => _statHp = (_statHp - 25)
+                                                .clamp(0, 100),
+                                          ),
+                                          child: const Text('Hurt'),
+                                        ),
+                                        TextButton(
+                                          key: const Key('showcaseStatHeal'),
+                                          onPressed: () => setState(
+                                            () => _statHp = (_statHp + 25)
+                                                .clamp(0, 100),
+                                          ),
+                                          child: const Text('Heal'),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              _Demo(
+                                label:
+                                    'CandyDropdown (search appears from 8 items)',
+                                child: CandyDropdown<String>(
+                                  key: const Key('showcaseDropdown'),
+                                  label: 'Country',
+                                  placeholder: 'Choose a country',
+                                  value: _dropdownCountry,
+                                  items: [
+                                    for (final c in const [
+                                      'Brazil',
+                                      'Canada',
+                                      'France',
+                                      'Germany',
+                                      'India',
+                                      'Japan',
+                                      'Mexico',
+                                      'Vietnam',
+                                    ])
+                                      CandyDropdownItem(value: c, label: c),
+                                  ],
+                                  onChanged: (v) =>
+                                      setState(() => _dropdownCountry = v),
+                                ),
+                              ),
+                              _Demo(
+                                label: 'CandyBottomNavBar',
+                                child: CandyBottomNavBar(
+                                  key: const Key('showcaseBottomNav'),
+                                  currentIndex: _navIndex,
+                                  onChanged: (i) =>
+                                      setState(() => _navIndex = i),
+                                  items: [
+                                    CandyBottomNavItem(
+                                      icon: Icons.home_outlined,
+                                      selectedIcon: Icons.home,
+                                      label: 'Lobby',
+                                    ),
+                                    CandyBottomNavItem(
+                                      icon: Icons.storefront_outlined,
+                                      selectedIcon: Icons.storefront,
+                                      label: 'Store',
+                                      badgeCount: 3,
+                                    ),
+                                    CandyBottomNavItem(
+                                      icon: Icons.flag_outlined,
+                                      selectedIcon: Icons.flag,
+                                      label: 'Quests',
+                                      badgeCount: 120,
+                                    ),
+                                    CandyBottomNavItem(
+                                      icon: Icons.person_outline,
+                                      selectedIcon: Icons.person,
+                                      label: 'Profile',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              _Demo(
+                                label: 'OnboardingCarousel (parallax)',
+                                child: SizedBox(
+                                  height: 320,
+                                  child: OnboardingCarousel(
+                                    key: const Key('showcaseOnboarding'),
+                                    onFinished: () {},
+                                    skipLabel: 'Bypass',
+                                    nextLabel: 'Forward',
+                                    doneLabel: 'Finish',
+                                    background: Container(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            NeonTheme.cyan.withValues(
+                                              alpha: 0.25,
+                                            ),
+                                            NeonTheme.purple.withValues(
+                                              alpha: 0.25,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    pages: const [
+                                      Text('Match tiles to score'),
+                                      Text('Use boosters wisely'),
+                                      Text('Come back daily for rewards'),
+                                    ],
+                                  ),
                                 ),
                               ),
                               _Demo(
