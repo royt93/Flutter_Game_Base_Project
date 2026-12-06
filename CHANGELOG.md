@@ -1,5 +1,6 @@
 ## Unreleased
 
+- The consumer app generator now defaults to the published `roy_casual_kit: ^0.11.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
 ## 0.11.0
 
 - Added `WhatsNewSheet` / `WhatsNewItem` (FEAT-234): a bottom sheet listing what changed in a release, shown once per release. `showIfUnseen` opens it only when `OnboardingCoordinatorService` has not seen that `releaseNumber` for the flow, and records it when the sheet closes; a player who skipped several releases sees only the newest. `show` opens it without checking, for a "What's new" row in settings. The app supplies a plain integer `releaseNumber` and all text; with no service available `showIfUnseen` shows nothing.
