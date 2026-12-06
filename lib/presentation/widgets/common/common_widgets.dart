@@ -107,6 +107,8 @@ export 'stat_bar.dart';
 export 'candy_dropdown.dart';
 export 'candy_bottom_nav_bar.dart';
 export 'onboarding_carousel.dart';
+export 'whats_new_sheet.dart';
+export 'swipe_direction_detector.dart';
 export 'empty_state_placeholder.dart';
 export 'avatar_frame.dart';
 export 'ribbon_badge.dart';

@@ -1,0 +1,19 @@
+FEAT-230 / FEAT-234: TECNO device check (swipe directions, edge swipe, What's new row)
+Date: 2026-12-06
+TECNO TECNO KJ7 14 34
+Source: commit a655bc93 plus uncommitted work; example debug, E2E_TEST=true
+Command: cd example && flutter test integration_test/swipe_whats_new_device_test.dart -d <TECNO KJ7 serial> --dart-define=E2E_TEST=true
+Verifies: Settings What's new row opens and closes the sheet; the showcase swipe box reports left, right, up, down, a diagonal (longer axis) and a swipe starting 4px inside its left edge; a tap is not a swipe.
+Does NOT verify: a swipe starting at the physical screen edge where the OS back gesture lives (the test starts inside the app's box, 4px from the box edge, not from the screen edge), the RTL layout on a device, FEAT-215 (pure Dart, host tests only), performance numbers.
+Note: the phone was showing another project's app (com.roy.admobwrapper.audit...) which was pushed to the background; nothing was uninstalled.
+---- run log ----
+00:00 +0: loading /Users/<user>/StudioProjects/roy/Flutter_Game_Base_Project/example/integration_test/swipe_whats_new_device_test.dart
+Running Gradle task 'assembleDebug'...
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+Running Gradle task 'assembleDebug'...                             21.4s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...           5.6s
+00:00 +0: swipe directions, edge swipe and the What's new row
+00:22 +1: (tearDownAll)
+00:23 +1: All tests passed!
+exit=0

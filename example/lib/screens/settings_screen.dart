@@ -155,6 +155,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           onChanged: wakeLock.setEnabled,
                         ),
                       ),
+                    CommonListTile(
+                      key: const Key('settingsWhatsNew'),
+                      title: 'whats_new_title'.tr,
+                      subtitle: 'whats_new_row_subtitle'.tr,
+                      leading: Icon(
+                        Icons.new_releases_outlined,
+                        color: NeonTheme.purple,
+                      ),
+                      trailing: Icon(
+                        Icons.chevron_right,
+                        color: NeonTheme.inkSoft,
+                      ),
+                      onTap: () => WhatsNewSheet.show(
+                        context,
+                        title: 'whats_new_title'.tr,
+                        closeLabel: 'whats_new_close'.tr,
+                        items: [
+                          WhatsNewItem(
+                            icon: Icons.tune,
+                            title: 'settings'.tr,
+                            description:
+                                'Switches, sliders, pickers and a confirmed reset in one tidy section.',
+                          ),
+                          WhatsNewItem(
+                            icon: Icons.add_circle_outline,
+                            title: 'Quantity picker',
+                            description:
+                                'Tap or hold + and - to pick an amount within a range.',
+                          ),
+                        ],
+                      ),
+                    ),
                     SettingsSwitchTile(
                       title: 'dark_mode'.tr,
                       value: NeonTheme.dark,

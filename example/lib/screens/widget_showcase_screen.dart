@@ -84,6 +84,7 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
   double _statHp = 80;
   String? _dropdownCountry;
   int _navIndex = 0;
+  String _lastSwipe = 'none yet';
   int _tabIndex = 0;
   int _coins = 100;
   int _mailBadgeCount = 12;
@@ -8368,6 +8369,26 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                       Text('Use boosters wisely'),
                                       Text('Come back daily for rewards'),
                                     ],
+                                  ),
+                                ),
+                              ),
+                              _Demo(
+                                label: 'SwipeDirectionDetector (swipe the box)',
+                                child: SwipeDirectionDetector(
+                                  key: const Key('showcaseSwipe'),
+                                  onSwipe: (d) =>
+                                      setState(() => _lastSwipe = d.name),
+                                  child: Container(
+                                    height: 120,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: NeonTheme.cardAlt,
+                                      borderRadius: BorderRadius.circular(18),
+                                    ),
+                                    child: Text(
+                                      'Last swipe: $_lastSwipe',
+                                      key: const Key('showcaseSwipeResult'),
+                                    ),
                                   ),
                                 ),
                               ),

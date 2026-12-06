@@ -190,6 +190,9 @@ class AppTranslations extends Translations {
           'Drag the joystick to move in eight directions.',
       'sprite_arena_help_attack': 'Tap Attack to fire one shot.',
       'sprite_arena_help_pause': 'Use Pause to freeze the action.',
+      'whats_new_title': "What's new",
+      'whats_new_row_subtitle': 'See the latest changes',
+      'whats_new_close': 'Got it',
       'settings_request_export_title': 'Request Data Export',
       'settings_request_export_subtitle':
           'Download all stored data (GDPR/CCPA)',
@@ -438,6 +441,9 @@ class AppTranslations extends Translations {
       'sprite_arena_help_move': 'Kéo joystick để di chuyển 8 hướng.',
       'sprite_arena_help_attack': 'Chạm Đánh để bắn một phát.',
       'sprite_arena_help_pause': 'Dùng Tạm dừng để dừng trận đấu.',
+      'whats_new_title': 'Có gì mới',
+      'whats_new_row_subtitle': 'Xem các thay đổi mới nhất',
+      'whats_new_close': 'Đã hiểu',
       'settings_request_export_title': 'Yêu cầu xuất dữ liệu',
       'settings_request_export_subtitle':
           'Tải toàn bộ dữ liệu đã lưu (GDPR/CCPA)',

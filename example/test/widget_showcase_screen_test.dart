@@ -5856,6 +5856,25 @@ void _newWidgetDemoTests() {
   group(
     'Settings, stepper, stat bar, dropdown, bottom nav and onboarding demos',
     () {
+      testWidgets('SwipeDirectionDetector demo reports the swipe direction', (
+        tester,
+      ) async {
+        await _pumpShowcase(tester);
+        final box = find.byKey(const Key('showcaseSwipeResult'));
+        expect(find.text('Last swipe: none yet'), findsOneWidget);
+        final center = tester.getCenter(box);
+        var g = await tester.startGesture(center);
+        await g.moveBy(const Offset(-120, 0));
+        await g.up();
+        await tester.pump();
+        expect(find.text('Last swipe: left'), findsOneWidget);
+        g = await tester.startGesture(center);
+        await g.moveBy(const Offset(0, -120));
+        await g.up();
+        await tester.pump();
+        expect(find.text('Last swipe: up'), findsOneWidget);
+      });
+
       testWidgets('QuantityStepper demo steps and stops at the bounds', (
         tester,
       ) async {

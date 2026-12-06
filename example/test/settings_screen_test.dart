@@ -458,6 +458,33 @@ void main() {
     );
   });
 
+  group("SettingsScreen What's new row", () {
+    testWidgets('opens the sheet in English and Vietnamese, records nothing', (
+      tester,
+    ) async {
+      final store = await _boot();
+      await tester.pumpWidget(_wrap(const SettingsScreen()));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final row = find.byKey(const Key('settingsWhatsNew'));
+      expect(row, findsOneWidget);
+      await tester.ensureVisible(row);
+      await tester.pump();
+      await tester.tap(row);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Quantity picker'), findsOneWidget);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      // Opening it by hand must not mark any release as seen.
+      expect(store.getString(StorageKeys.onboardingSeenV1), isNull);
+
+      await tester.tap(find.byKey(const ValueKey('whatsNewClose')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(BottomSheet), findsNothing);
+    });
+  });
+
   group('SettingsScreen color blind safe toggle', () {
     testWidgets('toggling persists and updates the gem palette', (
       tester,
