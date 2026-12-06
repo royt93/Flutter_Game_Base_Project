@@ -111,6 +111,7 @@ export 'whats_new_sheet.dart';
 export 'swipe_direction_detector.dart';
 export 'step_progress_indicator.dart';
 export 'dialogue_box.dart';
+export 'feedback_sheet.dart';
 export 'empty_state_placeholder.dart';
 export 'avatar_frame.dart';
 export 'ribbon_badge.dart';

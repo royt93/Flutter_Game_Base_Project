@@ -5957,6 +5957,45 @@ void _newWidgetDemoTests() {
         expect(x('Omar'), greaterThan(x('Mia')));
       });
 
+      testWidgets(
+        'FeedbackSheet demo opens, retries after a failure, then sends',
+        (tester) async {
+          await _pumpShowcase(tester);
+          final list = find.byKey(const ValueKey('widgetShowcaseList'));
+          final scroll = tester.state<ScrollableState>(
+            find.descendant(of: list, matching: find.byType(Scrollable)).first,
+          );
+          scroll.position.jumpTo(scroll.position.maxScrollExtent);
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(find.text('Last: nothing sent yet'), findsOneWidget);
+          await tester.tap(find.byKey(const Key('showcaseOpenFeedback')));
+          await tester.pump(const Duration(milliseconds: 400));
+          await tester.pump(const Duration(milliseconds: 400));
+          final send = find.byKey(const ValueKey('feedbackSend'));
+          expect(send, findsOneWidget);
+          expect(tester.widget<CommonButton>(send).onTap, isNull);
+          await tester.enterText(
+            find.descendant(
+              of: find.byKey(const ValueKey('feedbackText')),
+              matching: find.byType(TextFormField),
+            ),
+            'Love the game',
+          );
+          await tester.pump();
+          await tester.tap(send);
+          await tester.pump();
+          expect(find.textContaining('No connection (demo)'), findsOneWidget);
+          expect(find.text('Love the game'), findsOneWidget);
+          await tester.tap(send);
+          await tester.pump();
+          expect(find.byKey(const ValueKey('feedbackThanks')), findsOneWidget);
+          await tester.pump(const Duration(seconds: 2));
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.text('Last: bug: Love the game'), findsOneWidget);
+          expect(find.byKey(const ValueKey('feedbackThanks')), findsNothing);
+        },
+      );
+
       testWidgets('SwipeDirectionDetector demo reports the swipe direction', (
         tester,
       ) async {

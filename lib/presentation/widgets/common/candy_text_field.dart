@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/neon_theme.dart';
 
@@ -23,6 +24,10 @@ class CandyTextField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.color,
+    this.minLines,
+    this.maxLines = 1,
+    this.maxLength,
+    this.enabled = true,
   });
 
   final TextEditingController controller;
@@ -36,6 +41,18 @@ class CandyTextField extends StatefulWidget {
 
   /// Focus border/glow color. Defaults to [NeonTheme.cyan].
   final Color? color;
+
+  /// Multiline support: [maxLines] 1 (default) is the original single-line
+  /// field; a larger value or `null` (grow without limit) makes it multiline.
+  final int? minLines;
+  final int? maxLines;
+
+  /// Hard cap on typed or pasted characters (no counter is shown); `null`
+  /// (default) is unlimited.
+  final int? maxLength;
+
+  /// `false` greys the field out and ignores input.
+  final bool enabled;
 
   @override
   State<CandyTextField> createState() => _CandyTextFieldState();
@@ -92,6 +109,11 @@ class _CandyTextFieldState extends State<CandyTextField> {
             : AutovalidateMode.onUserInteraction,
         obscureText: widget.obscureText,
         keyboardType: widget.keyboardType,
+        minLines: widget.minLines,
+        maxLines: widget.maxLines,
+        maxLength: widget.maxLength,
+        maxLengthEnforcement: MaxLengthEnforcement.enforced,
+        enabled: widget.enabled,
         onChanged: widget.onChanged,
         onFieldSubmitted: widget.onSubmitted,
         style: TextStyle(
@@ -107,6 +129,7 @@ class _CandyTextFieldState extends State<CandyTextField> {
               ? Icon(widget.prefixIcon, color: color)
               : null,
           border: InputBorder.none,
+        counterText: '',
           errorStyle: TextStyle(
             color: NeonTheme.red,
             fontSize: 12,

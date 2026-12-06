@@ -82,6 +82,8 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
   int _settingsResetCount = 0;
   int _checkoutStep = 1;
   int _dialogueLine = 0;
+  int _feedbackFailures = 1;
+  String _feedbackLast = 'nothing sent yet';
   String _dialogueChoice = 'none yet';
   int _quantity = 3;
   double _statHp = 80;
@@ -8514,6 +8516,76 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                       name: 'Omar',
                                       score: '7,400',
                                       avatar: Text('O'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              _Demo(
+                                label: 'FeedbackSheet',
+                                child: Column(
+                                  children: [
+                                    CommonButton(
+                                      key: const Key('showcaseOpenFeedback'),
+                                      label: 'Open feedback form',
+                                      onTap: () {
+                                        final navigator = Navigator.of(context);
+                                        FeedbackSheet.show(
+                                          context,
+                                          FeedbackSheet(
+                                            categories: const [
+                                              CandyRadioOption(
+                                                value: 'bug',
+                                                label: 'Bug',
+                                              ),
+                                              CandyRadioOption(
+                                                value: 'idea',
+                                                label: 'Idea',
+                                              ),
+                                            ],
+                                            diagnosticsBuilder: () async => {
+                                              'appVersion': 'demo',
+                                              'fps': 60,
+                                            },
+                                            diagnosticsSummary:
+                                                'App version and frame rate only',
+                                            onSubmit: (s) async {
+                                              // Demo only: nothing leaves the
+                                              // device. The first send fails to
+                                              // show the retry path.
+                                              if (_feedbackFailures > 0) {
+                                                _feedbackFailures--;
+                                                return const SdkFailure<void>(
+                                                  kind: SdkErrorKind.network,
+                                                  message:
+                                                      'No connection (demo). Tap Send again.',
+                                                  retryable: true,
+                                                );
+                                              }
+                                              setState(
+                                                () => _feedbackLast =
+                                                    '${s.category}: ${s.text}'
+                                                    '${s.diagnostics == null ? '' : ' (+diagnostics)'}',
+                                              );
+                                              return const SdkSuccess<void>(
+                                                null,
+                                              );
+                                            },
+                                            onSent: () {
+                                              Future<void>.delayed(
+                                                const Duration(
+                                                  milliseconds: 900,
+                                                ),
+                                                navigator.pop,
+                                              );
+                                            },
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(height: NeonTheme.s8),
+                                    Text(
+                                      'Last: $_feedbackLast',
+                                      key: const Key('showcaseFeedbackLast'),
                                     ),
                                   ],
                                 ),

@@ -214,4 +214,64 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
   });
+
+  group('multiline, length cap and enabled', () {
+    testWidgets('defaults stay single line, unlimited and enabled', (
+      tester,
+    ) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(_wrap(CandyTextField(controller: controller)));
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.maxLines, 1);
+      expect(field.minLines, isNull);
+      expect(field.maxLength, isNull);
+      expect(field.enabled, isTrue);
+      await tester.enterText(find.byType(TextFormField), 'x' * 500);
+      expect(controller.text.length, 500);
+    });
+
+    testWidgets('maxLength caps typed text and shows no counter', (
+      tester,
+    ) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        _wrap(CandyTextField(controller: controller, maxLength: 5)),
+      );
+      await tester.enterText(find.byType(TextFormField), 'abcdefgh');
+      await tester.pump();
+      expect(controller.text, 'abcde');
+      expect(find.text('5/5'), findsNothing);
+    });
+
+    testWidgets('minLines and maxLines make the field taller and multiline', (
+      tester,
+    ) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      Widget loose(CandyTextField f) => _wrap(Center(child: f));
+      await tester.pumpWidget(loose(CandyTextField(controller: controller)));
+      final single = tester.getSize(find.byType(CandyTextField)).height;
+      await tester.pumpWidget(
+        loose(CandyTextField(controller: controller, minLines: 3, maxLines: 5)),
+      );
+      expect(
+        tester.getSize(find.byType(CandyTextField)).height,
+        greaterThan(single),
+      );
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.minLines, 3);
+      expect(field.maxLines, 5);
+    });
+
+    testWidgets('enabled false ignores input', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        _wrap(CandyTextField(controller: controller, enabled: false)),
+      );
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+    });
+  });
 }
