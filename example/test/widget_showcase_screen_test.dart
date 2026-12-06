@@ -5900,6 +5900,63 @@ void _newWidgetDemoTests() {
         semantics.dispose();
       });
 
+      testWidgets('DialogueBox demo types, advances and records a choice', (
+        tester,
+      ) async {
+        await _pumpShowcase(tester);
+        final list = find.byKey(const ValueKey('widgetShowcaseList'));
+        final scroll = tester.state<ScrollableState>(
+          find.descendant(of: list, matching: find.byType(Scrollable)).first,
+        );
+        scroll.position.jumpTo(scroll.position.maxScrollExtent);
+        await tester.pump(const Duration(milliseconds: 100));
+        final text = find.descendant(
+          of: find.byKey(const ValueKey('showcaseDialogue0')),
+          matching: find.byKey(const ValueKey('dialogueText')),
+        );
+        expect(text, findsOneWidget);
+        expect(tester.widget<Text>(text).data, isNot(contains('long way')));
+        // First tap shows the whole line, second moves to the question.
+        await tester.tap(text);
+        await tester.pump();
+        expect(
+          tester.widget<Text>(text).data,
+          'The bridge is out, so we take the long way around.',
+        );
+        await tester.tap(text);
+        await tester.pump();
+        final question = find.byKey(const ValueKey('showcaseDialogue1'));
+        expect(question, findsOneWidget);
+        await tester.pump(const Duration(seconds: 3));
+        expect(find.byKey(const ValueKey('dialogueChoice1')), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('dialogueChoice1')));
+        await tester.pump();
+        expect(find.text('Chosen: River road'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('showcaseDialogueReset')));
+        await tester.pump();
+        expect(find.text('Chosen: none yet'), findsOneWidget);
+        expect(find.byKey(const ValueKey('showcaseDialogue0')), findsOneWidget);
+      });
+
+      testWidgets('PodiumWidget demo shows the top three in 2-1-3 order', (
+        tester,
+      ) async {
+        await _pumpShowcase(tester);
+        final list = find.byKey(const ValueKey('widgetShowcaseList'));
+        final scroll = tester.state<ScrollableState>(
+          find.descendant(of: list, matching: find.byType(Scrollable)).first,
+        );
+        scroll.position.jumpTo(scroll.position.maxScrollExtent);
+        await tester.pump(const Duration(seconds: 2));
+        final podium = find.byKey(const Key('showcasePodium'));
+        expect(podium, findsOneWidget);
+        double x(String name) => tester
+            .getCenter(find.descendant(of: podium, matching: find.text(name)))
+            .dx;
+        expect(x('Noor'), lessThan(x('Mia')));
+        expect(x('Omar'), greaterThan(x('Mia')));
+      });
+
       testWidgets('SwipeDirectionDetector demo reports the swipe direction', (
         tester,
       ) async {

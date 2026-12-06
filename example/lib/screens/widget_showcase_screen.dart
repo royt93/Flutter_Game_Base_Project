@@ -81,6 +81,8 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
   String _settingsLanguage = 'en';
   int _settingsResetCount = 0;
   int _checkoutStep = 1;
+  int _dialogueLine = 0;
+  String _dialogueChoice = 'none yet';
   int _quantity = 3;
   double _statHp = 80;
   String? _dropdownCountry;
@@ -8447,6 +8449,71 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                                 ),
                                         ),
                                       ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              _Demo(
+                                label: 'DialogueBox',
+                                child: Column(
+                                  children: [
+                                    DialogueBox(
+                                      key: ValueKey(
+                                        'showcaseDialogue$_dialogueLine',
+                                      ),
+                                      speaker: 'Mia',
+                                      text: _dialogueLine == 0
+                                          ? 'The bridge is out, so we take the long way around.'
+                                          : 'Which road do you want to take?',
+                                      onNext: () =>
+                                          setState(() => _dialogueLine = 1),
+                                      choices: _dialogueLine == 0
+                                          ? const []
+                                          : const ['Forest road', 'River road'],
+                                      onChoice: (i) => setState(
+                                        () => _dialogueChoice = i == 0
+                                            ? 'Forest road'
+                                            : 'River road',
+                                      ),
+                                    ),
+                                    const SizedBox(height: NeonTheme.s8),
+                                    Text(
+                                      'Chosen: $_dialogueChoice',
+                                      key: const Key('showcaseDialogueChoice'),
+                                    ),
+                                    CommonButton(
+                                      key: const Key('showcaseDialogueReset'),
+                                      label: 'Restart dialogue',
+                                      onTap: () => setState(() {
+                                        _dialogueLine = 0;
+                                        _dialogueChoice = 'none yet';
+                                      }),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              _Demo(
+                                label: 'PodiumWidget',
+                                child: PodiumWidget(
+                                  key: const Key('showcasePodium'),
+                                  entries: const [
+                                    LeaderboardEntry(
+                                      rank: 1,
+                                      name: 'Mia',
+                                      score: '9,200',
+                                      avatar: Text('M'),
+                                    ),
+                                    LeaderboardEntry(
+                                      rank: 2,
+                                      name: 'Noor',
+                                      score: '8,150',
+                                      avatar: Text('N'),
+                                    ),
+                                    LeaderboardEntry(
+                                      rank: 3,
+                                      name: 'Omar',
+                                      score: '7,400',
+                                      avatar: Text('O'),
                                     ),
                                   ],
                                 ),
