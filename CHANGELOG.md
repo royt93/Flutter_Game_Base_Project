@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 0.11.0
+
 - Added `WhatsNewSheet` / `WhatsNewItem` (FEAT-234): a bottom sheet listing what changed in a release, shown once per release. `showIfUnseen` opens it only when `OnboardingCoordinatorService` has not seen that `releaseNumber` for the flow, and records it when the sheet closes; a player who skipped several releases sees only the newest. `show` opens it without checking, for a "What's new" row in settings. The app supplies a plain integer `releaseNumber` and all text; with no service available `showIfUnseen` shows nothing.
 - Added `SwipeClassifier` / `SwipeDirection` (FEAT-230, pure Dart) and `SwipeDirectionDetector`: classify a finger movement as up, down, left or right (a diagonal goes to the longer axis; a movement shorter than `minDistance` or slower than `minVelocity` is ignored). The widget reads raw pointer events so it does not take taps or scrolling from its child; a second finger cancels the swipe; directions are screen directions and do not flip in right-to-left layouts.
 - Added `Grid<T>`, `GridPoint`, `findPathBfs` and `findPathAStar` (FEAT-215, pure Dart): shortest paths on a rectangular grid with 4 or 8 neighbours (a diagonal cannot cut a wall corner). Every step costs 1; ties resolve by a fixed neighbour order so the same grid always gives the same path. No path (including a blocked start or goal) returns a success holding null; a start or goal outside the grid is a `validation` failure. Grid sizes are capped at 4,000,000 cells.
