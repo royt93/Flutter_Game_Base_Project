@@ -40,6 +40,7 @@ void main() {
           ),
         ),
         goldenBaseName: 'podium_${entry.key}',
+        afterPump: (t) => t.pump(const Duration(seconds: 2)),
         guidelines: const [],
       );
     });
