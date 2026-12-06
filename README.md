@@ -683,7 +683,7 @@ Get.put(locale, permanent: true); // or the bootstrap `locale` module
 await locale.change(const Locale('vi'));
 ```
 New keys go into every locale map in `AppTranslations` —
-`test/core/app_translations_test.dart` enforces key parity.
+`test/core/app_translations_test.dart` enforces key and placeholder parity across all 7 locales (`en`, `vi`, plus machine-written, not-yet-native-reviewed `es`, `pt`, `id`, `th`, `ja`).
 
 #### AudioManager
 ```dart

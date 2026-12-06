@@ -13,9 +13,37 @@ Set<String> _placeholdersOf(String template) => {
 
 void main() {
   group('AppTranslations', () {
-    test('en và vi có cùng bộ key (key parity)', () {
+    test('mọi locale trong supported có đúng một bản dịch, và ngược lại', () {
       final keys = AppTranslations().keys;
-      expect(keys['en']!.keys.toSet(), keys['vi']!.keys.toSet());
+      expect(
+        AppTranslations.supported.map(AppTranslations.codeOf).toSet(),
+        keys.keys.toSet(),
+      );
+      expect(AppTranslations.supported, hasLength(keys.length));
+    });
+
+    test('mọi locale có cùng bộ key với en (key parity)', () {
+      final keys = AppTranslations().keys;
+      for (final code in keys.keys) {
+        expect(
+          keys[code]!.keys.toSet(),
+          keys['en']!.keys.toSet(),
+          reason: code,
+        );
+      }
+    });
+
+    test('không locale nào có giá trị rỗng', () {
+      final keys = AppTranslations().keys;
+      for (final entry in keys.entries) {
+        for (final kv in entry.value.entries) {
+          expect(
+            kv.value.trim(),
+            isNotEmpty,
+            reason: '${entry.key}.${kv.key} rỗng',
+          );
+        }
+      }
     });
 
     test('back_button_label tồn tại ở cả en và vi', () {
@@ -27,16 +55,18 @@ void main() {
     test('BUG-94: mọi key có đúng cùng bộ placeholder {name} ở cả en và vi '
         '(không lệch tên/số lượng placeholder giữa 2 bản dịch)', () {
       final keys = AppTranslations().keys;
-      for (final key in keys['en']!.keys) {
-        final enPlaceholders = _placeholdersOf(keys['en']![key]!);
-        final viPlaceholders = _placeholdersOf(keys['vi']![key]!);
-        expect(
-          viPlaceholders,
-          enPlaceholders,
-          reason:
-              'key "$key": placeholder vi (${viPlaceholders.join(", ")}) '
-              'phải khớp placeholder en (${enPlaceholders.join(", ")})',
-        );
+      for (final code in keys.keys) {
+        for (final key in keys['en']!.keys) {
+          final enPlaceholders = _placeholdersOf(keys['en']![key]!);
+          final placeholders = _placeholdersOf(keys[code]![key]!);
+          expect(
+            placeholders,
+            enPlaceholders,
+            reason:
+                '$code.$key: placeholder (${placeholders.join(", ")}) '
+                'phải khớp placeholder en (${enPlaceholders.join(", ")})',
+          );
+        }
       }
     });
 
@@ -67,7 +97,9 @@ void main() {
       ];
       for (final key in requiredKeys) {
         expect(keys['en'], contains(key), reason: 'thiếu key en "$key"');
-        expect(keys['vi'], contains(key), reason: 'thiếu key vi "$key"');
+        for (final code in keys.keys) {
+          expect(keys[code], contains(key), reason: 'thiếu key $code "$key"');
+        }
       }
     });
   });
