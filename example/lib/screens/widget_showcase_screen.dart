@@ -80,6 +80,7 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
   double _settingsVolume = 0.5;
   String _settingsLanguage = 'en';
   int _settingsResetCount = 0;
+  int _checkoutStep = 1;
   int _quantity = 3;
   double _statHp = 80;
   String? _dropdownCountry;
@@ -8404,6 +8405,50 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                     onChanged: (v) =>
                                         setState(() => _quantity = v),
                                   ),
+                                ),
+                              ),
+                              _Demo(
+                                label: 'StepProgressIndicator',
+                                child: Column(
+                                  children: [
+                                    StepProgressIndicator(
+                                      key: const Key('showcaseStepProgress'),
+                                      steps: const [
+                                        'Cart',
+                                        'Shipping',
+                                        'Payment',
+                                        'Done',
+                                      ],
+                                      currentIndex: _checkoutStep,
+                                    ),
+                                    const SizedBox(height: NeonTheme.s8),
+                                    Wrap(
+                                      spacing: NeonTheme.s8,
+                                      alignment: WrapAlignment.center,
+                                      children: [
+                                        CommonButton(
+                                          key: const Key(
+                                            'showcasePreviousStep',
+                                          ),
+                                          label: 'Previous step',
+                                          onTap: _checkoutStep == 0
+                                              ? null
+                                              : () => setState(
+                                                  () => _checkoutStep--,
+                                                ),
+                                        ),
+                                        CommonButton(
+                                          key: const Key('showcaseNextStep'),
+                                          label: 'Next step',
+                                          onTap: _checkoutStep == 4
+                                              ? null
+                                              : () => setState(
+                                                  () => _checkoutStep++,
+                                                ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ),
                               ),
                               _Demo(

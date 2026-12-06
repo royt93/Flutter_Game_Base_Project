@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:roy_casual_kit/core/plugin_adapter_conformance_suite.dart';
 import 'package:roy_casual_kit/core/app_translations.dart';
 import 'package:roy_casual_kit/core/economy_wallet.dart';
 import 'package:roy_casual_kit/core/purchase_ledger_service.dart';
@@ -24,37 +25,6 @@ Widget _wrap(Widget child) => GetMaterialApp(
   fallbackLocale: AppTranslations.fallback,
   home: child,
 );
-
-class _ScriptedPurchases implements PurchaseSeam {
-  _ScriptedPurchases({
-    this.buySucceeds = true,
-    this.onBuy,
-    this.onRestore,
-    Set<String>? owned,
-  }) : _owned = owned ?? {};
-
-  final bool buySucceeds;
-  final Future<bool> Function(String productId)? onBuy;
-  final Future<void> Function()? onRestore;
-  final Set<String> _owned;
-  int buyCalls = 0;
-  int restoreCalls = 0;
-
-  @override
-  Future<bool> buy(String productId) {
-    buyCalls++;
-    return onBuy?.call(productId) ?? Future<bool>.value(buySucceeds);
-  }
-
-  @override
-  bool isOwned(String productId) => _owned.contains(productId);
-
-  @override
-  Future<void> restorePurchases() {
-    restoreCalls++;
-    return onRestore?.call() ?? Future<void>.value();
-  }
-}
 
 Future<void> _boot() async {
   SharedPreferences.setMockInitialValues({});
@@ -120,25 +90,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a consumable purchase is credited through the receipt-keyed pipeline', (
-    tester,
-  ) async {
-    await _boot();
+  testWidgets(
+    'a consumable purchase is credited through the receipt-keyed pipeline',
+    (tester) async {
+      await _boot();
 
-    await tester.pumpWidget(_wrap(const MonetizationScreen()));
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(_button(r'$0.99').first);
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(_button(r'$0.99').first);
-    await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpWidget(_wrap(const MonetizationScreen()));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(_button(r'$0.99').first);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(_button(r'$0.99').first);
+      await tester.pump(const Duration(milliseconds: 500));
 
-    final trail = RewardTransactionPipeline.maybe!.auditTrail;
-    expect(trail, hasLength(2), reason: 'two purchases are two receipts');
-    expect(trail.every((r) => r.source == RewardSource.purchase), isTrue);
-    expect(trail.every((r) => r.transactionId.startsWith('purchase:')), isTrue);
-    expect(trail.first.transactionId, isNot(trail.last.transactionId));
-    expect(find.text('Coins: 200 | Gems: 0'), findsOneWidget);
-  });
+      final trail = RewardTransactionPipeline.maybe!.auditTrail;
+      expect(trail, hasLength(2), reason: 'two purchases are two receipts');
+      expect(trail.every((r) => r.source == RewardSource.purchase), isTrue);
+      expect(
+        trail.every((r) => r.transactionId.startsWith('purchase:')),
+        isTrue,
+      );
+      expect(trail.first.transactionId, isNot(trail.last.transactionId));
+      expect(find.text('Coins: 200 | Gems: 0'), findsOneWidget);
+    },
+  );
 
   testWidgets('buying VIP activates permanent VIP', (tester) async {
     await _boot();
@@ -167,7 +141,7 @@ void main() {
   ) async {
     await _boot();
     var shouldThrow = true;
-    final purchases = _ScriptedPurchases(
+    final purchases = FakePurchaseSeam(
       onBuy: (_) async {
         if (shouldThrow) throw StateError('private provider details');
         return true;
@@ -199,7 +173,7 @@ void main() {
     (tester) async {
       await _boot();
       final pending = Completer<bool>();
-      final purchases = _ScriptedPurchases(onBuy: (_) => pending.future);
+      final purchases = FakePurchaseSeam(onBuy: (_) => pending.future);
       Get.put<PurchaseSeam>(purchases);
 
       await tester.pumpWidget(_wrap(const MonetizationScreen()));
@@ -223,7 +197,7 @@ void main() {
     (tester) async {
       await _boot();
       final pending = Completer<bool>();
-      final purchases = _ScriptedPurchases(onBuy: (_) => pending.future);
+      final purchases = FakePurchaseSeam(onBuy: (_) => pending.future);
       Get.put<PurchaseSeam>(purchases);
 
       await tester.pumpWidget(_wrap(const MonetizationScreen()));
@@ -246,8 +220,8 @@ void main() {
   ) async {
     await _boot();
     final pending = Completer<void>();
-    final purchases = _ScriptedPurchases(
-      owned: {'pack_vip_no_ads'},
+    final purchases = FakePurchaseSeam(
+      initiallyOwned: {'pack_vip_no_ads'},
       onRestore: () => pending.future,
     );
     Get.put<PurchaseSeam>(purchases);
@@ -271,7 +245,7 @@ void main() {
     (tester) async {
       await _boot();
       var shouldThrow = true;
-      final purchases = _ScriptedPurchases(
+      final purchases = FakePurchaseSeam(
         onRestore: () async {
           if (shouldThrow) throw StateError('private restore details');
         },
@@ -320,7 +294,7 @@ void main() {
     tester,
   ) async {
     await _boot();
-    Get.put<PurchaseSeam>(_ScriptedPurchases(buySucceeds: false));
+    Get.put<PurchaseSeam>(FakePurchaseSeam(buyResult: false));
 
     await tester.pumpWidget(_wrap(const MonetizationScreen()));
     await tester.pump(const Duration(milliseconds: 500));
@@ -340,7 +314,7 @@ void main() {
     tester,
   ) async {
     await _boot();
-    Get.put<PurchaseSeam>(_ScriptedPurchases(buySucceeds: false));
+    Get.put<PurchaseSeam>(FakePurchaseSeam(buyResult: false));
 
     await tester.pumpWidget(_wrap(const MonetizationScreen()));
     await tester.pump(const Duration(milliseconds: 500));
@@ -357,7 +331,7 @@ void main() {
     tester,
   ) async {
     await _boot();
-    final purchases = _ScriptedPurchases(owned: {'pack_vip_no_ads'});
+    final purchases = FakePurchaseSeam(initiallyOwned: {'pack_vip_no_ads'});
     Get.put<PurchaseSeam>(purchases);
 
     await tester.pumpWidget(_wrap(const MonetizationScreen()));

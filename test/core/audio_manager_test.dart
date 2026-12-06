@@ -246,6 +246,40 @@ void main() {
       },
     );
 
+    test('playSfxVariant chuyển đúng volume và duck sang playSfx', () async {
+      await start();
+      calls.clear();
+      final future = manager.playSfxVariant(
+        ['a.mp3', 'b.mp3'],
+        volume: 0.5,
+        duck: true,
+      );
+      await waitForSfxResumes(1);
+      expect(manager.duckCount, 1);
+      final sfxId =
+          (calls
+                      .firstWhere(
+                        (c) =>
+                            c.method == 'resume' &&
+                            (c.arguments as Map)['playerId'] != bgmId,
+                      )
+                      .arguments
+                  as Map)['playerId']
+              as String;
+      final volumes = calls
+          .where(
+            (c) =>
+                c.method == 'setVolume' &&
+                (c.arguments as Map)['playerId'] == sfxId,
+          )
+          .map((c) => (c.arguments as Map)['volume'] as double);
+      expect(volumes.single, closeTo(0.5 * manager.sfxVolume.value, 0.0001));
+      sinks[sfxId]!.success({'event': 'audio.onComplete'});
+      expect(['a.mp3', 'b.mp3'], contains(await future));
+      await flush();
+      expect(manager.duckCount, 0);
+    });
+
     test(
       'setBgmVolume áp dụng live khi đang chơi, không gọi player trước start',
       () async {
@@ -356,6 +390,29 @@ void main() {
         manager.debugAudioCachePrefix,
         'packages/roy_casual_kit/asset/audio/',
       );
+    });
+
+    test(
+      'playSfxVariant trả về tệp đã chọn, không lặp liền kề, kể cả khi muted',
+      () async {
+        final manager = AudioManager();
+        manager.muted.value = true;
+        final files = ['a.mp3', 'b.mp3', 'c.mp3'];
+        String? prev;
+        for (var i = 0; i < 30; i++) {
+          final f = await manager
+              .playSfxVariant(files)
+              .timeout(const Duration(seconds: 2));
+          expect(files, contains(f));
+          expect(f, isNot(prev));
+          prev = f;
+        }
+      },
+    );
+
+    test('playSfxVariant với danh sách rỗng ném ArgumentError', () async {
+      final manager = AudioManager();
+      await expectLater(manager.playSfxVariant([]), throwsArgumentError);
     });
 
     test('playSfx không throw và no-op ngay khi muted.value == true', () async {

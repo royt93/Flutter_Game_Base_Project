@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'debug_log.dart';
 import 'storage_service.dart';
 import 'utils/object_pool.dart';
+import 'utils/sfx_variant_picker.dart';
 
 /// Manages the background music: a single track (`asset/audio/bkg.ogg`) + mute.
 ///
@@ -272,6 +273,26 @@ class AudioManager extends GetxService {
     final clamped = value.clamp(0.0, 1.0);
     sfxVolume.value = clamped;
     await StorageService.to.setDouble(StorageKeys.sfxVolume, clamped);
+  }
+
+  final Map<String, SfxVariantPicker> _variantPickers = {};
+
+  /// Plays one of [files] through [playSfx], never the same file twice in a
+  /// row for the same list when it has two or more entries. Returns the file
+  /// chosen. The choice is made even while muted so the sequence stays the
+  /// same. Throws [ArgumentError] for an empty, blank or duplicated list.
+  Future<String> playSfxVariant(
+    List<String> files, {
+    double volume = 1.0,
+    bool duck = false,
+  }) async {
+    final picker = _variantPickers.putIfAbsent(
+      files.join('\u0000'),
+      () => SfxVariantPicker(files),
+    );
+    final file = picker.next();
+    await playSfx(file, volume: volume, duck: duck);
+    return file;
   }
 
   /// Plays a one-shot SFX from a CONSUMING app's own assets (e.g.

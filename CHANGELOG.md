@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Added `StepProgressIndicator` (FEAT-235): horizontal labeled progress track for a wizard or checkout, 2-7 steps, each completed, current or upcoming; `currentIndex == steps.length` means all done. Long labels truncate to one line, RTL reverses order, screen readers hear label, position and state per step. No moving animation. Constructor throws `ArgumentError` for bad step counts, blank or duplicate labels, or an index out of range.
+- Added `SfxVariantPicker` and `AudioManager.playSfxVariant` (FEAT-233, pure-Dart picker): play one of several interchangeable sound files, never the same file twice in a row when there are two or more; pass a seeded `Random` to reproduce a sequence. `playSfx` is unchanged. Pitch variation is not included.
+- Added a short English install → bootstrap → first button → widget-test path in `README_QUICKSTART.md`, linked at the top of the README. `test/quickstart_example_test.dart` checks the bootstrap config and runs the button interaction shown in the guide.
+- FEAT-238: added `FakeClock`, public controllable `NetworkScript`/`ConditionedCloudSaveProvider`, and expanded `FakePurchaseSeam`; added a consumer-test fixture in `test/support` (no `flutter_test` dependency in `lib`).
+
+- Added `FakeClock` and controlled cloud/purchase fakes (`NetworkScript`, `ConditionedCloudSaveProvider`, expanded `FakePurchaseSeam`) for consumer tests; no `flutter_test` dependency in `lib`. `test/support/consumer_test_harness.dart` is test-only and demonstrates using the kit fixture, a fake clock and `EnergyService` to verify a refill without waiting.
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.11.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
 ## 0.11.0
 

@@ -4,14 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:roy_casual_kit/core/economy_wallet.dart';
 import 'package:roy_casual_kit/core/purchase_ledger_service.dart';
-import 'package:roy_casual_kit/core/purchase_seam.dart';
+import 'package:roy_casual_kit/core/plugin_adapter_conformance_suite.dart';
 import 'package:roy_casual_kit/core/reward_transaction_pipeline.dart';
 import 'package:roy_casual_kit/core/storage_service.dart';
 import 'package:roy_casual_kit/core/utils/counter_limit.dart';
 import 'package:roy_casual_kit/core/utils/sdk_result.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../support/conditioned_providers.dart';
+import 'package:roy_casual_kit/core/conditioned_providers.dart';
 
 /// ENH-126: purchase scenarios across `PurchaseSeam` + `RewardTransactionPipeline`
 /// (receipt-level idempotency) + `EconomyWallet` + `PurchaseLedgerService`.
@@ -42,68 +42,9 @@ class _KillableStorage extends StorageService {
   }
 }
 
-/// A store-side model with a controllable [NetworkScript] for `buy`.
-class _ScriptedPurchaseSeam implements PurchaseSeam {
-  _ScriptedPurchaseSeam({NetworkScript? script, this.chargeEvenIfBuyThrows = false})
-    : script = script ?? NetworkScript();
-
-  final NetworkScript script;
-
-  /// A confirmation lost on the way back: the store charged, the app saw an error.
-  final bool chargeEvenIfBuyThrows;
-
-  /// Set to make [buy] report a plain failure (user cancelled, declined).
-  bool declines = false;
-
-  /// What the STORE knows: receiptId -> productId. Survives an app kill.
-  final Map<String, String> storeReceipts = {};
-  final Set<String> _owned = {};
-  int buyCalls = 0;
-  int _nextReceipt = 1;
-
-  /// Adapter-owned detail the seam interface leaves to the adapter: the
-  /// receipts the store still lists as unfinished after [restorePurchases].
-  final List<(String receiptId, String productId)> unfinished = [];
-
-  @override
-  Future<bool> buy(String productId) async {
-    buyCalls++;
-    final receipt = 'rcpt_${_nextReceipt++}';
-    try {
-      await script.apply('buy $productId');
-    } catch (_) {
-      if (chargeEvenIfBuyThrows) storeReceipts[receipt] = productId;
-      rethrow;
-    }
-    if (declines) return false;
-    storeReceipts[receipt] = productId;
-    _owned.add(productId);
-    lastReceipt = receipt;
-    return true;
-  }
-
-  String? lastReceipt;
-
-  @override
-  Future<void> restorePurchases() async {
-    unfinished
-      ..clear()
-      ..addAll([for (final e in storeReceipts.entries) (e.key, e.value)]);
-    _owned.addAll(storeReceipts.values);
-  }
-
-  @override
-  bool isOwned(String productId) => _owned.contains(productId);
-
-  /// A fresh process: the store keeps its receipts, the app forgets its memory.
-  void restartApp() {
-    _owned.clear();
-    unfinished.clear();
-    lastReceipt = null;
-  }
-}
-
-const _gems = {'gem_pack': [RewardLine(currency: 'gem', amount: 100)]};
+const _gems = {
+  'gem_pack': [RewardLine(currency: 'gem', amount: 100)],
+};
 
 ({EconomyWallet wallet, RewardTransactionPipeline pipeline}) _boot(
   StorageService storage,
@@ -116,17 +57,20 @@ const _gems = {'gem_pack': [RewardLine(currency: 'gem', amount: 100)]};
 /// The consumer-side recovery loop the kit leaves to the app: restore, then
 /// deliver every receipt the store still lists through the idempotent pipeline.
 Future<void> _recover(
-  _ScriptedPurchaseSeam seam,
+  FakePurchaseSeam seam,
   RewardTransactionPipeline pipeline,
 ) async {
   await seam.restorePurchases();
   for (final (receiptId, productId) in List.of(seam.unfinished)) {
-    await pipeline.grantFromPurchase(receiptId: receiptId, lines: _gems[productId]!);
+    await pipeline.grantFromPurchase(
+      receiptId: receiptId,
+      lines: _gems[productId]!,
+    );
   }
 }
 
 Future<SdkResult<RewardTransactionRecord>> _buyAndGrant(
-  _ScriptedPurchaseSeam seam,
+  FakePurchaseSeam seam,
   RewardTransactionPipeline pipeline,
 ) async {
   final ok = await seam.buy('gem_pack');
@@ -155,7 +99,7 @@ void main() {
 
   group('a purchase that does not complete grants nothing', () {
     test('declined or cancelled: no currency, no audit record', () async {
-      final seam = _ScriptedPurchaseSeam()..declines = true;
+      final seam = FakePurchaseSeam(buyResult: false);
       final boot = _boot(storage);
 
       final result = await _buyAndGrant(seam, boot.pipeline);
@@ -166,47 +110,71 @@ void main() {
       expect(seam.isOwned('gem_pack'), isFalse);
     });
 
-    test('buy throws (no network): nothing granted and nothing owned', () async {
-      final seam = _ScriptedPurchaseSeam(script: NetworkScript([NetStep.fail]));
-      final boot = _boot(storage);
+    test(
+      'buy throws (no network): nothing granted and nothing owned',
+      () async {
+        final seam = FakePurchaseSeam(network: NetworkScript([NetStep.fail]));
+        final boot = _boot(storage);
 
-      await expectLater(_buyAndGrant(seam, boot.pipeline), throwsA(isA<TransportError>()));
+        await expectLater(
+          _buyAndGrant(seam, boot.pipeline),
+          throwsA(isA<TransportError>()),
+        );
 
-      expect(boot.wallet.balanceOf('gem'), 0);
-      expect(boot.pipeline.auditTrail, isEmpty);
-      expect(seam.isOwned('gem_pack'), isFalse);
-    });
+        expect(boot.wallet.balanceOf('gem'), 0);
+        expect(boot.pipeline.auditTrail, isEmpty);
+        expect(seam.isOwned('gem_pack'), isFalse);
+      },
+    );
 
-    test('pending: nothing is granted or owned until the store confirms, then exactly once', () async {
-      final seam = _ScriptedPurchaseSeam(script: NetworkScript([NetStep.slow]));
-      final boot = _boot(storage);
+    test(
+      'pending: nothing is granted or owned until the store confirms, then exactly once',
+      () async {
+        final seam = FakePurchaseSeam(network: NetworkScript([NetStep.slow]));
+        final boot = _boot(storage);
 
-      final pending = _buyAndGrant(seam, boot.pipeline);
-      await pumpEventQueue();
-      expect(seam.script.parked, hasLength(1));
-      expect(boot.wallet.balanceOf('gem'), 0, reason: 'still pending');
-      expect(seam.isOwned('gem_pack'), isFalse);
+        final pending = _buyAndGrant(seam, boot.pipeline);
+        await pumpEventQueue();
+        expect(seam.script.parked, hasLength(1));
+        expect(boot.wallet.balanceOf('gem'), 0, reason: 'still pending');
+        expect(seam.isOwned('gem_pack'), isFalse);
 
-      seam.script.release();
-      expect((await pending).isSuccess, isTrue);
-      expect(boot.wallet.balanceOf('gem'), 100);
-      expect(seam.isOwned('gem_pack'), isTrue);
-    });
+        seam.script.release();
+        expect((await pending).isSuccess, isTrue);
+        expect(boot.wallet.balanceOf('gem'), 100);
+        expect(seam.isOwned('gem_pack'), isTrue);
+      },
+    );
   });
 
   group('the store redelivers a receipt', () {
-    test('the same receipt twice, one after the other: credited once, same record back', () async {
-      final boot = _boot(storage);
-      const lines = [RewardLine(currency: 'gem', amount: 100)];
+    test(
+      'the same receipt twice, one after the other: credited once, same record back',
+      () async {
+        final boot = _boot(storage);
+        const lines = [RewardLine(currency: 'gem', amount: 100)];
 
-      final first = await boot.pipeline.grantFromPurchase(receiptId: 'r1', lines: lines);
-      final again = await boot.pipeline.grantFromPurchase(receiptId: 'r1', lines: lines);
+        final first = await boot.pipeline.grantFromPurchase(
+          receiptId: 'r1',
+          lines: lines,
+        );
+        final again = await boot.pipeline.grantFromPurchase(
+          receiptId: 'r1',
+          lines: lines,
+        );
 
-      expect(boot.wallet.balanceOf('gem'), 100);
-      expect((first as SdkSuccess<RewardTransactionRecord>).value.transactionId, 'purchase:r1');
-      expect((again as SdkSuccess<RewardTransactionRecord>).value.transactionId, 'purchase:r1');
-      expect(boot.pipeline.auditTrail, hasLength(1));
-    });
+        expect(boot.wallet.balanceOf('gem'), 100);
+        expect(
+          (first as SdkSuccess<RewardTransactionRecord>).value.transactionId,
+          'purchase:r1',
+        );
+        expect(
+          (again as SdkSuccess<RewardTransactionRecord>).value.transactionId,
+          'purchase:r1',
+        );
+        expect(boot.pipeline.auditTrail, hasLength(1));
+      },
+    );
 
     test('a redelivered receipt does not announce a second grant', () async {
       final boot = _boot(storage);
@@ -220,7 +188,11 @@ void main() {
       await boot.pipeline.grantFromPurchase(receiptId: 'r1', lines: lines);
       await pumpEventQueue();
 
-      expect(announced, ['purchase:r1'], reason: 'thank-you toasts and analytics must fire once per purchase');
+      expect(
+        announced,
+        ['purchase:r1'],
+        reason: 'thank-you toasts and analytics must fire once per purchase',
+      );
     });
 
     test('the same receipt delivered concurrently: credited once', () async {
@@ -228,25 +200,29 @@ void main() {
       const lines = [RewardLine(currency: 'gem', amount: 100)];
 
       await Future.wait([
-        for (var i = 0; i < 5; i++) boot.pipeline.grantFromPurchase(receiptId: 'r1', lines: lines),
+        for (var i = 0; i < 5; i++)
+          boot.pipeline.grantFromPurchase(receiptId: 'r1', lines: lines),
       ]);
 
       expect(boot.wallet.balanceOf('gem'), 100);
       expect(boot.pipeline.auditTrail, hasLength(1));
     });
 
-    test('restore on every launch without ever finishing the receipt: still credited once', () async {
-      final seam = _ScriptedPurchaseSeam();
-      final boot = _boot(storage);
-      await _buyAndGrant(seam, boot.pipeline);
+    test(
+      'restore on every launch without ever finishing the receipt: still credited once',
+      () async {
+        final seam = FakePurchaseSeam();
+        final boot = _boot(storage);
+        await _buyAndGrant(seam, boot.pipeline);
 
-      for (var launch = 0; launch < 3; launch++) {
-        seam.restartApp();
-        await _recover(seam, boot.pipeline);
-      }
+        for (var launch = 0; launch < 3; launch++) {
+          seam.restartApp();
+          await _recover(seam, boot.pipeline);
+        }
 
-      expect(boot.wallet.balanceOf('gem'), 100);
-    });
+        expect(boot.wallet.balanceOf('gem'), 100);
+      },
+    );
 
     test('two DIFFERENT receipts are two purchases and both credit', () async {
       final boot = _boot(storage);
@@ -260,122 +236,198 @@ void main() {
   });
 
   group('the app is killed around the grant', () {
-    test('kill after the store charged, before the app granted anything: restore credits once', () async {
-      final seam = _ScriptedPurchaseSeam();
-      await seam.buy('gem_pack'); // charged; the app dies before granting
-      seam.restartApp();
+    test(
+      'kill after the store charged, before the app granted anything: restore credits once',
+      () async {
+        final seam = FakePurchaseSeam();
+        await seam.buy('gem_pack'); // charged; the app dies before granting
+        seam.restartApp();
 
-      final boot = _boot(StorageService(prefs));
-      expect(boot.wallet.balanceOf('gem'), 0);
+        final boot = _boot(StorageService(prefs));
+        expect(boot.wallet.balanceOf('gem'), 0);
 
-      await _recover(seam, boot.pipeline);
-      expect(boot.wallet.balanceOf('gem'), 100);
+        await _recover(seam, boot.pipeline);
+        expect(boot.wallet.balanceOf('gem'), 100);
 
-      await _recover(seam, boot.pipeline);
-      expect(boot.wallet.balanceOf('gem'), 100, reason: 'restore twice must not credit twice');
-    });
+        await _recover(seam, boot.pipeline);
+        expect(
+          boot.wallet.balanceOf('gem'),
+          100,
+          reason: 'restore twice must not credit twice',
+        );
+      },
+    );
 
-    test('kill after the audit record was saved, before the wallet moved: resume credits once', () async {
-      final doomed = _KillableStorage(prefs)
-        ..killKey = StorageKeys.economyWalletV1;
-      final first = _boot(doomed);
-      unawaited(first.pipeline.grantFromPurchase(
-        receiptId: 'r1',
-        lines: const [RewardLine(currency: 'gem', amount: 100)],
-      ));
-      await doomed.reached.future;
+    test(
+      'kill after the audit record was saved, before the wallet moved: resume credits once',
+      () async {
+        final doomed = _KillableStorage(prefs)
+          ..killKey = StorageKeys.economyWalletV1;
+        final first = _boot(doomed);
+        unawaited(
+          first.pipeline.grantFromPurchase(
+            receiptId: 'r1',
+            lines: const [RewardLine(currency: 'gem', amount: 100)],
+          ),
+        );
+        await doomed.reached.future;
 
-      final afterKill = _boot(StorageService(prefs));
-      expect(afterKill.pipeline.auditTrail.single.status, RewardTransactionStatus.pending);
-      expect(afterKill.wallet.balanceOf('gem'), 0);
+        final afterKill = _boot(StorageService(prefs));
+        expect(
+          afterKill.pipeline.auditTrail.single.status,
+          RewardTransactionStatus.pending,
+        );
+        expect(afterKill.wallet.balanceOf('gem'), 0);
 
-      await afterKill.pipeline.resumePending();
-      expect(afterKill.wallet.balanceOf('gem'), 100);
-      expect(afterKill.pipeline.auditTrail.single.status, RewardTransactionStatus.committed);
-    });
+        await afterKill.pipeline.resumePending();
+        expect(afterKill.wallet.balanceOf('gem'), 100);
+        expect(
+          afterKill.pipeline.auditTrail.single.status,
+          RewardTransactionStatus.committed,
+        );
+      },
+    );
 
-    test('kill after the wallet was credited, before the commit was saved: resume does NOT credit again', () async {
-      final doomed = _KillableStorage(prefs)
-        ..killKey = StorageKeys.rewardTransactionPipelineV1
-        ..killOnWrite = 2; // 1st write: pending record; 2nd: the commit
-      final first = _boot(doomed);
-      unawaited(first.pipeline.grantFromPurchase(
-        receiptId: 'r1',
-        lines: const [RewardLine(currency: 'gem', amount: 100)],
-      ));
-      await doomed.reached.future;
+    test(
+      'kill after the wallet was credited, before the commit was saved: resume does NOT credit again',
+      () async {
+        final doomed = _KillableStorage(prefs)
+          ..killKey = StorageKeys.rewardTransactionPipelineV1
+          ..killOnWrite = 2; // 1st write: pending record; 2nd: the commit
+        final first = _boot(doomed);
+        unawaited(
+          first.pipeline.grantFromPurchase(
+            receiptId: 'r1',
+            lines: const [RewardLine(currency: 'gem', amount: 100)],
+          ),
+        );
+        await doomed.reached.future;
 
-      final afterKill = _boot(StorageService(prefs));
-      expect(afterKill.wallet.balanceOf('gem'), 100, reason: 'the credit reached disk');
-      expect(afterKill.pipeline.auditTrail.single.status, RewardTransactionStatus.pending);
+        final afterKill = _boot(StorageService(prefs));
+        expect(
+          afterKill.wallet.balanceOf('gem'),
+          100,
+          reason: 'the credit reached disk',
+        );
+        expect(
+          afterKill.pipeline.auditTrail.single.status,
+          RewardTransactionStatus.pending,
+        );
 
-      await afterKill.pipeline.resumePending();
-      expect(afterKill.wallet.balanceOf('gem'), 100, reason: 'money must not be paid twice');
-      expect(afterKill.pipeline.auditTrail.single.status, RewardTransactionStatus.committed);
-    });
+        await afterKill.pipeline.resumePending();
+        expect(
+          afterKill.wallet.balanceOf('gem'),
+          100,
+          reason: 'money must not be paid twice',
+        );
+        expect(
+          afterKill.pipeline.auditTrail.single.status,
+          RewardTransactionStatus.committed,
+        );
+      },
+    );
 
-    test('confirmation lost on the way back (charged but buy threw): next launch credits exactly once', () async {
-      final seam = _ScriptedPurchaseSeam(
-        script: NetworkScript([NetStep.fail]),
-        chargeEvenIfBuyThrows: true,
-      );
-      final boot = _boot(storage);
+    test(
+      'confirmation lost on the way back (charged but buy threw): next launch credits exactly once',
+      () async {
+        final seam = FakePurchaseSeam(
+          network: NetworkScript([NetStep.fail]),
+          chargeEvenIfBuyThrows: true,
+        );
+        final boot = _boot(storage);
 
-      await expectLater(_buyAndGrant(seam, boot.pipeline), throwsA(isA<TransportError>()));
-      expect(boot.wallet.balanceOf('gem'), 0, reason: 'the app never saw success');
+        await expectLater(
+          _buyAndGrant(seam, boot.pipeline),
+          throwsA(isA<TransportError>()),
+        );
+        expect(
+          boot.wallet.balanceOf('gem'),
+          0,
+          reason: 'the app never saw success',
+        );
 
-      seam.restartApp();
-      await _recover(seam, boot.pipeline);
-      expect(boot.wallet.balanceOf('gem'), 100, reason: 'the player paid, so restore must deliver');
+        seam.restartApp();
+        await _recover(seam, boot.pipeline);
+        expect(
+          boot.wallet.balanceOf('gem'),
+          100,
+          reason: 'the player paid, so restore must deliver',
+        );
 
-      await _recover(seam, boot.pipeline);
-      expect(boot.wallet.balanceOf('gem'), 100);
-    });
+        await _recover(seam, boot.pipeline);
+        expect(boot.wallet.balanceOf('gem'), 100);
+      },
+    );
   });
 
   group('limits and refunds', () {
-    test('a purchase that would overflow the wallet leaves it unchanged and stays resumable', () async {
-      final boot = _boot(storage);
-      await boot.wallet.earn(currency: 'gem', amount: 0x7fffffff, transactionId: 'fill');
+    test(
+      'a purchase that would overflow the wallet leaves it unchanged and stays resumable',
+      () async {
+        final boot = _boot(storage);
+        await boot.wallet.earn(
+          currency: 'gem',
+          amount: 0x7fffffff,
+          transactionId: 'fill',
+        );
 
-      final result = await boot.pipeline.grantFromPurchase(
-        receiptId: 'r1',
-        lines: const [RewardLine(currency: 'gem', amount: 1)],
-      );
+        final result = await boot.pipeline.grantFromPurchase(
+          receiptId: 'r1',
+          lines: const [RewardLine(currency: 'gem', amount: 1)],
+        );
 
-      expect(result, isA<SdkFailure<RewardTransactionRecord>>());
-      expect((result as SdkFailure<RewardTransactionRecord>).retryable, isTrue);
-      expect(boot.wallet.balanceOf('gem'), 0x7fffffff);
+        expect(result, isA<SdkFailure<RewardTransactionRecord>>());
+        expect(
+          (result as SdkFailure<RewardTransactionRecord>).retryable,
+          isTrue,
+        );
+        expect(boot.wallet.balanceOf('gem'), 0x7fffffff);
 
-      await boot.wallet.trySpend(currency: 'gem', amount: 10, transactionId: 'spend');
-      await boot.pipeline.resumePending();
-      expect(boot.wallet.balanceOf('gem'), 0x7fffffff - 10 + 1);
-    });
+        await boot.wallet.trySpend(
+          currency: 'gem',
+          amount: 10,
+          transactionId: 'spend',
+        );
+        await boot.pipeline.resumePending();
+        expect(boot.wallet.balanceOf('gem'), 0x7fffffff - 10 + 1);
+      },
+    );
 
-    test('refund after the player spent it: the wallet cannot go negative, the ledger clamps at 0', () async {
-      Get.put<StorageService>(storage);
-      final boot = _boot(storage);
-      final ledger = PurchaseLedgerService();
-      await boot.pipeline.grantFromPurchase(
-        receiptId: 'r1',
-        lines: const [RewardLine(currency: 'gem', amount: 100)],
-      );
-      ledger.grantConsumable('gem_pack', 100);
-      await boot.wallet.trySpend(currency: 'gem', amount: 80, transactionId: 'spent');
-      expect(boot.wallet.balanceOf('gem'), 20);
+    test(
+      'refund after the player spent it: the wallet cannot go negative, the ledger clamps at 0',
+      () async {
+        Get.put<StorageService>(storage);
+        final boot = _boot(storage);
+        final ledger = PurchaseLedgerService();
+        await boot.pipeline.grantFromPurchase(
+          receiptId: 'r1',
+          lines: const [RewardLine(currency: 'gem', amount: 100)],
+        );
+        ledger.grantConsumable('gem_pack', 100);
+        await boot.wallet.trySpend(
+          currency: 'gem',
+          amount: 80,
+          transactionId: 'spent',
+        );
+        expect(boot.wallet.balanceOf('gem'), 20);
 
-      final clawback = await boot.wallet.trySpend(
-        currency: 'gem',
-        amount: 100,
-        transactionId: 'refund:r1',
-      );
-      ledger.revokeConsumable('gem_pack', 150);
+        final clawback = await boot.wallet.trySpend(
+          currency: 'gem',
+          amount: 100,
+          transactionId: 'refund:r1',
+        );
+        ledger.revokeConsumable('gem_pack', 150);
 
-      expect(clawback, isA<SdkFailure<int>>(), reason: 'not enough left to take back');
-      expect(boot.wallet.balanceOf('gem'), 20);
-      expect(ledger.balanceOf('gem_pack'), 0);
-      await ledger.debugPendingSaves;
-    });
+        expect(
+          clawback,
+          isA<SdkFailure<int>>(),
+          reason: 'not enough left to take back',
+        );
+        expect(boot.wallet.balanceOf('gem'), 20);
+        expect(ledger.balanceOf('gem_pack'), 0);
+        await ledger.debugPendingSaves;
+      },
+    );
 
     test('the ledger caps a consumable balance instead of wrapping', () async {
       Get.put<StorageService>(storage);
@@ -387,15 +439,18 @@ void main() {
       await ledger.debugPendingSaves;
     });
 
-    test('PurchaseLedgerService is NOT receipt-aware: the same grant twice adds twice (callers dedupe via the pipeline)', () async {
-      Get.put<StorageService>(storage);
-      final ledger = PurchaseLedgerService();
+    test(
+      'PurchaseLedgerService is NOT receipt-aware: the same grant twice adds twice (callers dedupe via the pipeline)',
+      () async {
+        Get.put<StorageService>(storage);
+        final ledger = PurchaseLedgerService();
 
-      ledger.grantConsumable('hint', 5);
-      ledger.grantConsumable('hint', 5);
+        ledger.grantConsumable('hint', 5);
+        ledger.grantConsumable('hint', 5);
 
-      expect(ledger.balanceOf('hint'), 10);
-      await ledger.debugPendingSaves;
-    });
+        expect(ledger.balanceOf('hint'), 10);
+        await ledger.debugPendingSaves;
+      },
+    );
   });
 }

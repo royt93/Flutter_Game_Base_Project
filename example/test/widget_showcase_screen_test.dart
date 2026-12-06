@@ -5856,6 +5856,50 @@ void _newWidgetDemoTests() {
   group(
     'Settings, stepper, stat bar, dropdown, bottom nav and onboarding demos',
     () {
+      testWidgets('StepProgressIndicator demo follows previous/next controls', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await _pumpShowcase(tester);
+        final list = find.byKey(const ValueKey('widgetShowcaseList'));
+        final scroll = tester.state<ScrollableState>(
+          find.descendant(of: list, matching: find.byType(Scrollable)).first,
+        );
+        // Jump to the final showcase entries; ListView builds lazily in spite
+        // of the tall physical test surface.
+        final tail = scroll.position.maxScrollExtent;
+        scroll.position.jumpTo(tail);
+        await tester.pump(const Duration(milliseconds: 100));
+        final indicator = find.byKey(const Key('showcaseStepProgress'));
+        expect(indicator, findsOneWidget);
+        expect(
+          find.bySemanticsLabel('Cart, step 1 of 4, completed'),
+          findsOneWidget,
+        );
+        // Starts at index 1: Cart done, Shipping current.
+        expect(
+          find.bySemanticsLabel('Shipping, step 2 of 4, current'),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('showcaseNextStep')));
+        await tester.pump();
+        expect(
+          find.bySemanticsLabel('Shipping, step 2 of 4, completed'),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel('Payment, step 3 of 4, current'),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('showcasePreviousStep')));
+        await tester.pump();
+        expect(
+          find.bySemanticsLabel('Shipping, step 2 of 4, current'),
+          findsOneWidget,
+        );
+        semantics.dispose();
+      });
+
       testWidgets('SwipeDirectionDetector demo reports the swipe direction', (
         tester,
       ) async {

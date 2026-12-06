@@ -1,10 +1,13 @@
 import 'dart:async';
 
-import 'package:roy_casual_kit/core/cloud_save_provider.dart';
-import 'package:roy_casual_kit/core/offline_outbox_service.dart';
+import 'cloud_save_provider.dart';
+import 'offline_outbox_service.dart';
 
-/// What the next call to a conditioned provider does. Consumed in order; once
-/// the script is exhausted the provider behaves as [NetStep.ok].
+/// What the next call to a conditioned provider does: `ok` completes normally,
+/// `fail` throws a [TransportError] at once, `hang` never completes (only a
+/// caller-side timeout ends it) and `slow` completes only after the test calls
+/// [NetworkScript.release]. Consumed in order; once the script is exhausted the
+/// provider behaves as `ok`.
 enum NetStep {
   /// Completes normally.
   ok,
@@ -19,14 +22,14 @@ enum NetStep {
   slow,
 }
 
-/// A scripted, deterministic stand-in for the network, for ENH-125.
+/// A scripted, deterministic stand-in for the network, for tests of an app's
+/// own offline, retry and sync handling.
 ///
-/// Nothing here sleeps or reads a real clock: "latency" is a [Completer] the
-/// test releases, so tests assert ordering instead of waiting. This is a test
-/// helper, deliberately not part of the package's public API.
+/// Nothing here sleeps or reads a real clock: "latency" is a `Completer` the
+/// test releases, so tests assert ordering instead of waiting. It needs no
+/// test library, so it can sit in an app's own test helpers.
 class NetworkScript {
-  NetworkScript([Iterable<NetStep> steps = const []])
-    : _steps = List.of(steps);
+  NetworkScript([Iterable<NetStep> steps = const []]) : _steps = List.of(steps);
 
   final List<NetStep> _steps;
 
@@ -58,10 +61,18 @@ class NetworkScript {
     }
   }
 
-  /// Releases the oldest parked [NetStep.slow] call.
-  void release() => parked.removeAt(0).complete();
+  /// Releases the oldest parked [NetStep.slow] call. Throws [StateError] when
+  /// nothing is parked, so a test that releases too early fails clearly.
+  void release() {
+    if (parked.isEmpty) {
+      throw StateError('release() called with no NetStep.slow call parked');
+    }
+    parked.removeAt(0).complete();
+  }
 }
 
+/// The error a [NetStep.fail] step throws, standing in for a dropped
+/// connection or a DNS failure.
 class TransportError implements Exception {
   TransportError(this.message);
   final String message;
@@ -70,7 +81,9 @@ class TransportError implements Exception {
   String toString() => 'TransportError($message)';
 }
 
-/// A [CloudSaveProvider] whose `download`/`upload` follow a [NetworkScript].
+/// A [CloudSaveProvider] whose `download`/`upload` follow a [NetworkScript],
+/// holding the "server" copy in [remote] and every payload that reached it in
+/// [uploaded].
 class ConditionedCloudSaveProvider implements CloudSaveProvider {
   ConditionedCloudSaveProvider({
     NetworkScript? download,
@@ -105,8 +118,9 @@ class ConditionedCloudSaveProvider implements CloudSaveProvider {
   }
 }
 
-/// An [OutboxUploader] that follows a [NetworkScript] and records what the
-/// "server" saw, so tests can assert order and duplicates.
+/// An uploader for `OfflineOutboxService` that follows a [NetworkScript] and
+/// records what the "server" saw, so tests can assert order and duplicates. Pass
+/// its `call` as the outbox's uploader.
 class ConditionedOutboxUploader {
   ConditionedOutboxUploader([NetworkScript? script])
     : script = script ?? NetworkScript();

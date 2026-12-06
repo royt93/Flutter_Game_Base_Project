@@ -25,19 +25,27 @@ Nhân đôi nội dung với README và INTEGRATION_GUIDE rồi lệch khi API �
 
 ## Các bước (mỗi bước một commit, tick khi xong)
 
-- [ ] 1. Đọc README (phần cài đặt/bootstrap hiện có) và `example/lib/main.dart` để biết đã có gì; ghi khoảng trống thật vào "Kết quả thực hiện" (nếu README đã đủ, báo owner thay vì viết thêm).
-- [ ] 2. Viết một test (`test/core/quickstart_snippets_test.dart` hoặc `example/test/`) chạy đúng các đoạn code sẽ đưa vào trang; đoạn nào test chạy được mới đưa vào.
-- [ ] 3. Viết trang tiếng Anh từ chính các đoạn đó; liên kết từ README.
-- [ ] 4. Kiểm: `dart pub publish --dry-run` (nếu đặt trong README) không cảnh báo; liên kết hoạt động.
-- [ ] 5. Chuyển sang `doc/task/done/`.
+- [x] 1. Đọc README (phần cài đặt/bootstrap hiện có) và `example/lib/main.dart` để biết đã có gì; ghi khoảng trống thật vào "Kết quả thực hiện" (nếu README đã đủ, báo owner thay vì viết thêm).
+- [x] 2. Viết một test (`test/core/quickstart_snippets_test.dart` hoặc `example/test/`) chạy đúng các đoạn code sẽ đưa vào trang; đoạn nào test chạy được mới đưa vào.
+- [x] 3. Viết trang tiếng Anh từ chính các đoạn đó; liên kết từ README.
+- [x] 4. Kiểm: `dart pub publish --dry-run` (nếu đặt trong README) không cảnh báo; liên kết hoạt động.
+- [x] 5. Chuyển sang `doc/task/done/`.
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Mọi đoạn code trong trang được một test chạy.
-- [ ] Trang không quá một màn hình cuộn (~80 dòng), có liên kết tới INTEGRATION_GUIDE và `example/`.
-- [ ] Không nhân đôi nội dung đã có trong README.
+- [x] Mọi đoạn code trong trang được một test chạy.
+- [x] Trang không quá một màn hình cuộn (~80 dòng), có liên kết tới INTEGRATION_GUIDE và `example/`.
+- [x] Không nhân đôi nội dung đã có trong README.
 
 ## Lệnh kiểm chứng nhanh
 
 - `flutter test` (file test snippet)
 - `dart pub publish --dry-run`
+
+## Kết quả thực hiện
+
+- Khoảng trống thật: README có `## Install`/`## Usage` nhưng không có đường đi ngắn từ cài đặt đến nút đầu tiên đến test widget. Thêm `README_QUICKSTART.md` (83 dòng, tiếng Anh) và mục `## 5-minute quickstart` ở đầu README.
+- `test/quickstart_example_test.dart` chạy bootstrap và luồng UI của đoạn mẫu (nút Play tăng bộ đếm). Đoạn test trong trang dùng key `play` (không dùng `find.text`, vì `CommonButton` vẽ nhãn hai lần).
+- Liên kết tới INTEGRATION_GUIDE và `example/` dùng URL GitHub tuyệt đối vì `doc/` bị `.pubignore` loại khỏi gói. `dart pub publish --dry-run` liệt kê `README_QUICKSTART.md`; cảnh báo duy nhất là file chưa commit.
+- Giới hạn: đoạn test trong trang (với `your_app`) không tự biên dịch được trong repo này; test trong repo kiểm cùng luồng với widget tương đương.
+

@@ -8,6 +8,16 @@ hand-rolling `Get.put` calls for every service a casual game typically needs
 to build from scratch.
 
 
+## 5-minute quickstart
+
+Install `roy_casual_kit`, initialize the services needed by the screen, build a
+first button, and run a widget test against it: [README_QUICKSTART.md](README_QUICKSTART.md).
+That file is intentionally short and its UI example is exercised by
+`test/quickstart_example_test.dart`.
+
+For the full API and feature map, continue reading below. For an example app
+and adapter contracts, see [the integration guide](doc/INTEGRATION_GUIDE.md).
+
 ## Quick path for non-technical reviewers
 
 Want to see proof without reading code? Use this order:

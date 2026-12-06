@@ -4,6 +4,7 @@ import 'achievement_sync_seam.dart';
 import 'analytics_provider.dart';
 import 'cloud_save_provider.dart';
 import 'crash_reporter.dart';
+import 'conditioned_providers.dart';
 import 'purchase_seam.dart';
 import 'secure_storage_adapter.dart';
 
@@ -249,7 +250,11 @@ class PluginAdapterConformanceSuite {
     Duration timeout = const Duration(seconds: 2),
   }) async {
     if (testIdPrefix.trim().isEmpty) {
-      throw ArgumentError.value(testIdPrefix, 'testIdPrefix', 'must not be blank');
+      throw ArgumentError.value(
+        testIdPrefix,
+        'testIdPrefix',
+        'must not be blank',
+      );
     }
     if (timeout <= Duration.zero) {
       throw ArgumentError.value(timeout, 'timeout', 'must be positive');
@@ -305,7 +310,10 @@ class PluginAdapterConformanceSuite {
         timeout,
       ),
     };
-    return ConformanceReport(adapterName: 'AchievementSyncSeam', checks: checks);
+    return ConformanceReport(
+      adapterName: 'AchievementSyncSeam',
+      checks: checks,
+    );
   }
 
   /// Runs [action], bounded by [timeout] — a hang counts as a failure here
@@ -379,20 +387,81 @@ class FakeCrashReporter implements CrashReporter {
       recorded.add((error: error, stack: stack, reason: reason));
 }
 
-/// Minimal, correct in-memory reference [PurchaseSeam] — [buy] always
-/// succeeds and marks the product owned, for tests/examples.
+/// In-memory reference [PurchaseSeam] for tests and examples. By default a
+/// purchase succeeds and marks the product as owned; configure [buyResult],
+/// [onBuy] or [network] to test failures, a delayed/hung store response, or a
+/// lost confirmation. Successful buys create a receipt; [restorePurchases]
+/// restores every receipt still held by the simulated store after [restartApp].
 class FakePurchaseSeam implements PurchaseSeam {
-  final _owned = <String>{};
+  FakePurchaseSeam({
+    this.buyResult = true,
+    NetworkScript? network,
+    this.onBuy,
+    this.onRestore,
+    this.chargeEvenIfBuyThrows = false,
+    Set<String>? initiallyOwned,
+  }) : network = network ?? NetworkScript(),
+       _owned = initiallyOwned ?? {} {
+    for (final productId in initiallyOwned ?? const <String>{}) {
+      final receipt = 'fake-receipt-${_nextReceipt++}';
+      storeReceipts[receipt] = productId;
+    }
+  }
+
+  final bool buyResult;
+  final NetworkScript network;
+
+  /// Script that controls buy/restore timing and failures.
+  NetworkScript get script => network;
+  final Future<bool> Function(String productId)? onBuy;
+  final Future<void> Function()? onRestore;
+  final bool chargeEvenIfBuyThrows;
+
+  final Set<String> _owned;
+  final Map<String, String> storeReceipts = {};
+  final List<(String receiptId, String productId)> unfinished = [];
+  int buyCalls = 0;
+  int restoreCalls = 0;
+  int _nextReceipt = 1;
+  String? lastReceipt;
 
   @override
   Future<bool> buy(String productId) async {
+    buyCalls++;
+    final receipt = 'fake-receipt-${_nextReceipt++}';
+    try {
+      await network.apply('buy $productId');
+      final result = await onBuy?.call(productId) ?? buyResult;
+      if (!result) return false;
+    } catch (_) {
+      if (chargeEvenIfBuyThrows) storeReceipts[receipt] = productId;
+      rethrow;
+    }
+    storeReceipts[receipt] = productId;
     _owned.add(productId);
+    lastReceipt = receipt;
     return true;
   }
 
   @override
-  Future<void> restorePurchases() async {}
+  Future<void> restorePurchases() async {
+    restoreCalls++;
+    await network.apply('restore purchases');
+    await onRestore?.call();
+    unfinished
+      ..clear()
+      ..addAll([for (final e in storeReceipts.entries) (e.key, e.value)]);
+    _owned.addAll(storeReceipts.values);
+  }
 
   @override
   bool isOwned(String productId) => _owned.contains(productId);
+
+  /// Simulates a fresh app process: receipts that the store holds survive,
+  /// while the app's in-memory entitlements do not.
+  void restartApp() {
+    _owned.clear();
+    unfinished.clear();
+    lastReceipt = null;
+  }
 }
