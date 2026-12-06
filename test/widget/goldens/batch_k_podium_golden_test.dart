@@ -27,7 +27,7 @@ void main() {
 
   for (final entry in cases.entries) {
     testWidgets('PodiumWidget ${entry.key}', (tester) async {
-      tester.view.physicalSize = const Size(390, 260);
+      tester.view.physicalSize = const Size(390, 340);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await runGoldenMatrix(
