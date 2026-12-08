@@ -1,5 +1,7 @@
 ## Unreleased
 
+- The consumer app generator now defaults to the published `roy_casual_kit: ^0.12.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
+
 ## 0.12.0
 
 - Added `StateMachine<S, E>` and `StateTransition<S, E>` (FEAT-217, pure Dart): finite-state machine for an entity's local state (AI, boss phase, tutorial step) without touching `GameSessionController`. Validates the transition table and hook keys up front, runs `onExit` then moves state then runs `onEnter`, supports dynamic `guard`s, blocks re-entrant `fire`/`can` calls inside hooks or guards, and provides `toJson`/`restore` (setting state without firing hooks).
