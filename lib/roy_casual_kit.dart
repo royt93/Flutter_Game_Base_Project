@@ -99,6 +99,8 @@ export 'core/utils/fnv1a.dart';
 export 'core/utils/grid_pathfinding.dart';
 export 'core/utils/seeded_random.dart';
 export 'core/utils/sfx_variant_picker.dart';
+export 'core/utils/state_machine.dart';
+export 'core/utils/wave_schedule.dart';
 export 'core/utils/smart_reminder_scheduling.dart';
 export 'core/utils/swipe_classifier.dart';
 export 'core/utils/trusted_clock.dart';
