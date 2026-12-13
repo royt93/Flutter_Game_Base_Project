@@ -1,4 +1,4 @@
-# Backlog 2026-11-23: đề xuất tính năng owner đã chọn (32 task tính năng + 12 task kiểm thử)
+# Backlog 2026-11-23: đề xuất tính năng owner đã chọn (40 task tính năng + 12 task kiểm thử)
 
 Nguồn: owner chọn từng đề xuất qua hỏi đáp ngày 2026-11-23. Mỗi task nằm ở `doc/task/todo/` và có sẵn 3 mục để làm theo: **Các bước** (checklist có thứ tự, mỗi bước một commit), **Tiêu chí nghiệm thu** và **Lệnh kiểm chứng nhanh** (đường dẫn test đã kiểm tồn tại; riêng lệnh của BUG-143 đã chạy thử, pass). File này chỉ là chỉ mục: thứ tự gợi ý, phụ thuộc, cỡ việc. Chưa task nào được bắt đầu.
 
@@ -40,6 +40,14 @@ Nguồn: owner chọn từng đề xuất qua hỏi đáp ngày 2026-11-23. Mỗ
 | FEAT-245 | `CoachMark` (gợi ý không chặn, hiện một lần) | widget | M | P4 |
 | FEAT-246 | `ToastBanner` xếp hàng (đã tái hiện toast chồng nhau) | widget | S | P4 |
 | FEAT-247 | Bộ tạo mê cung + flood fill | core/utils | M | P4 |
+| FEAT-248 | `DailySeed` (seed câu đố hôm nay) | core/utils | S | P4 |
+| FEAT-249 | `CardDeck<T>` (rút, bỏ, xáo lại, lưu) | core/utils | M | P4 |
+| FEAT-250 | `TurnOrder<T>` (hàng chờ lượt) | core/utils | M | P4 |
+| FEAT-251 | Bresenham + vùng nhìn (FOV) trên `Grid` | core/utils | M | P4 |
+| FEAT-252 | `XpCurve` (sinh bảng cấp độ từ công thức) | core/utils | S | P4 |
+| FEAT-253 | `SpatialHash` (cần đo trước khi làm) | core/utils | M | P4 |
+| FEAT-254 | `SwipeCardStack` (widget vuốt thẻ) | widget | M | P4 |
+| FEAT-255 | `DiceRoller` ('2d6+3', có seed) | core/utils | S | P4 |
 
 ## Thứ tự gợi ý và lý do
 
@@ -105,6 +113,16 @@ Sau 0.12.0, owner chọn cả 8 ý tưởng mới. Mỗi khẳng định 'kit ch
 - **FEAT-247 sau FEAT-215** (dùng `Grid`), giá trị thấp nhất trong đợt.
 - **FEAT-246 chỉ có bằng chứng bằng test thăm dò tạm** (ba toast cùng toạ độ); phải viết thành test thật ở bước 2.
 - Kiểm TalkBack thật đang HOÃN theo owner (2026-12-08): task widget dựa vào test semantics trong widget test, không có bước TalkBack.
+
+## Đợt đề xuất 2026-12-13 (FEAT-248..255)
+
+Sau 0.12.0 và đợt FEAT-240..247, owner chọn cả 8 ý. Mỗi khẳng định 'kit chưa có X' đã kiểm bằng grep theo tên lớp. Ghi chú:
+
+- **FEAT-248 và FEAT-252 có thể rất nhỏ**: nếu chỉ là một hàm thì đóng với ví dụ dartdoc (kết luận hợp lệ).
+- **FEAT-249 gần `ShuffleBag`** và **FEAT-253 cần benchmark trước** (có thể kết luận 'không làm').
+- **FEAT-251 ghép với `Grid`/`generateMaze`**, **FEAT-253 ghép với `CollisionBox`**.
+- **FEAT-254 là widget** (golden Linux, phải NHÌN ảnh trước khi chép, có đường đi không cần vuốt).
+- TalkBack thật vẫn HOÃN theo owner (2026-12-08).
 
 ## Chưa làm
 
