@@ -70,15 +70,55 @@ class ToastBanner extends StatelessWidget {
 
   /// Inserts a self-removing toast at the top of [context]'s [Overlay].
   /// Slides + fades in from the top, holds for [duration], then removes
-  /// itself — no ambient state, safe to call from any screen (game or not).
+  /// itself. Without [queue] there is no ambient state: every call shows its
+  /// toast at once, so calls made close together stack on the same spot.
+  ///
+  /// With [queue] set, toasts shown on the same [Overlay] appear one after
+  /// another: a toast that arrives while another is visible waits until it has
+  /// slid out. At most [maxQueued] toasts wait; when more arrive, the oldest
+  /// waiting one is dropped. With [dedupe] also set, a message equal to the
+  /// one on screen or to one already waiting is ignored. [dedupe] and
+  /// [maxQueued] do nothing without [queue]. If the Overlay goes away the
+  /// waiting toasts are discarded.
+  ///
+  /// Throws [ArgumentError] when [maxQueued] is below 1.
   static void show(
     BuildContext context, {
     required String message,
     Color? color,
     Duration duration = const Duration(seconds: 2),
+    bool queue = false,
+    bool dedupe = false,
+    int maxQueued = 5,
   }) {
+    if (maxQueued < 1) {
+      throw ArgumentError.value(maxQueued, 'maxQueued', 'must be >= 1');
+    }
     final overlay = Overlay.of(context, rootOverlay: true);
-    final reduced = NeonTheme.reducedMotion(context);
+    final request = _ToastRequest(
+      message: message,
+      color: color ?? NeonTheme.purple,
+      duration: duration,
+      reducedMotion: NeonTheme.reducedMotion(context),
+    );
+    if (!queue) {
+      _insert(overlay, request);
+      return;
+    }
+    (_queues[overlay] ??= _ToastQueue(
+      overlay,
+    )).add(request, dedupe: dedupe, maxQueued: maxQueued);
+  }
+
+  static final Expando<_ToastQueue> _queues = Expando<_ToastQueue>(
+    'ToastBanner queues',
+  );
+
+  static void _insert(
+    OverlayState overlay,
+    _ToastRequest request, {
+    VoidCallback? onReleased,
+  }) {
     late OverlayEntry entry;
     var released = false;
     // Once only: OverlayEntry.remove() and dispose() each assert against a
@@ -90,19 +130,73 @@ class ToastBanner extends StatelessWidget {
       released = true;
       entry.remove();
       entry.dispose();
+      onReleased?.call();
     }
 
     entry = OverlayEntry(
       builder: (context) => _ToastBannerOverlay(
-        message: message,
-        color: color ?? NeonTheme.purple,
-        duration: duration,
-        reducedMotion: reduced,
+        message: request.message,
+        color: request.color,
+        duration: request.duration,
+        reducedMotion: request.reducedMotion,
         onDismissed: release,
         onDisposed: () => scheduleMicrotask(release),
       ),
     );
     overlay.insert(entry);
+  }
+}
+
+class _ToastRequest {
+  const _ToastRequest({
+    required this.message,
+    required this.color,
+    required this.duration,
+    required this.reducedMotion,
+  });
+
+  final String message;
+  final Color color;
+  final Duration duration;
+  final bool reducedMotion;
+}
+
+/// Toasts waiting their turn on one [Overlay], plus the one now showing.
+class _ToastQueue {
+  _ToastQueue(this.overlay);
+
+  final OverlayState overlay;
+  final List<_ToastRequest> _waiting = [];
+  _ToastRequest? _showing;
+
+  void add(_ToastRequest r, {required bool dedupe, required int maxQueued}) {
+    if (dedupe &&
+        (_showing?.message == r.message ||
+            _waiting.any((w) => w.message == r.message))) {
+      return;
+    }
+    if (_showing == null) {
+      _start(r);
+      return;
+    }
+    _waiting.add(r);
+    while (_waiting.length > maxQueued) {
+      _waiting.removeAt(0);
+    }
+  }
+
+  void _start(_ToastRequest r) {
+    _showing = r;
+    ToastBanner._insert(overlay, r, onReleased: _next);
+  }
+
+  void _next() {
+    _showing = null;
+    if (!overlay.mounted) {
+      _waiting.clear();
+      return;
+    }
+    if (_waiting.isNotEmpty) _start(_waiting.removeAt(0));
   }
 }
 

@@ -5996,6 +5996,33 @@ void _newWidgetDemoTests() {
         },
       );
 
+      testWidgets('ToastBanner demo queues three toasts one after another', (
+        tester,
+      ) async {
+        await _pumpShowcase(tester);
+        await tester.tap(find.byKey(const Key('showcaseQueueToasts')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        bool shown(String m) => find.text(m).evaluate().isNotEmpty;
+        expect(
+          [shown('One'), shown('Two'), shown('Three')],
+          [true, false, false],
+        );
+        await tester.pump(const Duration(milliseconds: 1100));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(
+          [shown('One'), shown('Two'), shown('Three')],
+          [false, true, false],
+        );
+        await tester.pump(const Duration(milliseconds: 1100));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(
+          [shown('One'), shown('Two'), shown('Three')],
+          [false, false, true],
+        );
+        await tester.pump(const Duration(seconds: 2));
+      });
+
       testWidgets('SwipeDirectionDetector demo reports the swipe direction', (
         tester,
       ) async {

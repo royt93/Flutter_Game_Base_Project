@@ -2132,13 +2132,39 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                               ),
                               _Demo(
                                 label: 'ToastBanner',
-                                child: CommonButton(
-                                  label: 'Show toast',
-                                  onTap: () => ToastBanner.show(
-                                    context,
-                                    message: 'Saved!',
-                                    color: NeonTheme.lime,
-                                  ),
+                                child: Wrap(
+                                  spacing: NeonTheme.s8,
+                                  runSpacing: NeonTheme.s8,
+                                  children: [
+                                    CommonButton(
+                                      label: 'Show toast',
+                                      onTap: () => ToastBanner.show(
+                                        context,
+                                        message: 'Saved!',
+                                        color: NeonTheme.lime,
+                                      ),
+                                    ),
+                                    CommonButton(
+                                      key: const Key('showcaseQueueToasts'),
+                                      label: 'Queue 3 toasts',
+                                      onTap: () {
+                                        for (final m in [
+                                          'One',
+                                          'Two',
+                                          'Three',
+                                        ]) {
+                                          ToastBanner.show(
+                                            context,
+                                            message: m,
+                                            duration: const Duration(
+                                              milliseconds: 900,
+                                            ),
+                                            queue: true,
+                                          );
+                                        }
+                                      },
+                                    ),
+                                  ],
                                 ),
                               ),
                               _Demo(

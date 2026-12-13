@@ -2285,7 +2285,7 @@
     "presentation/widgets/common/title_chip_picker.dart:TitleOption.new({ required this.id, required this.label, this.locked = false, this.unlockHint, })",
     "presentation/widgets/common/toast_banner.dart:ToastBanner.build(BuildContext context): Widget",
     "presentation/widgets/common/toast_banner.dart:ToastBanner.new({super.key, required this.message, this.color})",
-    "presentation/widgets/common/toast_banner.dart:ToastBanner.show(BuildContext context, { required String message, Color? color, Duration duration = const Duration(seconds: 2), }): void",
+    "presentation/widgets/common/toast_banner.dart:ToastBanner.show(BuildContext context, { required String message, Color? color, Duration duration = const Duration(seconds: 2), bool queue = false, bool dedupe = false, int maxQueued = 5, }): void",
     "presentation/widgets/common/toggle_switch.dart:CandyToggleSwitch.build(BuildContext context): Widget",
     "presentation/widgets/common/toggle_switch.dart:CandyToggleSwitch.new({ super.key, required this.value, required this.onChanged, this.activeColor, this.semanticLabel, })",
     "presentation/widgets/common/tooltip_bubble.dart:TooltipBubble.build(BuildContext context): Widget",
