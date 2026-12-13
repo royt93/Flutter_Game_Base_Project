@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Added `ComboTracker` (FEAT-240, pure Dart): counts a streak of hits that must each land within `windowMs` of the previous one (exactly `windowMs` still counts), with a `multiplier` (`stepEvery` hits per step, capped at `maxMultiplier`), `best`, `miss`, `expireIfIdle`, and `toJson`/`restore` (never throws). Time is milliseconds you pass in, so results are reproducible; a negative or backwards time is an `ArgumentError`. Only counting: scoring and display (`ComboMeterBar`) stay with the game.
+- Added `ShuffleBag<T>` (FEAT-241, pure Dart): deals every item once per shuffled round, copies included, and never starts a new round with the value that ended the previous one when at least two different values exist. Pass a `Random` (a `SeededRandom` reproduces a run); `toJson`/`restore` resume mid-round. The dartdoc says when to use it instead of `PityTable` or `SfxVariantPicker`.
+- Added `StarThresholds` (FEAT-243, pure Dart): turns a score, move count or time into 0-5 stars from a strictly ordered threshold table (`>=` for scores, `<=` with `lowerIsBetter`), plus `nextThreshold` and a `fromJson` that never throws (for remote config).
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.12.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
 
 ## 0.12.0
