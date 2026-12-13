@@ -28,17 +28,17 @@ Có cần phiên bản bền (lưu qua `StorageService`) hay chỉ trong bộ nh
 ## Các bước (mỗi bước một commit, tick khi xong)
 
 - [x] 1. (đã so sánh, xem Kết quả thực hiện; API chưa chốt vì chờ quyết định của owner) Chốt API (chữ ký, lỗi, biên) trong "Kết quả thực hiện" và trả lời "Câu hỏi mở" (không có owner thì dùng "Đề xuất" và nêu rõ). Hỏi owner nếu có từ hai lựa chọn thiết kế có ý nghĩa.
-- [ ] 2. Viết test TRƯỚC (đỏ) cho các biên liệt kê trong Phạm vi, rồi cài đặt thuần Dart (không Flutter). Bước 1 phải gồm bảng so sánh với `throttled`, `AsyncActionGuard`, `PersistentCooldownService`.
-- [ ] 3. Invariant constructor/tham số bằng `ArgumentError` (ENH-85); dữ liệu từ nguồn không tin cậy dùng `SdkResult`, không ném (BUG-112).
-- [ ] 4. Mutation check, chạy từng đột biến có giới hạn thời gian (một đột biến có thể gây vòng lặp vô hạn), baseline phải xanh trước; đột biến sống sót phải được giải thích (thiếu test hay mã thừa).
-- [ ] 5. Export + `dart run tool/api_compatibility.dart snapshot` rồi `check`; ghi CHANGELOG `## Unreleased`; dartdoc cho mọi kiểu công khai (`tool/dartdoc_coverage_check.dart`).
-- [ ] 6. Cổng cuối: `flutter analyze`, `flutter test --exclude-tags slow test/widget/common test/core test/tool test/presentation`, `dart run tool/api_compatibility.dart check`, 5 tool quality-gate. Ghi kết quả thật (kể cả mutation sống sót), chuyển sang `doc/task/done/`.
+- [-] KHÔNG LÀM (task đóng theo quyết định của owner): 2. Viết test TRƯỚC (đỏ) cho các biên liệt kê trong Phạm vi, rồi cài đặt thuần Dart (không Flutter). Bước 1 phải gồm bảng so sánh với `throttled`, `AsyncActionGuard`, `PersistentCooldownService`.
+- [-] KHÔNG LÀM (task đóng theo quyết định của owner): 3. Invariant constructor/tham số bằng `ArgumentError` (ENH-85); dữ liệu từ nguồn không tin cậy dùng `SdkResult`, không ném (BUG-112).
+- [-] KHÔNG LÀM (task đóng theo quyết định của owner): 4. Mutation check, chạy từng đột biến có giới hạn thời gian (một đột biến có thể gây vòng lặp vô hạn), baseline phải xanh trước; đột biến sống sót phải được giải thích (thiếu test hay mã thừa).
+- [-] KHÔNG LÀM (task đóng theo quyết định của owner): 5. Export + `dart run tool/api_compatibility.dart snapshot` rồi `check`; ghi CHANGELOG `## Unreleased`; dartdoc cho mọi kiểu công khai (`tool/dartdoc_coverage_check.dart`).
+- [-] KHÔNG LÀM (task đóng theo quyết định của owner): 6. Cổng cuối: `flutter analyze`, `flutter test --exclude-tags slow test/widget/common test/core test/tool test/presentation`, `dart run tool/api_compatibility.dart check`, 5 tool quality-gate. Ghi kết quả thật (kể cả mutation sống sót), chuyển sang `doc/task/done/`.
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Bảng so sánh ba công cụ có sẵn được ghi; nếu không có nhu cầu thật thì task đóng với kết luận 'không làm' (hợp lệ).
-- [ ] Token không bao giờ vượt `capacity` hay âm, với mọi chuỗi gọi (test ngẫu nhiên có seed).
-- [ ] Thời gian đi lùi và `cost` sai là `ArgumentError`.
+- [-] KHÔNG LÀM (task đóng theo quyết định của owner): Bảng so sánh ba công cụ có sẵn được ghi; nếu không có nhu cầu thật thì task đóng với kết luận 'không làm' (hợp lệ).
+- [-] KHÔNG LÀM (task đóng theo quyết định của owner): Token không bao giờ vượt `capacity` hay âm, với mọi chuỗi gọi (test ngẫu nhiên có seed).
+- [-] KHÔNG LÀM (task đóng theo quyết định của owner): Thời gian đi lùi và `cost` sai là `ArgumentError`.
 
 ## Lệnh kiểm chứng nhanh
 
@@ -58,4 +58,4 @@ Có cần phiên bản bền (lưu qua `StorageService`) hay chỉ trong bộ nh
 - Khoảng trống thật chỉ có một dòng: "bùng nổ có hạn mức rồi hồi dần".
 - Người dùng trong kit hiện tại: không có. Chỉ `PrivacyAwareAnalyticsSampler._allowByRateLimit` có một bộ giới hạn cửa sổ cố định, và nó là hàm riêng tư cho sự kiện phân tích, không dùng lại được. Không có màn hình hay dịch vụ nào của kit (mua, xem quảng cáo, gửi góp ý) cần hạn mức bùng nổ; các thao tác đó đã dùng `throttled`, `AsyncActionGuard` hoặc cooldown.
 - Đề xuất của Claude: KHÔNG làm cho tới khi có một nhu cầu cụ thể (đúng tinh thần bước 1 của task: dừng báo owner nếu cái có sẵn đủ dùng). Nếu sau này có, kiểu `RateLimiter` đã được phác thảo đầy đủ ở "Phạm vi đề xuất" và sẽ tốn cỡ S.
-- Trạng thái: CHỜ QUYẾT ĐỊNH CỦA OWNER (đóng với kết luận "không làm" hay làm).
+- Trạng thái: ĐÓNG, KHÔNG LÀM. Owner chọn "Đóng, không làm" (2026-12-13). Không có mã, test hay export nào được thêm. Mở lại khi có một nhu cầu cụ thể về hạn mức bùng nổ có hồi dần; thiết kế đã phác thảo ở "Phạm vi đề xuất".

@@ -36,7 +36,7 @@ Nguồn: owner chọn từng đề xuất qua hỏi đáp ngày 2026-11-23. Mỗ
 | FEAT-241 | `ShuffleBag<T>` (túi xáo không lặp liền kề) | core/utils | S | P4 |
 | FEAT-242 | Va chạm thuần Dart (AABB, vòng tròn, quét hộp) | core/utils | M | P4 |
 | FEAT-243 | `StarThresholds` (đổi điểm ra 1-3 sao) | core/utils | S | P4 |
-| FEAT-244 | `RateLimiter` (token bucket) | core/utils | S | P4 |
+| FEAT-244 | `RateLimiter` (token bucket): ĐÓNG, KHÔNG LÀM (không có nhu cầu, xem task) | core/utils | S | P4 |
 | FEAT-245 | `CoachMark` (gợi ý không chặn, hiện một lần) | widget | M | P4 |
 | FEAT-246 | `ToastBanner` xếp hàng (đã tái hiện toast chồng nhau) | widget | S | P4 |
 | FEAT-247 | Bộ tạo mê cung + flood fill | core/utils | M | P4 |
