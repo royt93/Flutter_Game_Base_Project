@@ -284,13 +284,18 @@ class _CoachMarkOverlayState extends State<_CoachMarkOverlay>
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _dismiss,
-              child: TooltipBubble.text(
-                widget.message,
-                color: widget.color,
-                direction: above
-                    ? TooltipPointerDirection.down
-                    : TooltipPointerDirection.up,
-                nubAlign: nubAlign,
+              // An Overlay entry has no Material above it, so without this the
+              // text falls back to the framework's yellow double-underline style.
+              child: Material(
+                type: MaterialType.transparency,
+                child: TooltipBubble.text(
+                  widget.message,
+                  color: widget.color,
+                  direction: above
+                      ? TooltipPointerDirection.down
+                      : TooltipPointerDirection.up,
+                  nubAlign: nubAlign,
+                ),
               ),
             ),
           ),

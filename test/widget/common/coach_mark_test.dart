@@ -196,6 +196,29 @@ void main() {
       expect(_bubble, findsNothing);
     });
 
+    testWidgets(
+      'the text has no fallback underline (it sits inside a Material)',
+      (tester) async {
+        await tester.pumpWidget(_app());
+        _show();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        final text = tester.widget<Text>(find.text('Tap here'));
+        final style = DefaultTextStyle.of(
+          tester.element(find.text('Tap here')),
+        );
+        final decoration = text.style?.decoration ?? style.style.decoration;
+        expect(decoration, anyOf(isNull, TextDecoration.none));
+        expect(
+          find.ancestor(
+            of: find.text('Tap here'),
+            matching: find.byType(Material),
+          ),
+          findsWidgets,
+        );
+      },
+    );
+
     testWidgets('the default colour is the theme purple, a given one is kept', (
       tester,
     ) async {
