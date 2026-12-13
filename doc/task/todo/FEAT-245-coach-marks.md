@@ -28,7 +28,7 @@ Gợi ý có tự biến mất sau N giây không. Đề xuất: không tự bi�
 
 ## Các bước (mỗi bước một commit, tick khi xong)
 
-- [ ] 1. Chốt API (chữ ký, lỗi, biên) trong "Kết quả thực hiện" và trả lời "Câu hỏi mở"; hỏi owner nếu có từ hai lựa chọn thiết kế có ý nghĩa.
+- [x] 1. (đã đọc và so sánh, xem Kết quả thực hiện; API chưa chốt vì chờ quyết định của owner) Chốt API (chữ ký, lỗi, biên) trong "Kết quả thực hiện" và trả lời "Câu hỏi mở"; hỏi owner nếu có từ hai lựa chọn thiết kế có ý nghĩa.
 - [ ] 2. Viết widget trong `lib/presentation/widgets/common/` + export trong `common_widgets.dart` + invariant constructor bằng `ArgumentError`.
 - [ ] 3. Test widget: trạng thái chính, biên, disabled, RTL, text scale 2.0, giảm chuyển động; mutation check (từng đột biến có giới hạn thời gian, baseline xanh trước).
 - [ ] 4. Fixture `runViewportSweep` (568x320, 640x320 @1x; 568x320 @2x text); thêm vào `example/lib/screens/widget_showcase_screen.dart` + test demo; `cd example && flutter test` pass.
@@ -47,3 +47,20 @@ Gợi ý có tự biến mất sau N giây không. Đề xuất: không tự bi�
 ## Lệnh kiểm chứng nhanh
 
 - `flutter test test/widget/common/coach_mark_test.dart`
+
+## Kết quả thực hiện
+
+### Bước 1: so sánh với `TutorialSequence`, `SpotlightOverlay`, `TooltipBubble` (2026-12-13)
+
+| | `SpotlightOverlay` / `TutorialSequence` | `TooltipBubble` | `CoachMark` (task này) |
+|---|---|---|---|
+| Chặn thao tác bên dưới | CÓ: phủ cả màn hình, một `GestureDetector` toàn màn hình bắt chạm để `onDismiss` (`spotlight_overlay.dart` quanh dòng 118) | không (chỉ là một widget) | không |
+| Tự định vị theo widget đích | có, qua `GlobalKey` của đích, nhưng phải gắn làm `Positioned.fill` anh em trong một `Stack` | KHÔNG: người gọi tự đặt chỗ và tự chọn hướng mũi tên | có, qua `Overlay` (như `ToastBanner`, chạy được trên `GameWidget`) |
+| Làm tối màn hình | có | không | không |
+| Nhớ đã xem một lần | không (`TutorialSequence` ghi analytics, không ghi "đã xem") | không | có, qua `OnboardingCoordinatorService` |
+| Tự đóng khi đích biến mất | không rõ/không | không | có |
+
+- Khoảng trống thật: gợi ý nhẹ, không làm tối, không chặn thao tác, tự bám theo widget đích và nhớ đã hiện. `SpotlightOverlay` không thể là chế độ "không chặn" một cách tự nhiên vì toàn bộ thiết kế của nó là làm tối và bắt chạm; thêm cờ vào đó sẽ biến nó thành hai widget trong một.
+- Cách làm rẻ nhất, không nhân đôi giao diện: `CoachMark` chỉ là phần định vị + `Overlay` + "hiện một lần", và VẼ bằng `TooltipBubble` có sẵn (không thêm kiểu bong bóng mới).
+- Đề xuất của Claude: LÀM, cỡ M như ghi, vì khoảng trống là thật và có bằng chứng. Rủi ro cần canh: gợi ý che nút quan trọng hoặc xuất hiện lặp.
+- Trạng thái: CHỜ QUYẾT ĐỊNH CỦA OWNER.

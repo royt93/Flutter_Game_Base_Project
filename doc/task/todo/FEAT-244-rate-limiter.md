@@ -27,7 +27,7 @@ Có cần phiên bản bền (lưu qua `StorageService`) hay chỉ trong bộ nh
 
 ## Các bước (mỗi bước một commit, tick khi xong)
 
-- [ ] 1. Chốt API (chữ ký, lỗi, biên) trong "Kết quả thực hiện" và trả lời "Câu hỏi mở" (không có owner thì dùng "Đề xuất" và nêu rõ). Hỏi owner nếu có từ hai lựa chọn thiết kế có ý nghĩa.
+- [x] 1. (đã so sánh, xem Kết quả thực hiện; API chưa chốt vì chờ quyết định của owner) Chốt API (chữ ký, lỗi, biên) trong "Kết quả thực hiện" và trả lời "Câu hỏi mở" (không có owner thì dùng "Đề xuất" và nêu rõ). Hỏi owner nếu có từ hai lựa chọn thiết kế có ý nghĩa.
 - [ ] 2. Viết test TRƯỚC (đỏ) cho các biên liệt kê trong Phạm vi, rồi cài đặt thuần Dart (không Flutter). Bước 1 phải gồm bảng so sánh với `throttled`, `AsyncActionGuard`, `PersistentCooldownService`.
 - [ ] 3. Invariant constructor/tham số bằng `ArgumentError` (ENH-85); dữ liệu từ nguồn không tin cậy dùng `SdkResult`, không ném (BUG-112).
 - [ ] 4. Mutation check, chạy từng đột biến có giới hạn thời gian (một đột biến có thể gây vòng lặp vô hạn), baseline phải xanh trước; đột biến sống sót phải được giải thích (thiếu test hay mã thừa).
@@ -43,3 +43,19 @@ Có cần phiên bản bền (lưu qua `StorageService`) hay chỉ trong bộ nh
 ## Lệnh kiểm chứng nhanh
 
 - `flutter test test/core/utils/rate_limiter_test.dart`
+
+## Kết quả thực hiện
+
+### Bước 1: so sánh với công cụ có sẵn (2026-12-13)
+
+| Nhu cầu | `throttled` | `AsyncActionGuard` | `PersistentCooldownService` | token bucket (task này) |
+|---|---|---|---|---|
+| Chống bấm đúp (bỏ lần gọi trong cửa sổ ngắn) | có | có (trong lúc lần trước chưa xong) | không | thừa |
+| Một lần dùng rồi phải chờ N giây, lưu qua lần tắt app | không (chỉ trong bộ nhớ) | không | có (chống tua đồng hồ) | không |
+| Cho dùng K lần nhanh liên tiếp, rồi hồi dần | KHÔNG | KHÔNG | KHÔNG (mỗi khoá một cooldown) | có |
+| Tối đa N lần trong T giây | không | không | không | có |
+
+- Khoảng trống thật chỉ có một dòng: "bùng nổ có hạn mức rồi hồi dần".
+- Người dùng trong kit hiện tại: không có. Chỉ `PrivacyAwareAnalyticsSampler._allowByRateLimit` có một bộ giới hạn cửa sổ cố định, và nó là hàm riêng tư cho sự kiện phân tích, không dùng lại được. Không có màn hình hay dịch vụ nào của kit (mua, xem quảng cáo, gửi góp ý) cần hạn mức bùng nổ; các thao tác đó đã dùng `throttled`, `AsyncActionGuard` hoặc cooldown.
+- Đề xuất của Claude: KHÔNG làm cho tới khi có một nhu cầu cụ thể (đúng tinh thần bước 1 của task: dừng báo owner nếu cái có sẵn đủ dùng). Nếu sau này có, kiểu `RateLimiter` đã được phác thảo đầy đủ ở "Phạm vi đề xuất" và sẽ tốn cỡ S.
+- Trạng thái: CHỜ QUYẾT ĐỊNH CỦA OWNER (đóng với kết luận "không làm" hay làm).
