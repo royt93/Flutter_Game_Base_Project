@@ -1,4 +1,4 @@
-# Backlog 2026-11-23: đề xuất tính năng owner đã chọn (24 task tính năng + 12 task kiểm thử)
+# Backlog 2026-11-23: đề xuất tính năng owner đã chọn (32 task tính năng + 12 task kiểm thử)
 
 Nguồn: owner chọn từng đề xuất qua hỏi đáp ngày 2026-11-23. Mỗi task nằm ở `doc/task/todo/` và có sẵn 3 mục để làm theo: **Các bước** (checklist có thứ tự, mỗi bước một commit), **Tiêu chí nghiệm thu** và **Lệnh kiểm chứng nhanh** (đường dẫn test đã kiểm tồn tại; riêng lệnh của BUG-143 đã chạy thử, pass). File này chỉ là chỉ mục: thứ tự gợi ý, phụ thuộc, cỡ việc. Chưa task nào được bắt đầu.
 
@@ -32,6 +32,14 @@ Nguồn: owner chọn từng đề xuất qua hỏi đáp ngày 2026-11-23. Mỗ
 | FEAT-237 | `DynamicDifficulty` | core | S | P3 |
 | FEAT-235 | `StepProgressIndicator` | widget | S | P4 |
 | FEAT-236 | `FeedbackSheet` (UI + callback, không gửi gì) | widget | M | P4 |
+| FEAT-240 | `ComboTracker` (đếm combo theo cửa sổ thời gian) | core/utils | S | P4 |
+| FEAT-241 | `ShuffleBag<T>` (túi xáo không lặp liền kề) | core/utils | S | P4 |
+| FEAT-242 | Va chạm thuần Dart (AABB, vòng tròn, quét hộp) | core/utils | M | P4 |
+| FEAT-243 | `StarThresholds` (đổi điểm ra 1-3 sao) | core/utils | S | P4 |
+| FEAT-244 | `RateLimiter` (token bucket) | core/utils | S | P4 |
+| FEAT-245 | `CoachMark` (gợi ý không chặn, hiện một lần) | widget | M | P4 |
+| FEAT-246 | `ToastBanner` xếp hàng (đã tái hiện toast chồng nhau) | widget | S | P4 |
+| FEAT-247 | Bộ tạo mê cung + flood fill | core/utils | M | P4 |
 
 ## Thứ tự gợi ý và lý do
 
@@ -87,6 +95,16 @@ Nơi chạy theo lựa chọn của owner: logic (interruption, network, IAP) �
 - Mỗi khẳng định "kit chưa có X" được kiểm bằng grep theo từng tên lớp trong `lib/`. Một lần sai đã được sửa: FEAT-227 ban đầu nói kit thiếu checkbox, nhưng `CandyCheckboxTile` đã có trong `candy_radio_group.dart`; chỉ còn thiếu dropdown. Task ghi rõ đính chính.
 - Đề xuất `AnimatedNumberTicker` KHÔNG vào backlog: `CurrencyCounter` đã có số chạy (`duration`, `curve`, `enableTapToSkip`).
 - Đã đo và thấy ổn (không tạo task): `DailyQuestService` đổi kỳ giữa phiên, `ExperimentBucketingService` phân phối và ổn định, `EnergyService` với `lastMs` xa tương lai/âm/count quá max, `PersistentCooldownService` với dữ liệu hỏng. Chi tiết trong BUG-143 và ENH-116.
+
+## Đợt đề xuất 2026-12-08 (FEAT-240..247)
+
+Sau 0.12.0, owner chọn cả 8 ý tưởng mới. Mỗi khẳng định 'kit chưa có X' đã được kiểm bằng grep theo tên lớp (một nhầm đã gạt bỏ: số rút gọn `fmtNumCompact` đã có nên không đề xuất). Ghi chú cần nhớ:
+
+- **FEAT-244 và FEAT-245 có thể kết luận 'không làm'**: `RateLimiter` dễ trùng `throttled`, `AsyncActionGuard`, `PersistentCooldownService`; `CoachMark` dễ trùng `TutorialSequence`/`TooltipBubble`. Bước 1 của hai task yêu cầu so sánh và dừng báo owner nếu cái có sẵn đủ dùng.
+- **FEAT-241 gần `PityTable` và `SfxVariantPicker`**: dartdoc phải nói rõ khi nào dùng cái nào.
+- **FEAT-247 sau FEAT-215** (dùng `Grid`), giá trị thấp nhất trong đợt.
+- **FEAT-246 chỉ có bằng chứng bằng test thăm dò tạm** (ba toast cùng toạ độ); phải viết thành test thật ở bước 2.
+- Kiểm TalkBack thật đang HOÃN theo owner (2026-12-08): task widget dựa vào test semantics trong widget test, không có bước TalkBack.
 
 ## Chưa làm
 
