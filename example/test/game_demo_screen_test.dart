@@ -92,6 +92,21 @@ void main() {
     expect(gameSize.height, greaterThan(screenSize.height * 0.8));
   });
 
+  testWidgets('the score line shows both XP numbers, never a stray "ToNext"', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(const GameDemoScreen()));
+    await tester.pump(const Duration(milliseconds: 100));
+    final line = find.byWidgetPredicate(
+      (w) => w is Text && (w.data ?? '').contains('XP:'),
+    );
+    expect(line, findsOneWidget);
+    final text = tester.widget<Text>(line).data!;
+    expect(text, isNot(contains('ToNext')), reason: text);
+    expect(text, isNot(contains('@')), reason: text);
+    expect(RegExp(r'XP: \d+/\d+').hasMatch(text), isTrue, reason: text);
+  });
+
   testWidgets(
     'tapping the info button shows a NeonDialog overlay above the GameWidget',
     (tester) async {

@@ -428,8 +428,11 @@ class _GameDemoScreenState extends State<GameDemoScreen> {
                             'game_demo_score_hud'.trParams({
                               'score': '$_roundScore',
                               'level': '${progress.level}',
-                              'xp': '${progress.xpIntoLevel}',
+                              // xpToNext must come before xp: GetX replaces
+                              // '@xp' as a plain prefix, which would turn
+                              // '@xpToNext' into '<xp>ToNext'.
                               'xpToNext': '${progress.xpToNextLevel}',
+                              'xp': '${progress.xpIntoLevel}',
                               'coins': '${_wallet.balanceOf('coins')}',
                             }),
                             style: TextStyle(color: NeonTheme.inkSoft),
