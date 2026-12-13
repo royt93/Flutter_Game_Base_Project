@@ -148,5 +148,10 @@
     "file": "lib/presentation/widgets/debug_qa_overlay.dart",
     "rule": "hardcodedString",
     "reason": "DebugQaOverlay chỉ dùng khi phát triển (tab State/Playground/Replay/Health/Time Travel/Network...), không hiển thị cho người chơi; giữ tiếng Anh cố định. FEAT-203 pha 2."
+  },
+  {
+    "file": "lib/presentation/widgets/common/coach_mark.dart",
+    "rule": "rtlDirectionalSafety",
+    "reason": "Vị trí bubble tính từ toạ độ VẬT LÝ của widget đích (localToGlobal), nên Positioned(left:) tuyệt đối mới đúng ở cả LTR lẫn RTL; hướng chữ chỉ ảnh hưởng vị trí mũi tên, được lật riêng bằng `rtl ? 1 - physical : physical` và có test RTL."
   }
 ]

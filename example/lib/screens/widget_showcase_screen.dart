@@ -82,6 +82,8 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
   int _settingsResetCount = 0;
   int _checkoutStep = 1;
   int _dialogueLine = 0;
+  final GlobalKey _coachTarget = GlobalKey();
+  int _coachTargetTaps = 0;
   int _feedbackFailures = 1;
   String _feedbackLast = 'nothing sent yet';
   String _dialogueChoice = 'none yet';
@@ -8516,6 +8518,34 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                         _dialogueLine = 0;
                                         _dialogueChoice = 'none yet';
                                       }),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              _Demo(
+                                label: 'CoachMark (does not block taps)',
+                                child: Column(
+                                  children: [
+                                    CommonButton(
+                                      key: _coachTarget,
+                                      label: 'Count a tap',
+                                      onTap: () =>
+                                          setState(() => _coachTargetTaps++),
+                                    ),
+                                    Text(
+                                      'Counted: $_coachTargetTaps',
+                                      key: const Key('showcaseCoachTaps'),
+                                    ),
+                                    const SizedBox(height: NeonTheme.s8),
+                                    CommonButton(
+                                      key: const Key('showcaseShowCoach'),
+                                      label: 'Show hint',
+                                      variant: CommonButtonVariant.secondary,
+                                      onTap: () => CoachMark.show(
+                                        context,
+                                        target: _coachTarget,
+                                        message: 'Tap this button to count',
+                                      ),
                                     ),
                                   ],
                                 ),

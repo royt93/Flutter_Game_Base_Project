@@ -49,6 +49,7 @@ export 'smart_review_funnel.dart';
 export 'shimmer_placeholder.dart';
 export 'live_frame_graph.dart';
 export 'spotlight_overlay.dart';
+export 'coach_mark.dart';
 export 'tutorial_sequence.dart';
 
 // Progress & Reward

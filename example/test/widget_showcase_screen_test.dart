@@ -6023,6 +6023,29 @@ void _newWidgetDemoTests() {
         await tester.pump(const Duration(seconds: 2));
       });
 
+      testWidgets('CoachMark demo hint lets the tap through to the button', (
+        tester,
+      ) async {
+        await _pumpShowcase(tester);
+        await tester.tap(find.byKey(const Key('showcaseShowCoach')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Tap this button to count'), findsOneWidget);
+        String taps() => tester
+            .widget<Text>(find.byKey(const Key('showcaseCoachTaps')))
+            .data!;
+        expect(taps(), 'Counted: 0');
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is CommonButton && w.label == 'Count a tap',
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(taps(), 'Counted: 1');
+        expect(find.text('Tap this button to count'), findsNothing);
+      });
+
       testWidgets('SwipeDirectionDetector demo reports the swipe direction', (
         tester,
       ) async {
