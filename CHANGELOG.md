@@ -1,5 +1,7 @@
 ## Unreleased
 
+- The consumer app generator now defaults to the published `roy_casual_kit: ^0.13.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
+
 ## 0.13.0
 
 - Example app: fixed the Classic Flame demo score line, which read `XP: 0/0ToNext` in every language because GetX replaced `@xp` inside `@xpToNext`; the demo now passes `xpToNext` first. The package's own translations are unchanged.
