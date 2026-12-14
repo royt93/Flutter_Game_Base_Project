@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 0.14.0
+
 - Added `dailySeed`, `dailyRandom` and `epochDayUtc` (FEAT-248, pure Dart): the same seed for "today's puzzle" on every device, from a game key, a UTC day number and an optional salt. The algorithm (FNV-1a over `key:day:salt`) is frozen and tested against independently computed values, because changing it would change the puzzle for every player. The day is a UTC day; the dartdoc explains the time-zone trade-off.
 - Added `XpCurve` (FEAT-252): builds the level table for `PlayerProgressionService` from a formula (`linear`, `exponential`, `fromSteps`, with an optional per-level cap) instead of typing it by hand. Every table that comes back passes `validateLevelCurve`; bad parameters or a table whose total XP would overflow return a `validation` failure instead of throwing or wrapping around.
 - Added `CardDeck<T>` (FEAT-249, pure Dart): a deck that tracks every card in the draw pile, discard pile, hand or exiled. `draw` refills from the shuffled discard pile when the draw pile runs out and returns fewer cards (never throws) when none are left; `peek`, `discard`, `exile`, `putOnTop`, `putOnBottom` and `reshuffle` complete it. A card not in the hand is an `ArgumentError` and changes nothing, so a card can never be lost or duplicated. `toJson`/`restore` resume a deck built from the same card list; `restore` rejects an index used twice or a card missing, without throwing.
