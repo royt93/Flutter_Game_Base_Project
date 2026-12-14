@@ -56,6 +56,9 @@ Nguồn: owner chọn từng đề xuất qua hỏi đáp ngày 2026-11-23. Mỗ
 | FEAT-261 | Lưới lục giác `HexPoint`/`HexLayout` | core/utils | M | P4 |
 | FEAT-262 | `timeAgo` (thời gian tương đối đã dịch) | core | S | P4 |
 | FEAT-263 | Đường cong Bézier bậc 2/3 | core/utils | S | P4 |
+| FEAT-264 | `Bộ sinh sliding puzzle có đường giải chắc chắn dùng Grid và SeededRandom` | core/utils | M | P4 |
+| FEAT-265 | `LootTable nhiều slot theo trọng số, rarity minima và unique cho một lần roll` | core/utils | M | P4 |
+| FEAT-266 | `Định dạng số gọn locale-aware cho HUD (1.2K, 3.4M)` | core/utils | S | P4 |
 
 ## Thứ tự gợi ý và lý do
 
