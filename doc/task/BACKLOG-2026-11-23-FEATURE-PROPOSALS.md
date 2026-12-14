@@ -52,6 +52,10 @@ Nguồn: owner chọn từng đề xuất qua hỏi đáp ngày 2026-11-23. Mỗ
 | FEAT-257 | `ValueNoise` 1D/2D có seed | core/utils | S | P4 |
 | FEAT-258 | Autotile bitmask cho `Grid` | core/utils | S | P4 |
 | FEAT-259 | `EloRating` (điểm xếp hạng sau trận) | core/utils | S | P4 |
+| FEAT-260 | `findPathWeighted` (đường đi theo chi phí ô) | core/utils | M | P4 |
+| FEAT-261 | Lưới lục giác `HexPoint`/`HexLayout` | core/utils | M | P4 |
+| FEAT-262 | `timeAgo` (thời gian tương đối đã dịch) | core | S | P4 |
+| FEAT-263 | Đường cong Bézier bậc 2/3 | core/utils | S | P4 |
 
 ## Thứ tự gợi ý và lý do
 
