@@ -5,6 +5,7 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'game_demo_screen.dart';
 import 'sprite_arena_demo_screen.dart';
 import 'match3_lite_screen.dart';
+import 'merge_slide_screen.dart';
 
 /// Selects between the classic Flame starter and the full-screen sprite arena.
 class MiniGameHubScreen extends StatelessWidget {
@@ -54,6 +55,14 @@ class MiniGameHubScreen extends StatelessWidget {
                         semanticLabel: 'mini_game_match3'.tr,
                         color: NeonTheme.magenta,
                         onTap: () => Get.to(() => const Match3LiteScreen()),
+                      ),
+                      const SizedBox(height: NeonTheme.s16),
+                      CommonButton(
+                        key: const Key('hubMergeSlide'),
+                        label: 'mini_game_merge'.tr,
+                        semanticLabel: 'mini_game_merge'.tr,
+                        color: NeonTheme.teal,
+                        onTap: () => Get.to(() => const MergeSlideScreen()),
                       ),
                     ],
                   ),

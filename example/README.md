@@ -80,13 +80,18 @@ All paths below are relative to `example/`:
   widget showcase, mini-game hub, rewards, shop, save/cloud, progression,
   season leaderboard, monetization, cookbook, and analytics ACK smoke demos.
 - `lib/screens/mini_game_hub_screen.dart` — **Game Demo** destination from Home;
-  choose **Classic Flame**, **Sprite Arena**, or **Match-3 Lite** here.
+  choose **Classic Flame**, **Sprite Arena**, **Match-3 Lite**, or **Merge
+  Slide** here.
 - `lib/screens/widget_showcase_screen.dart` — grouped widget and service-state
   demos; use it as the living reference for package widgets.
 - `lib/screens/cookbook_screen.dart` — core service cookbook and integration
   examples.
 - `lib/screens/game_demo_screen.dart`, `sprite_arena_demo_screen.dart`,
-  `match3_lite_screen.dart` — individual game demos.
+  `match3_lite_screen.dart`, `merge_slide_screen.dart` — individual game demos.
+- `lib/game/merge_slide_engine.dart` — the pure-Dart rules of **Merge Slide**
+  (slide and merge tiles on a `Grid`, undo with `UndoStack`, save and resume).
+  The screen only draws it and wires the kit: session, pause overlay, wallet,
+  scoreboard and a versioned save. It adds no API to the package.
 - Other focused demo screens include `settings_screen.dart`,
   `daily_reward_screen.dart`, `shop_screen.dart`, `save_cloud_screen.dart`,
   `level_progression_screen.dart`, `season_leaderboard_screen.dart`,
