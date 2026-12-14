@@ -88,6 +88,8 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
   String _feedbackLast = 'nothing sent yet';
   String _dialogueChoice = 'none yet';
   int _quantity = 3;
+  final SwipeCardController _gemCards = SwipeCardController();
+  String _gemResult = 'No gem decided yet';
   double _statHp = 80;
   String? _dropdownCountry;
   int _navIndex = 0;
@@ -8436,6 +8438,77 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
                                     semanticLabel: 'Quantity',
                                     onChanged: (v) =>
                                         setState(() => _quantity = v),
+                                  ),
+                                ),
+                              ),
+                              _Demo(
+                                label:
+                                    'SwipeCardStack (drag a gem card, or use the buttons)',
+                                child: SizedBox(
+                                  height: 380,
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        _gemResult,
+                                        key: const Key('showcaseGemResult'),
+                                        style: TextStyle(
+                                          color: NeonTheme.inkSoft,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: SwipeCardStack<String>(
+                                          key: const Key(
+                                            'showcaseSwipeCardStack',
+                                          ),
+                                          items: const [
+                                            'Ruby',
+                                            'Sapphire',
+                                            'Emerald',
+                                            'Topaz',
+                                            'Amethyst',
+                                          ],
+                                          controller: _gemCards,
+                                          allowUndoLast: true,
+                                          pickLabel: 'Keep gem',
+                                          skipLabel: 'Drop gem',
+                                          undoLabel: 'Undo gem',
+                                          emptyBuilder: (_) => const Center(
+                                            child: Text('All gems decided'),
+                                          ),
+                                          onSwiped: (gem, d) => setState(
+                                            () => _gemResult =
+                                                '$gem: ${d == SwipeDecision.pick ? 'kept' : 'dropped'}',
+                                          ),
+                                          onUndone: (gem) => setState(
+                                            () => _gemResult =
+                                                '$gem: back on top',
+                                          ),
+                                          cardBuilder: (context, gem) =>
+                                              DecoratedBox(
+                                                decoration: BoxDecoration(
+                                                  color: NeonTheme.card,
+                                                  borderRadius:
+                                                      BorderRadius.circular(24),
+                                                  border: Border.all(
+                                                    color: NeonTheme.purple,
+                                                    width: 2,
+                                                  ),
+                                                ),
+                                                child: Center(
+                                                  child: Text(
+                                                    gem,
+                                                    style: TextStyle(
+                                                      color: NeonTheme.ink,
+                                                      fontSize: 28,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),

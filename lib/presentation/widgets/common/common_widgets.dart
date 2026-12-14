@@ -109,6 +109,7 @@ export 'candy_dropdown.dart';
 export 'candy_bottom_nav_bar.dart';
 export 'onboarding_carousel.dart';
 export 'whats_new_sheet.dart';
+export 'swipe_card_stack.dart';
 export 'swipe_direction_detector.dart';
 export 'step_progress_indicator.dart';
 export 'dialogue_box.dart';

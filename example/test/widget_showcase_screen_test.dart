@@ -6065,6 +6065,33 @@ void _newWidgetDemoTests() {
         expect(find.text('Last swipe: up'), findsOneWidget);
       });
 
+      testWidgets('SwipeCardStack demo: buttons decide, undo takes it back', (
+        tester,
+      ) async {
+        await _pumpShowcase(tester);
+        final stack = find.byKey(const Key('showcaseSwipeCardStack'));
+        expect(stack, findsOneWidget);
+        expect(find.text('No gem decided yet'), findsOneWidget);
+        Finder inStack(String key) =>
+            find.descendant(of: stack, matching: find.byKey(ValueKey(key)));
+        // The first frame after a tap only starts the fly-away; the second
+        // one runs it to the end.
+        Future<void> flight() async {
+          await tester.pump(const Duration(milliseconds: 400));
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+
+        await tester.tap(inStack('swipe-card-pick'));
+        await flight();
+        expect(find.text('Ruby: kept'), findsOneWidget);
+        await tester.tap(inStack('swipe-card-skip'));
+        await flight();
+        expect(find.text('Sapphire: dropped'), findsOneWidget);
+        await tester.tap(inStack('swipe-card-undo'));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text('Sapphire: back on top'), findsOneWidget);
+      });
+
       testWidgets('QuantityStepper demo steps and stops at the bounds', (
         tester,
       ) async {
