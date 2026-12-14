@@ -102,7 +102,7 @@ void main() {
         throwsA(
           isA<ArgumentError>()
               .having((e) => e.name, 'name', 'n')
-              .having((e) => e.message, 'message', contains('hữu hạn')),
+              .having((e) => e.message, 'message', contains('2^63')),
         ),
         reason: '$value',
       );

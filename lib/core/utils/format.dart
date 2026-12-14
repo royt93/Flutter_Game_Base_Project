@@ -72,25 +72,33 @@ String fmtDurDays(Duration d) {
   return fmtDurLong(d);
 }
 
-/// Định dạng số gọn theo dữ liệu locale của intl: `1.5K` ở en, `1,5 N`
-/// ở vi, hoặc `1万` cho 10000 ở ja. [locale] mặc định lấy từ Get.locale,
-/// rồi đến en. Locale không được hỗ trợ dùng số đầy đủ theo en.
+/// Compact number for HUDs, using `intl`'s locale data: `1.5K` in en, `1,5 N`
+/// in vi, `1万` for 10000 in ja. [locale] defaults to `Get.locale`, then `en`;
+/// a locale `intl` has no data for falls back to the full en-style number
+/// instead of inventing suffixes.
 ///
-/// [precision] là số chữ số thập phân tối đa (0..2); không ép số 0 thừa.
-/// intl quyết định hậu tố và đổi đơn vị khi làm tròn vượt ngưỡng. Số nhỏ
-/// giữ phần thập phân; không bị cắt thành số nguyên như trước.
-/// Ném [ArgumentError] nếu [n] là NaN, vô cực, có độ lớn từ 2^63 trở lên
-/// (intl cắt các số lớn hơn thành kết quả sai hoặc ném lỗi nội bộ), hoặc
-/// [precision] ngoài 0..2.
+/// [precision] is the maximum number of decimals (0..2); no trailing zeros are
+/// forced. `intl` picks the suffix and moves up a unit when rounding crosses a
+/// threshold (999,950 becomes `1M`). Small numbers keep their decimals
+/// (12.56 becomes `12.6`, not `13`).
+///
+/// Throws [ArgumentError] for NaN, for a double whose magnitude is 2^63 or more
+/// (`intl` throws internally for infinity and huge values, and silently
+/// returns a wrong number for `1e100`), and for a [precision] outside 0..2.
 String fmtNumCompact(num n, {String? locale, int precision = 1}) {
-  // Một int luôn nằm trong phạm vi 64 bit; chỉ double mới cần chặn. So sánh
-  // int với double sẽ làm tròn int lớn nhất lên đúng 2^63. Vô cực cũng bị chặn
-  // bởi phép so sánh độ lớn; NaN thì không, nên phải kiểm tra riêng.
+  // An int always fits in 64 bits, so only a double needs the magnitude check
+  // (comparing an int with a double would round the largest int up to 2^63).
+  // Infinity fails the magnitude comparison too; NaN does not, so it is
+  // checked on its own.
   if (n.isNaN || (n is double && n.abs() >= 9223372036854775808.0)) {
-    throw ArgumentError.value(n, 'n', 'phải hữu hạn và có độ lớn dưới 2^63');
+    throw ArgumentError.value(
+      n,
+      'n',
+      'must not be NaN and must be below 2^63 in magnitude',
+    );
   }
   if (precision < 0 || precision > 2) {
-    throw ArgumentError.value(precision, 'precision', 'phải trong 0..2');
+    throw ArgumentError.value(precision, 'precision', 'must be 0..2');
   }
   final resolved = Intl.verifiedLocale(
     locale ?? Get.locale?.toString() ?? 'en',
