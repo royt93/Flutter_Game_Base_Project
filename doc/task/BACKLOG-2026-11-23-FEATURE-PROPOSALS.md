@@ -59,6 +59,10 @@ Nguồn: owner chọn từng đề xuất qua hỏi đáp ngày 2026-11-23. Mỗ
 | FEAT-264 | `Bộ sinh sliding puzzle có đường giải chắc chắn dùng Grid và SeededRandom` | core/utils | M | P4 |
 | FEAT-265 | `LootTable nhiều slot theo trọng số, rarity minima và unique cho một lần roll` | core/utils | M | P4 |
 | FEAT-266 | `Định dạng số gọn locale-aware cho HUD (1.2K, 3.4M)` | core/utils | S | P4 |
+| FEAT-267 | `Engine dò mìn thuần Dart dùng Grid, floodFill và SeededRandom` | core/utils | M | P4 |
+| FEAT-268 | `Sinh lưới tìm chữ có seed` | core/utils | M | P4 |
+| FEAT-269 | `Engine lật thẻ ghép đôi thuần Dart` | core/utils | S | P4 |
+| FEAT-270 | `Làm mượt giá trị cho HUD` | core/utils | S | P4 |
 
 ## Thứ tự gợi ý và lý do
 
