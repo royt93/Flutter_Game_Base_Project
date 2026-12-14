@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Thêm `SlidingPuzzleGenerator.generate` và `SlidingPuzzle` (FEAT-264, Dart thuần): sinh puzzle trượt ô 2×2 đến 5×5 bằng chuỗi nước hợp lệ từ bảng đích, có seed và chuỗi lời giải phát lại được (không hứa tối ưu). Số nước yêu cầu nằm trong 0..10000; nếu chuỗi xáo dương quay về bảng đích thì đi thêm đúng một nước, nên kết quả luôn chưa giải và số nước thực tế có thể là 10001. Yêu cầu 0 nước trả bảng đã giải. Tham số không hợp lệ trả `SdkFailure.validation`; không chạy solver hay thử lại vô hạn. Các hướng trong chuỗi biểu diễn chuyển động của ô trống; sửa grid trả về sẽ làm mất hiệu lực lời giải đã ghi.
+
 ## 0.15.0
 
 - Added hexagonal grid maths (FEAT-261, pure Dart): `HexPoint(q, r)` in axial coordinates (`+r` goes down) with `neighbors()` (six cells, clockwise from `(+1, 0)`), `distanceTo` and `lineTo`, and `HexLayout(pointy:, size:)` with `toPixel` and `fromPixel` for both pointy-top and flat-top hexagons. Only the maths: storing cells, drawing and path search are left to the game (use `findPathWeighted` on your own cell storage if needed). Coordinates are limited to +/-2^30 (`ArgumentError`), a line to 2^20 cells and a pixel that maps beyond the limit, NaN or infinity is a `validation` failure.
