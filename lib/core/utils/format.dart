@@ -72,27 +72,39 @@ String fmtDurDays(Duration d) {
   return fmtDurLong(d);
 }
 
-const _compactUnits = [
-  (1000000000000, 'T'),
-  (1000000000, 'B'),
-  (1000000, 'M'),
-  (1000, 'K'),
-];
-
-/// Abbreviates large numbers (idle/tycoon-scale coin balances) as
-/// `1.5K`/`2.4M`/`10.8B`/`1T`, one decimal place, trailing `.0` dropped.
-/// Below 1000 falls back to [fmtNum] (locale-aware thousands separator).
-String fmtNumCompact(num n) {
-  final abs = n.abs();
-  for (final (threshold, suffix) in _compactUnits) {
-    if (abs >= threshold) {
-      final scaled = n / threshold;
-      var text = scaled.toStringAsFixed(1);
-      if (text.endsWith('.0')) text = text.substring(0, text.length - 2);
-      return '$text$suffix';
-    }
+/// Định dạng số gọn theo dữ liệu locale của intl: `1.5K` ở en, `1,5 N`
+/// ở vi, hoặc `1万` cho 10000 ở ja. [locale] mặc định lấy từ Get.locale,
+/// rồi đến en. Locale không được hỗ trợ dùng số đầy đủ theo en.
+///
+/// [precision] là số chữ số thập phân tối đa (0..2); không ép số 0 thừa.
+/// intl quyết định hậu tố và đổi đơn vị khi làm tròn vượt ngưỡng. Số nhỏ
+/// giữ phần thập phân; không bị cắt thành số nguyên như trước.
+/// Ném [ArgumentError] nếu [n] là NaN, vô cực, có độ lớn từ 2^63 trở lên
+/// (intl cắt các số lớn hơn thành kết quả sai hoặc ném lỗi nội bộ), hoặc
+/// [precision] ngoài 0..2.
+String fmtNumCompact(num n, {String? locale, int precision = 1}) {
+  // Một int luôn nằm trong phạm vi 64 bit; chỉ double mới cần chặn. So sánh
+  // int với double sẽ làm tròn int lớn nhất lên đúng 2^63. Vô cực cũng bị chặn
+  // bởi phép so sánh độ lớn; NaN thì không, nên phải kiểm tra riêng.
+  if (n.isNaN || (n is double && n.abs() >= 9223372036854775808.0)) {
+    throw ArgumentError.value(n, 'n', 'phải hữu hạn và có độ lớn dưới 2^63');
   }
-  return fmtNum(n.toInt());
+  if (precision < 0 || precision > 2) {
+    throw ArgumentError.value(precision, 'precision', 'phải trong 0..2');
+  }
+  final resolved = Intl.verifiedLocale(
+    locale ?? Get.locale?.toString() ?? 'en',
+    NumberFormat.localeExists,
+    onFailure: (_) => null,
+  );
+  final formatter = resolved == null
+      ? NumberFormat.decimalPattern('en')
+      : NumberFormat.compact(locale: resolved);
+  formatter
+    ..significantDigits = null
+    ..minimumFractionDigits = 0
+    ..maximumFractionDigits = precision;
+  return formatter.format(n);
 }
 
 /// Relative time for inboxes, friend lists and logs: "Just now", "5 minutes
