@@ -91,6 +91,7 @@ export 'core/utils/accessibility_audit.dart';
 export 'core/utils/asset_license_manifest.dart';
 export 'core/utils/autotile.dart';
 export 'core/utils/card_deck.dart';
+export 'core/utils/bezier_curve.dart';
 export 'core/utils/clamped_clock.dart';
 export 'core/utils/collision_shapes.dart';
 export 'core/utils/combo_tracker.dart';
