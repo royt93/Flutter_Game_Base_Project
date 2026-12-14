@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Thêm `LootTable<T>`, `LootEntry<T>` và `LootResult<T>` (FEAT-265): mở một lượt nhiều vật phẩm theo trọng số, bảo đảm số tối thiểu theo nhóm và tuỳ chọn không lặp ID. Mỗi mục có đúng một nhóm; bốc phần bảo đảm theo thứ tự tên nhóm trước, bốc phần còn lại theo trọng số chung rồi xáo kết quả. Không phải phân bố bốc toàn cục rồi thử lại đến khi thoả điều kiện; không thay `PityTable` cho bảo đảm qua nhiều lượt. Tối đa 1000 mục, 100 ô mỗi lượt; cấu hình bất khả thi trả `SdkFailure.validation` trước khi tiêu thụ số ngẫu nhiên.
+
 - Thêm `SlidingPuzzleGenerator.generate` và `SlidingPuzzle` (FEAT-264, Dart thuần): sinh puzzle trượt ô 2×2 đến 5×5 bằng chuỗi nước hợp lệ từ bảng đích, có seed và chuỗi lời giải phát lại được (không hứa tối ưu). Số nước yêu cầu nằm trong 0..10000; nếu chuỗi xáo dương quay về bảng đích thì đi thêm đúng một nước, nên kết quả luôn chưa giải và số nước thực tế có thể là 10001. Yêu cầu 0 nước trả bảng đã giải. Tham số không hợp lệ trả `SdkFailure.validation`; không chạy solver hay thử lại vô hạn. Các hướng trong chuỗi biểu diễn chuyển động của ô trống; sửa grid trả về sẽ làm mất hiệu lực lời giải đã ghi.
 
 ## 0.15.0
