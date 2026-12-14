@@ -136,6 +136,7 @@ export 'core/utils/throttle.dart';
 export 'core/utils/time_ago.dart';
 export 'core/utils/undo_stack.dart';
 export 'core/utils/weighted_random_pick.dart';
+export 'core/utils/word_search_generator.dart';
 export 'core/utils/object_pool.dart';
 export 'core/utils/pity_table.dart';
 export 'core/utils/performance_budget.dart';
