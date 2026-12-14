@@ -101,6 +101,7 @@ export 'core/utils/dynamic_difficulty.dart';
 export 'core/utils/economy_math.dart';
 export 'core/utils/fake_clock.dart';
 export 'core/utils/fnv1a.dart';
+export 'core/utils/grid_line_of_sight.dart';
 export 'core/utils/grid_pathfinding.dart';
 export 'core/utils/maze_generator.dart';
 export 'core/utils/seeded_random.dart';
