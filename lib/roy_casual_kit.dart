@@ -116,6 +116,7 @@ export 'core/utils/smart_reminder_scheduling.dart';
 export 'core/utils/swipe_classifier.dart';
 export 'core/utils/trusted_clock.dart';
 export 'core/utils/turn_order.dart';
+export 'core/utils/value_noise.dart';
 export 'core/xp_curve.dart';
 export 'core/utils/async_action_guard.dart';
 export 'core/utils/save_migration_registry.dart';
