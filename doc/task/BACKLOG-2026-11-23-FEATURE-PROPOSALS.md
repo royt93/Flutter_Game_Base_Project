@@ -48,6 +48,10 @@ Nguồn: owner chọn từng đề xuất qua hỏi đáp ngày 2026-11-23. Mỗ
 | FEAT-253 | `SpatialHash` (cần đo trước khi làm) | core/utils | M | P4 |
 | FEAT-254 | `SwipeCardStack` (widget vuốt thẻ) | widget | M | P4 |
 | FEAT-255 | `DiceRoller` ('2d6+3', có seed) | core/utils | S | P4 |
+| FEAT-256 | `InputBuffer` + `CoyoteTimer` (bấm sớm, nhảy trễ) | core/utils | S | P4 |
+| FEAT-257 | `ValueNoise` 1D/2D có seed | core/utils | S | P4 |
+| FEAT-258 | Autotile bitmask cho `Grid` | core/utils | S | P4 |
+| FEAT-259 | `EloRating` (điểm xếp hạng sau trận) | core/utils | S | P4 |
 
 ## Thứ tự gợi ý và lý do
 
