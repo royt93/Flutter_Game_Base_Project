@@ -1409,6 +1409,7 @@
     "core/purchase_seam.dart:PurchaseSeam.isOwned(String productId): bool",
     "core/purchase_seam.dart:PurchaseSeam.restorePurchases(): Future<void>",
     "core/reminder_service.dart:ReminderService.cancel({int id = 0}): Future<void>",
+    "core/reminder_service.dart:ReminderService.new({this.askPermissionOnce = false})",
     "core/reminder_service.dart:ReminderService.scheduleNext({ Duration delay = const Duration(hours: 24), String title = 'Roy Project Base Game', String body = 'Come back and play!', int id = 0, }): Future<void>",
     "core/remote_config_service.dart:RemoteConfigKeySchema.new({required this.type, this.required = false})",
     "core/remote_config_service.dart:RemoteConfigService.Function(): final Future<Map<String, Object?>>",

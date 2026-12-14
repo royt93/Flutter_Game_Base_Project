@@ -99,6 +99,10 @@ class StorageKeys {
 
   // lib/core/game_accessibility_announcer.dart reads this directly.
   static const String gameA11yAnnouncerEnabled = 'game_a11y_announcer_enabled';
+
+  // lib/core/reminder_service.dart reads/writes this when askPermissionOnce.
+  static const String notificationPermissionAsked =
+      'notification_permission_asked';
 }
 
 /// Shared local storage service (wraps SharedPreferences).

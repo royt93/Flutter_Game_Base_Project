@@ -4,11 +4,23 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'debug_log.dart';
+import 'storage_service.dart';
 
 /// One local notification, scheduled a fixed delay out. Games that need
 /// several reminder kinds/priorities should extend this, not add branches
 /// here — keep the base's default path to exactly one notification.
 class ReminderService extends GetxService {
+  /// With [askPermissionOnce] true, the Android notification permission is
+  /// requested only the first time this service starts (the answer is
+  /// remembered in [StorageKeys.notificationPermissionAsked], whatever the
+  /// player chose), so a player who said no is not asked again on every
+  /// launch. It needs a registered [StorageService]; without one it asks every
+  /// time, as when the flag is false (the default).
+  ReminderService({this.askPermissionOnce = false});
+
+  /// Whether to ask for the notification permission only once.
+  final bool askPermissionOnce;
+
   static ReminderService? get maybe =>
       Get.isRegistered<ReminderService>() ? Get.find<ReminderService>() : null;
 
@@ -50,11 +62,16 @@ class ReminderService extends GetxService {
     // Android 13+ requires this granted at runtime or scheduling silently
     // never fires; iOS handles its own permission prompt via
     // DarwinInitializationSettings defaults.
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.requestNotificationsPermission();
+    final storage = askPermissionOnce ? StorageService.maybe : null;
+    if (storage == null ||
+        !storage.getBool(StorageKeys.notificationPermissionAsked)) {
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.requestNotificationsPermission();
+      await storage?.setBool(StorageKeys.notificationPermissionAsked, true);
+    }
     _initialized = true;
   }
 

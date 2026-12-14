@@ -201,6 +201,66 @@ void main() {
     },
   );
 
+  testWidgets('the whole board fits the width on every screen shape', (
+    tester,
+  ) async {
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view.devicePixelRatio = 1;
+    for (final size in const [
+      Size(320, 568),
+      Size(360, 800),
+      Size(411, 891),
+      Size(600, 960),
+      Size(820, 1180),
+      Size(568, 320),
+      Size(896, 414),
+      Size(1280, 800),
+    ]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(_wrap());
+      await tester.pump(const Duration(milliseconds: 300));
+      final board = tester.getRect(find.byKey(const Key('mineBoard')));
+      final reason = '$size board $board';
+      expect(board.left, greaterThanOrEqualTo(0), reason: reason);
+      expect(board.right, lessThanOrEqualTo(size.width), reason: reason);
+      final cell = board.width / 9;
+      expect(cell, inInclusiveRange(24, 48), reason: reason);
+      expect(tester.takeException(), isNull, reason: reason);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    }
+  });
+
+  testWidgets('the board stays put when the result line appears', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(_wrap());
+    await tester.pump();
+    final before = tester.getTopLeft(find.byKey(const Key('mineBoard')));
+    final e = _engine();
+    e.reveal(const GridPoint(4, 4));
+    final game = e.toJson();
+    final mine = (game['mines'] as List).cast<int>().first;
+    await _tap(tester, 'mineCell${mine == 40 ? 0 : 40}');
+    await _tap(tester, 'mineRestart');
+    await _seedSave({
+      ...game,
+      'revealed': [mine],
+      'exploded': mine,
+    });
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    await tester.pumpWidget(_wrap());
+    await tester.pump();
+    expect(find.byKey(const Key('mineResult')), findsOneWidget);
+    expect(tester.getTopLeft(find.byKey(const Key('mineBoard'))), before);
+  });
+
   testWidgets('hub opens minesweeper', (tester) async {
     await tester.pumpWidget(_wrap(home: const MiniGameHubScreen()));
     await tester.pump();

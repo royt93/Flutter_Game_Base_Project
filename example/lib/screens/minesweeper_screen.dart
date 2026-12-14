@@ -72,7 +72,7 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
     _persist();
   }
 
-  Widget _cell(int x, int y) {
+  Widget _cell(int x, int y, double size) {
     final point = GridPoint(x, y);
     final view = _game.view(point);
     final number = _game.numberAt(point);
@@ -100,7 +100,7 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
           : null,
       excludeSemantics: true,
       child: SizedBox.square(
-        dimension: 48,
+        dimension: size,
         child: Padding(
           padding: const EdgeInsets.all(1),
           child: Material(
@@ -122,7 +122,7 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
                   child: Text(
                     symbol,
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: size * 0.46,
                       fontWeight: FontWeight.bold,
                       color: NeonTheme.ink,
                     ),
@@ -136,6 +136,77 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
     );
   }
 
+  static const _minCell = 24.0;
+  static const _maxCell = 48.0;
+
+  Widget _result() {
+    final over = _game.status != MinesweeperStatus.playing;
+    // The line is always laid out so the board does not jump when a game ends.
+    final text = Text(
+      over
+          ? (_game.status == MinesweeperStatus.won
+                ? 'mine_won'.tr
+                : 'mine_lost'.tr)
+          : ' ',
+      key: over ? const Key('mineResult') : null,
+      textAlign: TextAlign.center,
+      style: TextStyle(color: NeonTheme.ink, fontSize: 24),
+    );
+    return over ? Semantics(liveRegion: true, child: text) : text;
+  }
+
+  Widget _panel() => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text('mine_help'.tr, style: TextStyle(color: NeonTheme.ink)),
+      const SizedBox(height: 12),
+      Text(
+        'mine_remaining'.trParams({'count': '${_game.minesRemaining}'}),
+        key: const Key('mineRemaining'),
+        style: TextStyle(color: NeonTheme.ink),
+      ),
+      _result(),
+      const SizedBox(height: 12),
+      Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        alignment: WrapAlignment.center,
+        children: [
+          Semantics(
+            toggled: _flagMode,
+            child: CommonButton(
+              key: const Key('mineFlagMode'),
+              label: (_flagMode ? 'mine_mode_flag' : 'mine_mode_open').tr,
+              color: _flagMode ? NeonTheme.orange : NeonTheme.cyan,
+              onTap: () => setState(() => _flagMode = !_flagMode),
+            ),
+          ),
+          CommonButton(
+            key: const Key('mineRestart'),
+            label: 'merge_new_game'.tr,
+            color: NeonTheme.teal,
+            onTap: _restart,
+          ),
+        ],
+      ),
+    ],
+  );
+
+  Widget _board(double size) => Directionality(
+    textDirection: TextDirection.ltr,
+    child: Column(
+      key: const Key('mineBoard'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var y = 0; y < 9; y++)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [for (var x = 0; x < 9; x++) _cell(x, y, size)],
+          ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: NeonBg(
@@ -144,84 +215,45 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
           children: [
             NeonAppBar(title: 'mine_title'.tr, onBack: Get.back),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Text(
-                      'mine_help'.tr,
-                      style: TextStyle(color: NeonTheme.ink),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'mine_remaining'.trParams({
-                        'count': '${_game.minesRemaining}',
-                      }),
-                      key: const Key('mineRemaining'),
-                      style: TextStyle(color: NeonTheme.ink),
-                    ),
-                    if (_game.status != MinesweeperStatus.playing)
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          _game.status == MinesweeperStatus.won
-                              ? 'mine_won'.tr
-                              : 'mine_lost'.tr,
-                          key: const Key('mineResult'),
-                          style: TextStyle(color: NeonTheme.ink, fontSize: 24),
-                        ),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  const pad = 16.0;
+                  // Landscape and wide windows put the board beside the
+                  // controls and size it by height; portrait stacks them and
+                  // sizes by width. Cells never leave 24..48 logical pixels,
+                  // and the page scrolls if even 24 does not fit.
+                  final wide = box.maxWidth > box.maxHeight * 1.2;
+                  if (wide) {
+                    final size = min(
+                      (box.maxHeight - 2 * pad) / 9,
+                      (box.maxWidth - 3 * pad) * 0.55 / 9,
+                    ).clamp(_minCell, _maxCell).floorToDouble();
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.all(pad),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: _panel()),
+                          const SizedBox(width: pad),
+                          _board(size),
+                        ],
                       ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      alignment: WrapAlignment.center,
+                    );
+                  }
+                  final size = ((box.maxWidth - 2 * pad) / 9)
+                      .clamp(_minCell, _maxCell)
+                      .floorToDouble();
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.all(pad),
+                    child: Column(
                       children: [
-                        Semantics(
-                          toggled: _flagMode,
-                          child: CommonButton(
-                            key: const Key('mineFlagMode'),
-                            label:
-                                (_flagMode
-                                        ? 'mine_mode_flag'
-                                        : 'mine_mode_open')
-                                    .tr,
-                            color: _flagMode
-                                ? NeonTheme.orange
-                                : NeonTheme.cyan,
-                            onTap: () => setState(() => _flagMode = !_flagMode),
-                          ),
-                        ),
-                        CommonButton(
-                          key: const Key('mineRestart'),
-                          label: 'merge_new_game'.tr,
-                          color: NeonTheme.teal,
-                          onTap: _restart,
-                        ),
+                        _panel(),
+                        const SizedBox(height: pad),
+                        Center(child: _board(size)),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Column(
-                          key: const Key('mineBoard'),
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (var y = 0; y < 9; y++)
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  for (var x = 0; x < 9; x++) _cell(x, y),
-                                ],
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ],

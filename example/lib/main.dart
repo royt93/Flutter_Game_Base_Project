@@ -69,6 +69,10 @@ Future<void> app({bool withAudio = !isE2eTest}) async {
     RoyCasualKitModule.performance,
     if (withAudio) RoyCasualKitModule.audio,
   };
+  // Ask for the notification permission only on the very first launch.
+  if (!Get.isRegistered<ReminderService>()) {
+    Get.put(ReminderService(askPermissionOnce: true), permanent: true);
+  }
   await RoyCasualKit.initialize(
     config: RoyCasualKitConfig(
       modules: modules,

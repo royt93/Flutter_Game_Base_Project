@@ -3,6 +3,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:roy_casual_kit/core/reminder_service.dart';
+import 'package:roy_casual_kit/core/storage_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -138,30 +140,80 @@ void main() {
         },
       );
 
-      test('cancel(id: 5) dùng đúng id truyền vào, không phải 0 mặc định', () async {
-        final service = ReminderService();
-        await service.cancel(id: 5);
-
-        final args = calls.last.arguments as Map;
-        expect(args['id'], 5);
-      });
-
       test(
-        'schedule 2 id khác nhau -> 2 lời gọi zonedSchedule độc lập, '
-        'không cái nào ghi đè cái kia',
+        'cancel(id: 5) dùng đúng id truyền vào, không phải 0 mặc định',
         () async {
           final service = ReminderService();
-          await service.scheduleNext(id: 1, title: 'A');
-          await service.scheduleNext(id: 2, title: 'B');
+          await service.cancel(id: 5);
 
-          final scheduleCalls = calls
-              .where((c) => c.method == 'zonedSchedule')
-              .toList();
-          expect(scheduleCalls, hasLength(2));
-          expect((scheduleCalls[0].arguments as Map)['id'], 1);
-          expect((scheduleCalls[1].arguments as Map)['id'], 2);
+          final args = calls.last.arguments as Map;
+          expect(args['id'], 5);
         },
       );
+
+      test('schedule 2 id khác nhau -> 2 lời gọi zonedSchedule độc lập, '
+          'không cái nào ghi đè cái kia', () async {
+        final service = ReminderService();
+        await service.scheduleNext(id: 1, title: 'A');
+        await service.scheduleNext(id: 2, title: 'B');
+
+        final scheduleCalls = calls
+            .where((c) => c.method == 'zonedSchedule')
+            .toList();
+        expect(scheduleCalls, hasLength(2));
+        expect((scheduleCalls[0].arguments as Map)['id'], 1);
+        expect((scheduleCalls[1].arguments as Map)['id'], 2);
+      });
+    });
+
+    group('askPermissionOnce', () {
+      int asked() => calls
+          .where((c) => c.method == 'requestNotificationsPermission')
+          .length;
+
+      Future<void> start({bool once = true}) async {
+        final service = ReminderService(askPermissionOnce: once);
+        await service.cancel();
+      }
+
+      Future<void> withStorage() async {
+        SharedPreferences.setMockInitialValues({});
+        Get.put(StorageService(await SharedPreferences.getInstance()));
+      }
+
+      test(
+        'hỏi ở lần chạy đầu, không hỏi lại ở các lần sau (kể cả bị từ chối)',
+        () async {
+          await withStorage();
+          permissionGranted = false;
+          await start();
+          expect(asked(), 1);
+          expect(
+            StorageService.to.getBool(StorageKeys.notificationPermissionAsked),
+            isTrue,
+          );
+          await start();
+          await start();
+          expect(asked(), 1);
+        },
+      );
+
+      test('mặc định (false) vẫn hỏi mỗi lần như cũ và không ghi cờ', () async {
+        await withStorage();
+        await start(once: false);
+        await start(once: false);
+        expect(asked(), 2);
+        expect(
+          StorageService.to.getBool(StorageKeys.notificationPermissionAsked),
+          isFalse,
+        );
+      });
+
+      test('không có StorageService thì vẫn hỏi, không lỗi', () async {
+        await start();
+        await start();
+        expect(asked(), 2);
+      });
     });
 
     test('2 lệnh gọi đồng thời (trước khi _ensureInit lần đầu hoàn tất) chỉ '
