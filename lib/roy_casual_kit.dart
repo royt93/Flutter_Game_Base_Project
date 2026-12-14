@@ -89,6 +89,7 @@ export 'core/versioned_json_store.dart';
 export 'core/wake_lock_service.dart';
 export 'core/utils/accessibility_audit.dart';
 export 'core/utils/asset_license_manifest.dart';
+export 'core/utils/autotile.dart';
 export 'core/utils/card_deck.dart';
 export 'core/utils/clamped_clock.dart';
 export 'core/utils/collision_shapes.dart';
