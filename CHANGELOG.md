@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Added `InputBuffer` and `CoyoteTimer` (FEAT-256, pure Dart): forgiving jumps for action games. `InputBuffer` remembers one press for `windowMs` so a press slightly before landing still counts (`consume` returns `true` once per press; presses are not queued). `CoyoteTimer` allows a jump for `graceMs` after walking off a ledge, never twice, and never opens a window when the jump itself leaves the ground. Time is passed in as `nowMs` from the game clock; a reading earlier than the previous one counts as no time passing instead of throwing.
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.14.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
 
 ## 0.14.0
