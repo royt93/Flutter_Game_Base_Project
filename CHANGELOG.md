@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Added `dailySeed`, `dailyRandom` and `epochDayUtc` (FEAT-248, pure Dart): the same seed for "today's puzzle" on every device, from a game key, a UTC day number and an optional salt. The algorithm (FNV-1a over `key:day:salt`) is frozen and tested against independently computed values, because changing it would change the puzzle for every player. The day is a UTC day; the dartdoc explains the time-zone trade-off.
+- Added `XpCurve` (FEAT-252): builds the level table for `PlayerProgressionService` from a formula (`linear`, `exponential`, `fromSteps`, with an optional per-level cap) instead of typing it by hand. Every table that comes back passes `validateLevelCurve`; bad parameters or a table whose total XP would overflow return a `validation` failure instead of throwing or wrapping around.
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.13.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
 
 ## 0.13.0
