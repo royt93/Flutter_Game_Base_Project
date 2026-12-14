@@ -237,9 +237,135 @@ SdkResult<List<GridPoint>?> findPathAStar<T>(
   return const SdkSuccess(null);
 }
 
+/// The biggest cost one cell may have in [findPathWeighted]. With at most
+/// [Grid.maxCells] cells on a path, a total can never overflow.
+const int maxStepCost = 1000000;
+
+/// A path found by [findPathWeighted]: the [cells] from start to goal and the
+/// [totalCost] of walking it.
+class WeightedPath {
+  const WeightedPath({required this.cells, required this.totalCost});
+
+  /// Every cell from the start to the goal inclusive.
+  final List<GridPoint> cells;
+
+  /// The sum of the cost of every cell entered, so the start cell is NOT
+  /// counted (a path of one cell costs 0).
+  final int totalCost;
+
+  @override
+  String toString() => 'WeightedPath(${cells.length} cells, cost $totalCost)';
+}
+
+/// The cheapest path from [start] to [goal] when cells cost different amounts
+/// to walk on (mud, water, a road), by A* search. [findPathBfs] and
+/// [findPathAStar] count every step as 1; use this when terrain matters.
+///
+/// [costOf] says what it costs to ENTER a cell, from its value: a whole number
+/// from 1 to [maxStepCost], or `null` for a cell that cannot be entered (a
+/// wall). It is asked exactly once for every cell and must give the same answer
+/// each time. The start cell's own cost is never paid. Moves, the "a diagonal
+/// may not cut a wall corner" rule and the fixed move order are the same as in
+/// [findPathBfs]; a diagonal step costs the same as a straight one (the cost of
+/// the cell it enters), so with [GridNeighbors.eight] diagonals are cheaper
+/// ways across than two straight steps.
+///
+/// The result is an [SdkSuccess] holding the cheapest [WeightedPath], or
+/// holding `null` when there is none (a blocked start or goal, or no way
+/// through). Of several equally cheap paths, the same one is returned every
+/// time for the same grid (it depends only on the fixed move order). [start] or
+/// [goal] outside the grid, or any cell with a cost below 1 or above
+/// [maxStepCost] (checked on every cell, even far from the path), is a
+/// `validation` failure. Never throws for those.
+SdkResult<WeightedPath?> findPathWeighted<T>(
+  Grid<T> grid,
+  GridPoint start,
+  GridPoint goal, {
+  required int? Function(T cell) costOf,
+  GridNeighbors neighbors = GridNeighbors.four,
+}) {
+  final invalid = _validate(grid, start, goal);
+  if (invalid != null) {
+    return SdkFailure<WeightedPath?>(
+      kind: invalid.kind,
+      message: invalid.message,
+    );
+  }
+  String? problem;
+  var cheapest = maxStepCost;
+  // 0 marks a cell that cannot be entered; every other value is its cost.
+  final costs = Grid<int>.generate(grid.width, grid.height, (p) {
+    final c = costOf(grid[p]);
+    if (c == null) return 0;
+    if (c < 1 || c > maxStepCost) {
+      problem ??= 'cost $c at $p is not between 1 and $maxStepCost';
+      return 0;
+    }
+    if (c < cheapest) cheapest = c;
+    return c;
+  });
+  if (problem != null) {
+    return SdkFailure<WeightedPath?>(
+      kind: SdkErrorKind.validation,
+      message: problem!,
+    );
+  }
+  // A blocked goal could never be entered, but saying so now spares a search
+  // of the whole reachable board.
+  if (costs[start] == 0 || costs[goal] == 0) return const SdkSuccess(null);
+
+  final width = grid.width;
+  final cellCount = width * grid.height;
+  final startIndex = start.y * width + start.x;
+  final goalIndex = goal.y * width + goal.x;
+  final parent = Int32List(cellCount)..fillRange(0, cellCount, _unseen);
+  final cost = Int64List(cellCount)..fillRange(0, cellCount, _infinity64);
+
+  // Every step costs at least [cheapest], so the fewest steps still needed
+  // times it never over-estimates, and one step can lower it by at most
+  // [cheapest] (the guide is consistent). So the first time the goal comes off
+  // the queue its cost is the cheapest, and a cell reached again only matters
+  // if it is cheaper (a stale queue entry changes nothing).
+  int guess(int index) {
+    final dx = (index % width - goal.x).abs();
+    final dy = (index ~/ width - goal.y).abs();
+    final steps = neighbors == GridNeighbors.four
+        ? dx + dy
+        : (dx > dy ? dx : dy);
+    return steps * cheapest;
+  }
+
+  final open = _MinHeap();
+  var order = 0;
+  cost[startIndex] = 0;
+  parent[startIndex] = _root;
+  open.add(guess(startIndex), order++, startIndex);
+  while (open.isNotEmpty) {
+    final current = open.removeMin();
+    if (current == goalIndex) {
+      return SdkSuccess(
+        WeightedPath(
+          cells: _trace(grid, parent, current),
+          totalCost: cost[current],
+        ),
+      );
+    }
+    for (final next in _neighborsOf(costs, current, (c) => c > 0, neighbors)) {
+      final through =
+          cost[current] + costs[GridPoint(next % width, next ~/ width)];
+      if (through >= cost[next]) continue;
+      cost[next] = through;
+      parent[next] = current;
+      open.add(through + guess(next), order++, next);
+    }
+  }
+  return const SdkSuccess(null);
+}
+
 const _unseen = -2;
 const _root = -1;
 const _infinity = 0x7fffffff;
+const _infinity64 = 0x7fffffffffffffff;
 
 SdkFailure<List<GridPoint>?>? _validate<T>(
   Grid<T> grid,

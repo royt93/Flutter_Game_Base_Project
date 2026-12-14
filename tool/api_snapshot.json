@@ -1,5 +1,5 @@
 {
-  "version": "0.14.0",
+  "version": "0.15.0",
   "entrypoint": "lib/roy_casual_kit.dart",
   "exports": [
     "core/achievement_service.dart",
@@ -466,8 +466,11 @@
     "core/utils/grid_pathfinding.dart:Grid",
     "core/utils/grid_pathfinding.dart:GridNeighbors",
     "core/utils/grid_pathfinding.dart:GridPoint",
+    "core/utils/grid_pathfinding.dart:WeightedPath",
     "core/utils/grid_pathfinding.dart:findPathAStar",
     "core/utils/grid_pathfinding.dart:findPathBfs",
+    "core/utils/grid_pathfinding.dart:findPathWeighted",
+    "core/utils/grid_pathfinding.dart:maxStepCost",
     "core/utils/input_buffer.dart:CoyoteTimer",
     "core/utils/input_buffer.dart:InputBuffer",
     "core/utils/label_fit.dart:fitFontSizeForLongestWord",
@@ -1625,6 +1628,8 @@
     "core/utils/grid_pathfinding.dart:Grid.generate(int width, int height, T Function(GridPoint point) build)",
     "core/utils/grid_pathfinding.dart:GridPoint.new(this.x, this.y)",
     "core/utils/grid_pathfinding.dart:GridPoint.toString(): String",
+    "core/utils/grid_pathfinding.dart:WeightedPath.new({required this.cells, required this.totalCost})",
+    "core/utils/grid_pathfinding.dart:WeightedPath.toString(): String",
     "core/utils/input_buffer.dart:CoyoteTimer.canJump(int nowMs): bool",
     "core/utils/input_buffer.dart:CoyoteTimer.consumeJump(int nowMs): bool",
     "core/utils/input_buffer.dart:CoyoteTimer.landed(): void",
