@@ -100,6 +100,7 @@ export 'core/utils/dice_roller.dart';
 export 'core/utils/deprecation_registry.dart';
 export 'core/utils/dynamic_difficulty.dart';
 export 'core/utils/economy_math.dart';
+export 'core/utils/elo_rating.dart';
 export 'core/utils/fake_clock.dart';
 export 'core/utils/fnv1a.dart';
 export 'core/utils/grid_line_of_sight.dart';
