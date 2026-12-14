@@ -53,5 +53,5 @@ Có cho phép nhiều lần bấm xếp hàng hay chỉ nhớ lần mới nhất
 - Quy tắc: cửa sổ và ân hạn tính cả biên (`<=`); cửa sổ 0 chỉ tính trong cùng một mili giây; `consumeJump` dùng hết cú nhảy nên nhảy từ mặt đất không mở cửa sổ coyote, và không có cú nhảy thứ hai trước `landed()`; `leaveGround` khi đã ở trên không không làm mới ân hạn; khởi tạo trên không (`grounded: false`) không cho nhảy đến lần `landed()` đầu tiên.
 - Lỗi thật tìm thấy bằng test, đã sửa: khởi tạo trên không vẫn cho nhảy ở mili giây 0 vì mốc rời mặt đất mặc định là 0; nay dùng `null` cho "chưa từng rời mặt đất".
 - Test: 26 case, gồm hai mô hình tham chiếu đơn giản chạy 300 chuỗi ngẫu nhiên mỗi lớp và một test ghép hai lớp.
-- Mutation: 34 đột biến (30 + 3 chạy lại sau khi đổi mã + 1 gốc), 0 sống sót cuối cùng. Một đột biến ban đầu sống sót là mã thừa (quên press đã hết hạn: thời gian chỉ đi tới nên hết hạn là hết hạn mãi), đã xoá dòng đó.
+- Mutation: 30 đột biến ở lần chạy đầu, rồi chạy lại 4 đột biến lân cận sau khi xoá dòng thừa (neo đổi); 0 sống sót cuối cùng. Một đột biến ban đầu sống sót là mã thừa (quên press đã hết hạn: thời gian chỉ đi tới nên hết hạn là hết hạn mãi), đã xoá dòng đó.
 - Cổng cuối (2026-12-14): `flutter analyze` sạch; 5235 test gốc xanh; API check, dartdoc, accessibility, SBOM, asset license, performance budget, deprecation đạt. Không đổi `example/`.
