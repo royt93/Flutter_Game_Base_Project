@@ -780,10 +780,10 @@ emulator, re-measures both, and opens a PR refreshing the numbers below.
 <!-- PERF_BENCHMARK_START -->
 | Metric | Value | Source | Recorded |
 |---|---|---|---|
-| Example App Boot Wall Ms | 29474 ms | realDevice | 2026-10-22 |
+| Example App Boot Wall Ms | 32952 ms | realDevice | 2026-11-21 |
 | Example App Boot Wall Ms Emulator | 365981 ms | emulator | 2026-11-03 |
-| Object Pool Allocation Reduction Percent | 97.5% | hostHeadless | 2026-11-03 |
-| Object Pool Pooled Elapsed Us | 40205 us | hostHeadless | 2026-11-03 |
+| Object Pool Allocation Reduction Percent | 97.5% | hostHeadless | 2026-12-21 |
+| Object Pool Pooled Elapsed Us | 24499 us | hostHeadless | 2026-12-21 |
 <!-- PERF_BENCHMARK_END -->
 
 ## Integration guide
