@@ -1,5 +1,5 @@
 {
-  "version": "0.16.0",
+  "version": "0.17.0",
   "entrypoint": "lib/roy_casual_kit.dart",
   "exports": [
     "core/achievement_service.dart",
@@ -112,6 +112,7 @@
     "core/utils/object_pool.dart",
     "core/utils/performance_budget.dart",
     "core/utils/pity_table.dart",
+    "core/utils/plural_translation.dart",
     "core/utils/pseudo_locale.dart",
     "core/utils/remote_schema_compiler.dart",
     "core/utils/retry_policy.dart",
@@ -511,6 +512,7 @@
     "core/utils/performance_budget.dart:WorkloadPerformanceBudget",
     "core/utils/performance_budget.dart:checkPerformanceBudgets",
     "core/utils/pity_table.dart:PityTable",
+    "core/utils/plural_translation.dart:trPlural",
     "core/utils/pseudo_locale.dart:PseudoLocaleTranslations",
     "core/utils/pseudo_locale.dart:pseudoLocalize",
     "core/utils/remote_schema_compiler.dart:RemoteSchemaCompilerException",
