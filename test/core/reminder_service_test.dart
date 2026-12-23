@@ -242,5 +242,26 @@ void main() {
         await expectLater(service.cancel(), completes);
       },
     );
+
+    test('a failed init is retried by the next call, not remembered', () async {
+      var failing = true;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            calls.add(call);
+            if (call.method == 'initialize') {
+              if (failing) throw PlatformException(code: 'boom');
+              return true;
+            }
+            if (call.method == 'requestNotificationsPermission') return true;
+            return null;
+          });
+      final service = ReminderService();
+      await service.scheduleNext(); // init fails; the error is swallowed
+      expect(calls.where((c) => c.method == 'zonedSchedule'), isEmpty);
+      failing = false;
+      await service.scheduleNext(); // must try init again, and now schedule
+      expect(calls.where((c) => c.method == 'initialize'), hasLength(2));
+      expect(calls.where((c) => c.method == 'zonedSchedule'), hasLength(1));
+    });
   });
 }

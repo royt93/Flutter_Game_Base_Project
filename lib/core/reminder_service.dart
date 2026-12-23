@@ -36,7 +36,10 @@ class ReminderService extends GetxService {
 
   Future<void> _ensureInit() {
     if (_initialized) return Future.value();
-    return _initFuture ??= _doInit();
+    // Forgotten once it settles: a failure is retried by the next call instead
+    // of re-awaiting the same error for the rest of the process, and a success
+    // is remembered by _initialized.
+    return _initFuture ??= _doInit().whenComplete(() => _initFuture = null);
   }
 
   Future<void> _doInit() async {
