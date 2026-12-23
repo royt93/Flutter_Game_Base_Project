@@ -1,8 +1,6 @@
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-import 'format.dart';
-
 /// Translates [key], selecting `key_one` only for exactly 1 in en/es/pt when
 /// that key exists in the active locale or its language map. All other counts
 /// and languages use [key], with GetX's normal translation fallback.
@@ -10,8 +8,9 @@ import 'format.dart';
 ///
 /// Replaces ASCII word placeholders such as `@name` from [params] in one pass,
 /// without recursively expanding values. `@count` is reserved and formatted
-/// for `Get.locale` (integer formatting uses [fmtNum]; fractions use intl's
-/// default decimal precision). Missing placeholders remain unchanged.
+/// for `Get.locale`: integers and fractions share one `intl` decimal format
+/// with its default precision, and a locale `intl` has no data for uses English
+/// style. Missing placeholders remain unchanged.
 /// Throws [ArgumentError] for NaN, infinity and doubles of magnitude 2^63 or
 /// greater, which intl cannot reliably format. Does not mutate [params].
 String trPlural(
@@ -44,9 +43,7 @@ String trPlural(
   );
   final values = {
     ...params,
-    'count': count is int
-        ? fmtNum(count)
-        : NumberFormat.decimalPattern(resolved).format(count),
+    'count': NumberFormat.decimalPattern(resolved).format(count),
   };
   return selected.tr.replaceAllMapped(
     RegExp(r'@(\w+)'),

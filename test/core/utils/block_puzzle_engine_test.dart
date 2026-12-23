@@ -59,9 +59,12 @@ BlockPuzzleEngine _crafted({
   List<int> cells = const [],
   List<int?> hand = const [0, 0, 0],
   int streak = 0,
-  int placements = 0,
+  int? placements,
   int rngState = 0,
 }) {
+  // A real game has placed exactly as many pieces of the hand as are missing
+  // from it, plus whole hands of three.
+  final taken = hand.where((p) => p == null).length;
   final e = _make(width: width, height: height);
   final r = e.restore({
     'width': width,
@@ -72,7 +75,7 @@ BlockPuzzleEngine _crafted({
     'hand': hand,
     'rngState': rngState,
     'streak': streak,
-    'placements': placements,
+    'placements': placements ?? taken,
   });
   expect(r.isSuccess, isTrue, reason: 'crafted state must be valid: $r');
   return e;
@@ -646,6 +649,20 @@ void main() {
         with_('rngState', '1'), with_('rngState', 1.5), with_('rngState', null),
         with_('streak', -1), with_('streak', '1'), with_('streak', null),
         with_('placements', -1), with_('placements', null),
+        // the empty slots must match the placements (a new hand is dealt after
+        // every third piece)
+        {...good, 'placements': 0},
+        {...good, 'placements': 2},
+        {
+          ...good,
+          'hand': [null, null, 0],
+          'placements': 1,
+        },
+        {
+          ...good,
+          'hand': [3, 0, 0],
+          'placements': 1,
+        },
         // the streak can never exceed the placements
         {...good, 'streak': 3, 'placements': 2},
         // a board with more filled cells than ten times the placements allows

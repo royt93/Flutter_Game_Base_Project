@@ -86,6 +86,11 @@ void main() {
     );
     expect(params['count'], 'wrong');
     expect(trPlural('items', -2), 'en other -2');
+    // An unknown locale falls back to the English text and formats integers and
+    // fractions the same, English, way.
+    Get.locale = const Locale('xx');
+    expect(trPlural('items', 1234), 'en other 1,234');
+    expect(trPlural('items', 1234.5), 'en other 1,234.5');
   });
 
   test('nonfinite and unsupported large doubles throw', () {

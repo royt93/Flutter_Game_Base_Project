@@ -118,6 +118,7 @@ export 'core/utils/shuffle_bag.dart';
 export 'core/utils/solvable_puzzle_generator.dart';
 export 'core/utils/sfx_variant_picker.dart';
 export 'core/utils/spatial_hash.dart';
+export 'core/utils/sudoku.dart';
 export 'core/utils/star_thresholds.dart';
 export 'core/utils/state_machine.dart';
 export 'core/utils/wave_schedule.dart';

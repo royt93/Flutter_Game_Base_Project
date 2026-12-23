@@ -332,8 +332,9 @@ class BlockPuzzleEngine {
   /// Resumes a saved game made with the same board size, seed and number of
   /// shapes. The save must make sense: distinct cells on the board and no full
   /// row or column (they are always cleared at once), three hand slots each
-  /// empty or a valid shape with at least one piece left, a generator state in
-  /// 0..2^32-1, and a streak that is not above the placements. Anything else is
+  /// empty or a valid shape, with exactly `placements % 3` of them empty, a
+  /// generator state in 0..2^32-1, and a streak that is not above the
+  /// placements. Anything else is
   /// a `validation` failure, changing nothing; this never throws. The status is
   /// worked out from the board, never read from the save.
   SdkResult<void> restore(Map<String, Object?> json) {
@@ -385,9 +386,6 @@ class BlockPuzzleEngine {
         return bad('a saved hand slot must be empty or a valid shape');
       }
     }
-    if (hand.every((p) => p == null)) {
-      return bad('a saved hand needs at least one piece left');
-    }
     final rng = json['rngState'];
     if (rng is! int || rng < 0 || rng > 0xFFFFFFFF) {
       return bad('saved rngState must be 0..4294967295');
@@ -402,6 +400,11 @@ class BlockPuzzleEngine {
         'saved streak and placements must be whole numbers, streak '
         'not above placements',
       );
+    }
+    // A new hand is dealt after every third piece, so a real game has exactly
+    // `placements % 3` empty slots (and never three, which would be dealt).
+    if (hand.where((p) => p == null).length != placements % handSize) {
+      return bad('the empty hand slots do not match the placements');
     }
     _filled.setAll(0, filled);
     for (var s = 0; s < handSize; s++) {
