@@ -48,20 +48,23 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
     }
   }
 
-  void _persist() => unawaited(_save.save(_game.toJson()));
+  // A failed write only loses the resume point, so it is not worth crashing for.
+  void _persist() =>
+      unawaited(_save.save(_game.toJson()).catchError((Object _) {}));
 
   void _play(GridPoint point) {
     if (_game.status != MinesweeperStatus.playing) return;
+    var changed = false;
     setState(() {
       if (_flagMode) {
-        _game.toggleFlag(point);
+        changed = _game.toggleFlag(point).value ?? false;
       } else if (_game.view(point) == MineCellView.revealed) {
-        _game.chord(point);
+        changed = _game.chord(point).value?.isNotEmpty ?? false;
       } else {
-        _game.reveal(point);
+        changed = _game.reveal(point).value?.isNotEmpty ?? false;
       }
     });
-    _persist();
+    if (changed) _persist();
   }
 
   void _restart() {
@@ -254,10 +257,11 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
                         _panel(),
                         const SizedBox(height: pad),
                         // Below 9 * 24 + 2 * pad (a split-screen or floating
-                        // window) the board scales down instead of overflowing.
+                        // window) the board scrolls sideways: a cell never
+                        // gets smaller than 24, which is already hard to tap.
                         Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
                             child: _board(size),
                           ),
                         ),

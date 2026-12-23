@@ -261,7 +261,7 @@ void main() {
     expect(tester.getTopLeft(find.byKey(const Key('mineBoard'))), before);
   });
 
-  testWidgets('a very narrow window shrinks the board instead of overflowing', (
+  testWidgets('a very narrow window keeps cells tappable and scrolls', (
     tester,
   ) async {
     addTearDown(tester.view.resetPhysicalSize);
@@ -279,15 +279,44 @@ void main() {
       final board = tester.getRect(find.byKey(const Key('mineBoard')));
       final reason = '$size board $board';
       expect(tester.takeException(), isNull, reason: reason);
-      expect(board.left, greaterThanOrEqualTo(0), reason: reason);
-      expect(board.right, lessThanOrEqualTo(size.width), reason: reason);
+      // A cell is never smaller than 24, however narrow the window.
+      expect(board.width / 9, greaterThanOrEqualTo(24), reason: reason);
       // The controls must stay usable: not squeezed beside the board.
       final button = tester.getRect(find.byKey(const Key('mineFlagMode')));
       expect(button.width, greaterThanOrEqualTo(120), reason: reason);
       expect(button.top, lessThan(board.top), reason: reason);
+      // A board wider than the window can be scrolled sideways to reach the
+      // last column.
+      if (board.right > size.width) {
+        await tester.drag(
+          find.byKey(const Key('mineBoard')),
+          Offset(-(board.right - size.width + 40), 0),
+        );
+        await tester.pump();
+        expect(
+          tester.getRect(find.byKey(const Key('mineBoard'))).right,
+          lessThanOrEqualTo(size.width + 0.5),
+          reason: '$reason after scrolling',
+        );
+      }
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
     }
+  });
+
+  testWidgets('taps that change nothing do not write the save again', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap());
+    await tester.pump();
+    await _tap(tester, 'mineCell40');
+    await StorageService.to.setString(_key, 'SENTINEL');
+    // An open cell chords, but with no flags it cannot match: nothing changes.
+    await _tap(tester, 'mineCell40');
+    expect(StorageService.to.getString(_key), 'SENTINEL');
+    await _tap(tester, 'mineFlagMode');
+    await _tap(tester, 'mineCell40'); // flagging an open cell does nothing
+    expect(StorageService.to.getString(_key), 'SENTINEL');
   });
 
   testWidgets('hub opens minesweeper', (tester) async {
