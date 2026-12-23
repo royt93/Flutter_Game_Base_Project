@@ -188,4 +188,69 @@ void main() {
     expect(() => damp.update(1, 2, -1), throwsArgumentError);
     expect(damp.velocity, v);
   });
+
+  group('the non-throwing variants for game loops', () {
+    test('tryAdd skips a bad sample and keeps the window intact', () {
+      final average = MovingAverage(2)..add(4);
+      for (final bad in [
+        double.nan,
+        double.infinity,
+        double.negativeInfinity,
+      ]) {
+        expect(average.tryAdd(bad), 4);
+        expect(average.value, 4);
+        expect(average.isFull, isFalse);
+      }
+      expect(average.tryAdd(8), 6);
+      expect(average.isFull, isTrue);
+      expect(average.value, 6);
+      expect(average.tryAdd(double.nan), 6);
+      expect(average.tryAdd(0), 4);
+    });
+
+    test('tryAdd agrees with add for good samples', () {
+      final a = MovingAverage(3), b = MovingAverage(3);
+      for (final v in [1.0, -2.5, 7.0, 1e300, -1e300, 0.1]) {
+        expect(a.tryAdd(v), b.add(v));
+      }
+    });
+
+    test('tryUpdate returns the current value untouched on bad input', () {
+      final damp = SmoothDamp()..update(0, 10, 0.1);
+      final v = damp.velocity;
+      for (final bad in [
+        double.nan,
+        double.infinity,
+        double.negativeInfinity,
+      ]) {
+        expect(damp.tryUpdate(2, bad, 0.1), 2);
+        expect(damp.tryUpdate(2, 5, bad), 2);
+        expect(damp.tryUpdate(2, bad, 0), 2);
+      }
+      expect(damp.tryUpdate(2, 5, -0.5), 2);
+      expect(damp.tryUpdate(double.nan, 5, 0.1).isNaN, isTrue);
+      expect(damp.velocity, v);
+    });
+
+    test('tryUpdate agrees with update for good input', () {
+      final a = SmoothDamp(smoothTime: 0.4), b = SmoothDamp(smoothTime: 0.4);
+      var x = 0.0, y = 0.0;
+      for (final dt in [0.016, 0.0, 0.5, 1e-9, 3.0, 0.016]) {
+        x = a.tryUpdate(x, 10, dt);
+        y = b.update(y, 10, dt);
+        expect(x, y);
+        expect(a.velocity, b.velocity);
+      }
+    });
+
+    test('tryUpdate skips a step that overflows and leaves velocity alone', () {
+      final damp = SmoothDamp()..update(0, 10, 0.1);
+      final v = damp.velocity;
+      expect(
+        damp.tryUpdate(-double.maxFinite, double.maxFinite, 0.01),
+        -double.maxFinite,
+      );
+      expect(damp.velocity, v);
+    });
+  });
 }

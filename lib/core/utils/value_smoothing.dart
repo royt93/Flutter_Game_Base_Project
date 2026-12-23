@@ -53,6 +53,12 @@ class MovingAverage {
     return _value;
   }
 
+  /// Like [add], but never throws: a NaN or infinite [sample] is skipped and the
+  /// window is left as it was. Returns the mean afterwards (so the unchanged
+  /// [value] for a skipped sample). For a game loop, where one bad reading
+  /// should not stop the game; use [add] when a bad sample is a bug to fix.
+  double tryAdd(double sample) => sample.isFinite ? add(sample) : _value;
+
   /// Discards all samples.
   void reset() {
     _samples.clear();
@@ -124,6 +130,21 @@ class SmoothDamp {
         .toDouble();
     _velocity = bounded == next ? nextVelocity : 0;
     return bounded;
+  }
+
+  /// Like [update], but never throws: for a NaN or infinite input, a negative
+  /// [deltaSeconds], or a step too large for a double, it returns [current]
+  /// unchanged and leaves the velocity as it was. For a game loop, where one bad
+  /// frame time (say after returning from the background) should not stop the
+  /// game; use [update] when bad input is a bug to fix. The caller cannot tell a
+  /// skipped step from a step that stayed put, and a NaN [current] comes back as
+  /// NaN.
+  double tryUpdate(double current, double target, double deltaSeconds) {
+    try {
+      return update(current, target, deltaSeconds);
+    } on ArgumentError {
+      return current;
+    }
   }
 
   /// Clears momentum without changing any external value.
