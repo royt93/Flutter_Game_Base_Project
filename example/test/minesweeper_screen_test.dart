@@ -261,6 +261,35 @@ void main() {
     expect(tester.getTopLeft(find.byKey(const Key('mineBoard'))), before);
   });
 
+  testWidgets('a very narrow window shrinks the board instead of overflowing', (
+    tester,
+  ) async {
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view.devicePixelRatio = 1;
+    for (final size in const [
+      Size(240, 800),
+      Size(200, 700),
+      Size(300, 200),
+      Size(360, 200),
+    ]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(_wrap());
+      await tester.pump(const Duration(milliseconds: 300));
+      final board = tester.getRect(find.byKey(const Key('mineBoard')));
+      final reason = '$size board $board';
+      expect(tester.takeException(), isNull, reason: reason);
+      expect(board.left, greaterThanOrEqualTo(0), reason: reason);
+      expect(board.right, lessThanOrEqualTo(size.width), reason: reason);
+      // The controls must stay usable: not squeezed beside the board.
+      final button = tester.getRect(find.byKey(const Key('mineFlagMode')));
+      expect(button.width, greaterThanOrEqualTo(120), reason: reason);
+      expect(button.top, lessThan(board.top), reason: reason);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    }
+  });
+
   testWidgets('hub opens minesweeper', (tester) async {
     await tester.pumpWidget(_wrap(home: const MiniGameHubScreen()));
     await tester.pump();

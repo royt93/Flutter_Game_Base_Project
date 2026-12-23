@@ -669,6 +669,19 @@ void main() {
       }
     });
 
+    test(
+      'a lost game does not count the exploded mine as an opened safe cell',
+      () {
+        // 3x3 with mines 0 and 2; open the centre (safe) then the mine at 0.
+        final e = _crafted(revealed: [4, 0], exploded: 0);
+        expect(e.status, MinesweeperStatus.lost);
+        // 9 cells - 2 mines = 7 safe; only the centre is open, so 6 remain.
+        expect(e.safeCellsRemaining, 6);
+        final fresh = _crafted();
+        expect(fresh.safeCellsRemaining, 7);
+      },
+    );
+
     test('the cell that was opened as a mine has no number', () {
       final e = _crafted(revealed: [4, 0], exploded: 0);
       expect(e.status, MinesweeperStatus.lost);

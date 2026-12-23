@@ -120,8 +120,10 @@ class MinesweeperEngine {
   /// `mineCount - flagCount`; negative when more flags than mines are placed.
   int get minesRemaining => mineCount - _flagCount;
 
-  /// How many safe cells are still closed.
-  int get safeCellsRemaining => _total - mineCount - _revealedCount;
+  /// How many safe cells are still closed. The mine that ended a lost game
+  /// does not count as an opened safe cell.
+  int get safeCellsRemaining =>
+      _total - mineCount - (_revealedCount - (_exploded == null ? 0 : 1));
 
   int? _indexOf(GridPoint p) =>
       p.x < 0 || p.y < 0 || p.x >= width || p.y >= height

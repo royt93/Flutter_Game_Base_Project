@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Fixed `MinesweeperEngine.safeCellsRemaining`: after a lost game it counted the mine that exploded as an opened safe cell, so it reported one fewer closed safe cell than there were (0 instead of 1 when only one was left). It now excludes that mine.
 - Added `trPlural(key, count, params: ...)` (FEAT-274): a two-form translation helper. Exactly 1 selects `key_one` in en/es/pt only when that key exists in the active locale or its language map; all other languages and counts use the base key with GetX fallback. This is a kit convention, not full CLDR plural handling. The reserved `@count` is locale-formatted; other ASCII word placeholders are replaced once without prefix collisions or recursive expansion. NaN, infinity and doubles of magnitude 2^63 or greater throw `ArgumentError`. Existing `TimeAgo` output and keys are unchanged.
 ## 0.17.0
 

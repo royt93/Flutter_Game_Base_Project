@@ -222,7 +222,11 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
                   // controls and size it by height; portrait stacks them and
                   // sizes by width. Cells never leave 24..48 logical pixels,
                   // and the page scrolls if even 24 does not fit.
-                  final wide = box.maxWidth > box.maxHeight * 1.2;
+                  // Side by side only when the minimum board and a readable
+                  // control column both fit; otherwise stack them.
+                  final wide =
+                      box.maxWidth > box.maxHeight * 1.2 &&
+                      box.maxWidth >= 9 * _minCell + 3 * pad + 160;
                   if (wide) {
                     final size = min(
                       (box.maxHeight - 2 * pad) / 9,
@@ -249,7 +253,14 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
                       children: [
                         _panel(),
                         const SizedBox(height: pad),
-                        Center(child: _board(size)),
+                        // Below 9 * 24 + 2 * pad (a split-screen or floating
+                        // window) the board scales down instead of overflowing.
+                        Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _board(size),
+                          ),
+                        ),
                       ],
                     ),
                   );
