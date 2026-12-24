@@ -141,6 +141,7 @@ export 'core/utils/throttle.dart';
 export 'core/utils/time_ago.dart';
 export 'core/utils/undo_stack.dart';
 export 'core/utils/weighted_random_pick.dart';
+export 'core/utils/word_chain_engine.dart';
 export 'core/utils/word_search_generator.dart';
 export 'core/utils/nonogram.dart';
 export 'core/utils/nonogram_generator.dart';
