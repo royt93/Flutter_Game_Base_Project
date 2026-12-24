@@ -1,5 +1,7 @@
 ## Unreleased
 
+- The consumer app generator now defaults to the published `roy_casual_kit: ^0.21.0` (was `^0.20.0`); `--kitVersion` and `--kitPath` overrides are unchanged.
+
 ## 0.21.0
 
 - README: new "Puzzle pack" section spelling out what the Sudoku/KenKen/Nonogram generators guarantee (one answer, same seed same puzzle, offline) and what they do not; the pub.dev description now mentions them (AUDIT-U01). The example app gains a **Daily puzzles** screen (`dailySeed` per UTC day, fingerprint, solver check) plus KenKen, Word chain and random-Nonogram demos.
