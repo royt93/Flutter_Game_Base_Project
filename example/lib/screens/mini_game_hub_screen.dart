@@ -11,6 +11,7 @@ import 'minesweeper_screen.dart';
 import 'nonogram_screen.dart';
 import 'kenken_screen.dart';
 import 'sudoku_screen.dart';
+import 'word_chain_screen.dart';
 
 /// Selects between the classic Flame starter and the full-screen sprite arena.
 class MiniGameHubScreen extends StatelessWidget {
@@ -108,6 +109,14 @@ class MiniGameHubScreen extends StatelessWidget {
                         semanticLabel: 'kenken_title'.tr,
                         color: NeonTheme.teal,
                         onTap: () => Get.to(() => const KenKenScreen()),
+                      ),
+                      const SizedBox(height: NeonTheme.s16),
+                      CommonButton(
+                        key: const Key('hubWordChain'),
+                        label: 'word_title'.tr,
+                        semanticLabel: 'word_title'.tr,
+                        color: NeonTheme.cyan,
+                        onTap: () => Get.to(() => const WordChainScreen()),
                       ),
                     ],
                   ),
