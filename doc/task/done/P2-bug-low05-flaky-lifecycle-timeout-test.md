@@ -49,3 +49,9 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 2. Bổ sung đầy đủ **Unit Test + Widget Test + Integration Test** cho mọi trường hợp liên quan (rỗng, null, sai định dạng, giá trị cực đại, mất mạng/timeout nếu áp dụng; không áp dụng thì ghi rõ lý do).
 3. Chạy **Smoke Test trên thiết bị thật hoặc giả lập** có bằng chứng lưu lại (log, ảnh); xác nhận không có quảng cáo thật (gói này không có SDK quảng cáo; vẫn ghi nhận trong log). Nếu chưa có máy chủ dự án chỉ định thì dừng và hỏi, không tự chọn máy.
 4. **CHỈ KHI** tính năng chạy đúng và điểm tự chấm **> 9/10** mới được commit và push, đồng thời chuyển file task này từ `doc/task/todo/` sang `doc/task/done/` kèm mục "Kết quả thực hiện" trung thực. Nếu điểm từ 9 trở xuống: không commit, ghi lại phần còn thiếu và làm vòng tiếp theo.
+
+## Kết quả thực hiện
+
+- Nguyên nhân: test `isolates hook errors and timeout` chờ cố định 20 ms trong khi hook chậm hết giờ sau 5 ms và chạy 30 ms; máy chậm thì chưa kịp ghi đủ `failures`.
+- Sửa: chờ theo điều kiện (đủ 2 `failures`, tối đa 10 giây) thay cho ngủ cố định; không đổi logic `lib/`.
+- Kiểm chứng: chạy riêng test này 30 lần liên tiếp, 0 lỗi; cả file 11 test xanh.

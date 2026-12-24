@@ -53,7 +53,13 @@ void main() {
     );
     coordinator.registerHook('last', (_) async => events.add('ran'));
     coordinator.didChangeAppLifecycleState(AppLifecycleState.paused);
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    // Wait for the outcome, not a fixed time: a loaded runner can take longer
+    // than any guess, and a fixed sleep made this test flaky on CI.
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (coordinator.failures.length < 2 &&
+        DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+    }
     expect(events, ['ran']);
     expect(coordinator.failures.map((e) => e.name), ['bad', 'slow']);
   });
@@ -65,27 +71,32 @@ void main() {
     coordinator.registerHook('h', (event) async => events.add(event));
 
     coordinator.didChangeAppLifecycleState(AppLifecycleState.detached);
-    coordinator.didChangeAppLifecycleState(AppLifecycleState.paused); // cùng background: bỏ qua
+    coordinator.didChangeAppLifecycleState(
+      AppLifecycleState.paused,
+    ); // cùng background: bỏ qua
     await Future<void>.delayed(Duration.zero);
 
     expect(coordinator.state.value, RoyLifecycleState.background);
     expect(events, [RoyLifecycleEvent.background]);
   });
 
-  test('flush storage lỗi khi vào background: ghi vào failures, hook sau vẫn chạy', () async {
-    Get.put<StorageService>(_FlushFailingStorage());
-    final coordinator = RoyLifecycleCoordinator();
-    Get.put(coordinator);
-    final events = <String>[];
-    coordinator.registerHook('after', (_) async => events.add('ran'));
+  test(
+    'flush storage lỗi khi vào background: ghi vào failures, hook sau vẫn chạy',
+    () async {
+      Get.put<StorageService>(_FlushFailingStorage());
+      final coordinator = RoyLifecycleCoordinator();
+      Get.put(coordinator);
+      final events = <String>[];
+      coordinator.registerHook('after', (_) async => events.add('ran'));
 
-    coordinator.didChangeAppLifecycleState(AppLifecycleState.paused);
-    await Future<void>.delayed(const Duration(milliseconds: 10));
+      coordinator.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
 
-    expect(coordinator.failures.map((f) => f.name), ['storage.flush']);
-    expect(coordinator.failures.single.error, isA<StateError>());
-    expect(events, ['ran']);
-  });
+      expect(coordinator.failures.map((f) => f.name), ['storage.flush']);
+      expect(coordinator.failures.single.error, isA<StateError>());
+      expect(events, ['ran']);
+    },
+  );
 
   testWidgets('observer tracks foreground and background', (tester) async {
     final coordinator = RoyLifecycleCoordinator();
@@ -112,36 +123,42 @@ void main() {
       expect(trimmed, isTrue);
     });
 
-    test('onTrimMemory không được gọi nếu trimMemoryOnBackground = false', () async {
-      var trimmed = false;
-      final coordinator = RoyLifecycleCoordinator(
-        trimMemoryOnBackground: false,
-        onTrimMemory: () => trimmed = true,
-      );
-      Get.put(coordinator);
+    test(
+      'onTrimMemory không được gọi nếu trimMemoryOnBackground = false',
+      () async {
+        var trimmed = false;
+        final coordinator = RoyLifecycleCoordinator(
+          trimMemoryOnBackground: false,
+          onTrimMemory: () => trimmed = true,
+        );
+        Get.put(coordinator);
 
-      coordinator.didChangeAppLifecycleState(AppLifecycleState.paused);
-      await Future<void>.delayed(Duration.zero);
+        coordinator.didChangeAppLifecycleState(AppLifecycleState.paused);
+        await Future<void>.delayed(Duration.zero);
 
-      expect(trimmed, isFalse);
-    });
+        expect(trimmed, isFalse);
+      },
+    );
 
-    testWidgets('không truyền onTrimMemory thì clear Flutter image cache mặc định', (
-      tester,
-    ) async {
-      final imageCache = PaintingBinding.instance.imageCache;
-      imageCache.maximumSize = 10;
-      imageCache.maximumSizeBytes = 1024 * 1024;
-      final coordinator = RoyLifecycleCoordinator(trimMemoryOnBackground: true);
-      Get.put(coordinator);
+    testWidgets(
+      'không truyền onTrimMemory thì clear Flutter image cache mặc định',
+      (tester) async {
+        final imageCache = PaintingBinding.instance.imageCache;
+        imageCache.maximumSize = 10;
+        imageCache.maximumSizeBytes = 1024 * 1024;
+        final coordinator = RoyLifecycleCoordinator(
+          trimMemoryOnBackground: true,
+        );
+        Get.put(coordinator);
 
-      coordinator.didChangeAppLifecycleState(AppLifecycleState.paused);
-      await tester.pump(const Duration(milliseconds: 50));
+        coordinator.didChangeAppLifecycleState(AppLifecycleState.paused);
+        await tester.pump(const Duration(milliseconds: 50));
 
-      expect(imageCache.currentSize, 0);
-      expect(imageCache.liveImageCount, 0);
-      expect(coordinator.failures, isEmpty);
-    });
+        expect(imageCache.currentSize, 0);
+        expect(imageCache.liveImageCount, 0);
+        expect(coordinator.failures, isEmpty);
+      },
+    );
 
     test('onTrimMemory throw không làm vỡ lifecycle dispatch', () async {
       final coordinator = RoyLifecycleCoordinator(
