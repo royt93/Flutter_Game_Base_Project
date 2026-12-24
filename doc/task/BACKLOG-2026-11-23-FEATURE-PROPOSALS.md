@@ -67,6 +67,9 @@ Nguồn: owner chọn từng đề xuất qua hỏi đáp ngày 2026-11-23. Mỗ
 | FEAT-272 | `Sudoku: sinh đề có lời giải duy nhất theo seed, kiểm tra xung đột và gợi ý` | core/utils | M | P4 |
 | FEAT-273 | `Nonogram: sinh gợi ý, bộ giải theo dòng, kiểm tra lời giải` | core/utils | M | P4 |
 | FEAT-274 | `trPlural: chọn khoá dịch số ít/số nhiều theo ngôn ngữ` | core | S | P4 |
+| FEAT-275 | `Engine nối chữ liền kề với từ điển do caller cung cấp` | core/utils | M | P4 |
+| FEAT-276 | `KenKen và Latin square: sinh đề duy nhất nghiệm, kiểm tra và giải` | core/utils | L | P4 |
+| FEAT-277 | `Bộ sinh nonogram theo seed chỉ giữ tranh giải được bằng suy luận từng dòng` | core/utils | M | P4 |
 
 ## Thứ tự gợi ý và lý do
 
