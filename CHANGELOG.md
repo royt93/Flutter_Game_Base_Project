@@ -1,5 +1,8 @@
 ## Unreleased
 
+## 0.19.0
+
+- The example Minesweeper demo now reserves room for both the won and the lost message, so the board no longer jumps when the message wraps (large text, other languages).
 - Added translations (all seven languages) for three new example demos in the mini-game hub: Block puzzle, Sudoku and Nonogram (`block_*`, `sudoku_*`, `nono_*` keys). The demos live in `example/`, not in the package API.
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.18.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
 
