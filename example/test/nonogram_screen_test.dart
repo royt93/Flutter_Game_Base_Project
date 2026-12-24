@@ -18,6 +18,25 @@ final _heartCells = [
     for (var x = 0; x < 5; x++) row[x] == '#',
 ];
 
+// The first seed from [from] on that makes a 5 x 5 puzzle, as the screen does.
+(int, NonogramPuzzle) _generated(int from) {
+  for (var s = from; ; s++) {
+    final r = NonogramGenerator.generate(width: 5, height: 5, seed: s);
+    if (r is SdkSuccess<NonogramPuzzle>) return (s, r.value);
+  }
+}
+
+List<bool> _cellsOf(NonogramPuzzle p) => [
+  for (var y = 0; y < 5; y++)
+    for (var x = 0; x < 5; x++) p.picture[GridPoint(x, y)],
+];
+
+Future<void> _fill(WidgetTester tester, List<bool> cells) async {
+  for (var i = 0; i < 25; i++) {
+    if (cells[i]) await _tap(tester, 'nonoCell$i');
+  }
+}
+
 Widget _wrap({Widget? home, bool rtl = false, double scale = 1}) =>
     GetMaterialApp(
       translations: AppTranslations(),
@@ -231,6 +250,114 @@ void main() {
       // Only the heart (picture 0) has any 4 in its clues, three of them.
       expect(find.text('4'), findsNWidgets(3), reason: '$bad');
       expect(find.text('×'), findsNothing, reason: '$bad');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    }
+  });
+
+  testWidgets('a random puzzle is solved by its own picture', (tester) async {
+    final (seed, puzzle) = _generated(7);
+    await tester.pumpWidget(_wrap(home: const NonogramScreen(seed: 7)));
+    await tester.pump();
+    await _tap(tester, 'nonoRandom');
+    expect(_saved()['seed'], seed);
+    expect(_saved()['cells'], List.filled(25, 0));
+    await _tap(tester, 'nonoCheck'); // nothing filled: lines are wrong
+    expect(find.byKey(const Key('nonoWrong')), findsOneWidget);
+    await _fill(tester, _cellsOf(puzzle));
+    await _tap(tester, 'nonoCheck');
+    expect(find.byKey(const Key('nonoSolved')), findsOneWidget);
+    expect(find.byKey(const Key('nonoWrong')), findsNothing);
+  });
+
+  testWidgets('a random puzzle shows its own clues, not the fixed ones', (
+    tester,
+  ) async {
+    final (_, puzzle) = _generated(7);
+    await tester.pumpWidget(_wrap(home: const NonogramScreen(seed: 7)));
+    await tester.pump();
+    await _tap(tester, 'nonoRandom');
+    final shown = [
+      for (final t in tester.widgetList<Text>(
+        find.descendant(
+          of: find.byKey(const Key('nonoBoard')),
+          matching: find.byType(Text),
+        ),
+      ))
+        if (int.tryParse(t.data ?? '') != null) t.data!,
+    ]..sort();
+    final expected = [
+      for (final line in [...puzzle.clues.rows, ...puzzle.clues.columns])
+        for (final run in line) '$run',
+    ]..sort();
+    expect(shown, expected);
+  });
+
+  testWidgets('a new random puzzle clears the board and the message', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(home: const NonogramScreen(seed: 7)));
+    await tester.pump();
+    await _tap(tester, 'nonoCell0');
+    await _tap(tester, 'nonoCheck');
+    expect(find.byKey(const Key('nonoWrong')), findsOneWidget);
+    await _tap(tester, 'nonoRandom');
+    expect(find.byKey(const Key('nonoWrong')), findsNothing);
+    expect(_saved()['cells'], List.filled(25, 0));
+  });
+
+  testWidgets('a random puzzle in progress comes back after a restart', (
+    tester,
+  ) async {
+    final (seed, puzzle) = _generated(7);
+    final cells = _cellsOf(puzzle);
+    await tester.pumpWidget(_wrap(home: const NonogramScreen(seed: 7)));
+    await tester.pump();
+    await _tap(tester, 'nonoRandom');
+    await _fill(tester, cells);
+    final saved = StorageService.to.getString(_key);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    await tester.pumpWidget(_wrap()); // no seed: must come from the save
+    await tester.pump();
+    expect(StorageService.to.getString(_key), saved);
+    expect(_saved()['seed'], seed);
+    await _tap(tester, 'nonoCheck');
+    expect(find.byKey(const Key('nonoSolved')), findsOneWidget);
+  });
+
+  testWidgets('Next picture leaves the random puzzle for a fixed one', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(home: const NonogramScreen(seed: 7)));
+    await tester.pump();
+    await _tap(tester, 'nonoRandom');
+    await _tap(tester, 'nonoNext');
+    expect(_saved()['seed'], isNull);
+    expect(_saved()['picture'], 1);
+    // Picture 1 (the plus sign) has the clues [1] [1] [5] [1] [1] both ways.
+    expect(find.text('5'), findsNWidgets(2));
+    expect(find.text('4'), findsNothing);
+  });
+
+  testWidgets('a bad seed in a save is ignored, the fixed picture stays', (
+    tester,
+  ) async {
+    for (final seed in <Object?>['x', 1.5, null, true]) {
+      await StorageService.to.setString(
+        _key,
+        jsonEncode({
+          'picture': 0,
+          'seed': seed,
+          'cells': [1, ...List.filled(24, 0)],
+          'schemaVersion': 1,
+        }),
+      );
+      await tester.pumpWidget(_wrap());
+      await tester.pump();
+      expect(find.text('4'), findsNWidgets(3), reason: '$seed'); // the heart
+      await _tap(tester, 'nonoCell1');
+      expect((_saved()['cells'] as List)[0], 1, reason: 'kept: $seed');
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
     }

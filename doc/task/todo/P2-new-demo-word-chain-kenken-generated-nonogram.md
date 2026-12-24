@@ -51,3 +51,12 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 2. Bổ sung đầy đủ **Unit Test + Widget Test + Integration Test** cho mọi trường hợp liên quan (rỗng, null, sai định dạng, giá trị cực đại, mất mạng/timeout nếu áp dụng; không áp dụng thì ghi rõ lý do).
 3. Chạy **Smoke Test trên thiết bị thật hoặc giả lập** có bằng chứng lưu lại (log, ảnh); xác nhận không có quảng cáo thật (gói này không có SDK quảng cáo; vẫn ghi nhận trong log). Nếu chưa có máy chủ dự án chỉ định thì dừng và hỏi, không tự chọn máy.
 4. **CHỈ KHI** tính năng chạy đúng và điểm tự chấm **> 9/10** mới được commit và push, đồng thời chuyển file task này từ `doc/task/todo/` sang `doc/task/done/` kèm mục "Kết quả thực hiện" trung thực. Nếu điểm từ 9 trở xuống: không commit, ghi lại phần còn thiếu và làm vòng tiếp theo.
+
+## Kết quả thực hiện (một phần, task còn mở)
+
+Đã làm (theo lựa chọn của chủ dự án: KenKen và Nonogram sinh; Nối chữ chưa làm):
+- **KenKen**: `example/lib/screens/kenken_screen.dart` (bảng 4x4 do `KenKenGenerator` sinh, nhập số, nút Kiểm tra dùng `KenKen.check`, lưu/khôi phục bằng `VersionedJsonStore`, ô có nhãn trợ năng gồm nhóm phép tính), nút `hubKenKen` ở hub, 7 ngôn ngữ cho khoá `kenken_*`. 19 widget test (`example/test/kenken_screen_test.dart`): hiện đúng mục tiêu/dấu từng nhóm, nhập/xoá/lưu, kiểm tra đúng/trùng số/nhóm sai, tin nhắn giữ chỗ, RTL, 6 cỡ màn hình, 9 kiểu save hỏng.
+- **Nonogram sinh**: nút `nonoRandom` ở màn Nonogram tạo câu đố 5x5 bằng `NonogramGenerator`; gợi ý lấy từ `NonogramPuzzle.clues`; lưu thêm `seed` (save cũ không có `seed` vẫn chạy như trước, `seed` hỏng bị bỏ qua). +6 widget test.
+- Đột biến UI: KenKen 21 điểm, Nonogram 12 điểm; còn sống 4 điểm đều là phòng thủ không với tới bằng bộ sinh thật (vòng thử seed kế tiếp và kiểm `used == seed`): đã dò 400 seed 4x4 KenKen và 20000 seed 5x5 Nonogram, không seed nào thất bại nên không dựng được test mà không giả bộ sinh.
+
+Chưa làm: demo Nối chữ (`WordChainEngine`) vì cần nguồn từ điển mẫu; hỏi chủ dự án trước khi chọn. Chưa smoke test trên máy thật (xem MEDIUM-04). Task giữ ở `todo/`.

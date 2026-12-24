@@ -9,6 +9,7 @@ import 'merge_slide_screen.dart';
 import 'block_puzzle_screen.dart';
 import 'minesweeper_screen.dart';
 import 'nonogram_screen.dart';
+import 'kenken_screen.dart';
 import 'sudoku_screen.dart';
 
 /// Selects between the classic Flame starter and the full-screen sprite arena.
@@ -99,6 +100,14 @@ class MiniGameHubScreen extends StatelessWidget {
                         semanticLabel: 'nono_title'.tr,
                         color: NeonTheme.orange,
                         onTap: () => Get.to(() => const NonogramScreen()),
+                      ),
+                      const SizedBox(height: NeonTheme.s16),
+                      CommonButton(
+                        key: const Key('hubKenKen'),
+                        label: 'kenken_title'.tr,
+                        semanticLabel: 'kenken_title'.tr,
+                        color: NeonTheme.teal,
+                        onTap: () => Get.to(() => const KenKenScreen()),
                       ),
                     ],
                   ),

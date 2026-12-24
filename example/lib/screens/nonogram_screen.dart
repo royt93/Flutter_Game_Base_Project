@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -21,7 +22,10 @@ const _empty = 0, _filled = 1, _marked = 2;
 /// screen only draws and routes taps; the clues and the verdict come from the
 /// kit.
 class NonogramScreen extends StatefulWidget {
-  const NonogramScreen({super.key});
+  const NonogramScreen({super.key, this.seed});
+
+  /// Seed for the first "random puzzle" press; null draws a fresh one each time.
+  final int? seed;
 
   @override
   State<NonogramScreen> createState() => _NonogramScreenState();
@@ -30,11 +34,13 @@ class NonogramScreen extends StatefulWidget {
 class _NonogramScreenState extends State<NonogramScreen> {
   late final VersionedJsonStore<Map<String, Object?>> _save;
   int _picture = 0;
+  int? _seed; // set while a generated puzzle is shown, else a fixed picture
+  NonogramPuzzle? _generated;
   late List<int> _cells;
   bool _markMode = false;
   int? _wrong; // lines to fix after the last Check; null before any Check
 
-  NonogramClues get _clues => _cluesOf(_picture);
+  NonogramClues get _clues => _generated?.clues ?? _cluesOf(_picture);
 
   static NonogramClues _cluesOf(int picture) {
     final rows = _pictures[picture];
@@ -43,6 +49,14 @@ class _NonogramScreenState extends State<NonogramScreen> {
             )
             as SdkSuccess<NonogramClues>)
         .value;
+  }
+
+  // The first seed from [from] on that gives a puzzle line logic can finish.
+  static (int, NonogramPuzzle) _generate(int from) {
+    for (var s = from; ; s++) {
+      final r = NonogramGenerator.generate(width: 5, height: 5, seed: s);
+      if (r is SdkSuccess<NonogramPuzzle>) return (s, r.value);
+    }
   }
 
   @override
@@ -68,13 +82,24 @@ class _NonogramScreenState extends State<NonogramScreen> {
         cells.every((v) => v is int && v >= _empty && v <= _marked)) {
       _picture = picture;
       _cells = cells.cast<int>().toList();
+      final seed = saved?['seed'];
+      if (seed is int) {
+        final (used, puzzle) = _generate(seed);
+        // Only a save of exactly this puzzle is resumed as a generated one.
+        if (used == seed) {
+          _seed = seed;
+          _generated = puzzle;
+        } else {
+          _cells = List.filled(25, _empty);
+        }
+      }
     }
   }
 
   // A failed write only loses the resume point, so it is not worth crashing for.
   void _persist() => unawaited(
     _save
-        .save({'picture': _picture, 'cells': _cells})
+        .save({'picture': _picture, 'seed': _seed, 'cells': _cells})
         .catchError((Object _) {}),
   );
 
@@ -96,8 +121,23 @@ class _NonogramScreenState extends State<NonogramScreen> {
     setState(() => _wrong = check.wrongRows.length + check.wrongColumns.length);
   }
 
+  void _randomPuzzle() {
+    final (seed, puzzle) = _generate(
+      widget.seed ?? Random().nextInt(0x7fffffff),
+    );
+    setState(() {
+      _seed = seed;
+      _generated = puzzle;
+      _cells = List.filled(25, _empty);
+      _wrong = null;
+    });
+    _persist();
+  }
+
   void _nextPicture() {
     setState(() {
+      _seed = null;
+      _generated = null;
       _picture = (_picture + 1) % _pictures.length;
       _cells = List.filled(25, _empty);
       _wrong = null;
@@ -314,6 +354,12 @@ class _NonogramScreenState extends State<NonogramScreen> {
                                 label: 'nono_next'.tr,
                                 color: NeonTheme.teal,
                                 onTap: _nextPicture,
+                              ),
+                              CommonButton(
+                                key: const Key('nonoRandom'),
+                                label: 'nono_random'.tr,
+                                color: NeonTheme.orange,
+                                onTap: _randomPuzzle,
                               ),
                             ],
                           ),
