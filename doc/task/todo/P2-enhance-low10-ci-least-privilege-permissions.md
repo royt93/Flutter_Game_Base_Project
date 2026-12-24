@@ -49,3 +49,9 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 2. Bổ sung đầy đủ **Unit Test + Widget Test + Integration Test** cho mọi trường hợp liên quan (rỗng, null, sai định dạng, giá trị cực đại, mất mạng/timeout nếu áp dụng; không áp dụng thì ghi rõ lý do).
 3. Chạy **Smoke Test trên thiết bị thật hoặc giả lập** có bằng chứng lưu lại (log, ảnh); xác nhận không có quảng cáo thật (gói này không có SDK quảng cáo; vẫn ghi nhận trong log). Nếu chưa có máy chủ dự án chỉ định thì dừng và hỏi, không tự chọn máy.
 4. **CHỈ KHI** tính năng chạy đúng và điểm tự chấm **> 9/10** mới được commit và push, đồng thời chuyển file task này từ `doc/task/todo/` sang `doc/task/done/` kèm mục "Kết quả thực hiện" trung thực. Nếu điểm từ 9 trở xuống: không commit, ghi lại phần còn thiếu và làm vòng tiếp theo.
+
+## Kết quả thực hiện
+
+- `ci.yml` có `permissions: contents: read, pull-requests: read` ở cấp workflow (`pull-requests: read` cho `dorny/paths-filter`).
+- Test mới `test/tool/workflow_permissions_test.dart` (8 test): mọi workflow phải có `permissions:` cấp cao nhất, không dùng `pull_request_target`, `ci.yml` chỉ đọc.
+- Chưa xác minh trên CI thật cho tới khi push; nếu job `changes` đỏ vì thiếu quyền thì bổ sung đúng quyền thiếu.
