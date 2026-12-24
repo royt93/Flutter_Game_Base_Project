@@ -54,6 +54,9 @@ dart run tool/performance_budget_check.dart check
 dart run tool/deprecation_check.dart
 dart run tool/dartdoc_coverage_check.dart   # every exported type needs a /// doc
 
+# one-shot health check: analyze + API gate + all quality gates + git tree (+ latest CI with --ci); exit 1 on FAIL
+dart run tool/kit_doctor.dart [--ci] [--only=git,perf]
+
 # before tagging a release (read-only; never tags or publishes)
 dart run tool/release_readiness_check.dart
 

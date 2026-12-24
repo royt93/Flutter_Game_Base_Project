@@ -49,3 +49,10 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 2. Bổ sung đầy đủ **Unit Test + Widget Test + Integration Test** cho mọi trường hợp liên quan (rỗng, null, sai định dạng, giá trị cực đại, mất mạng/timeout nếu áp dụng; không áp dụng thì ghi rõ lý do).
 3. Chạy **Smoke Test trên thiết bị thật hoặc giả lập** có bằng chứng lưu lại (log, ảnh); xác nhận không có quảng cáo thật (gói này không có SDK quảng cáo; vẫn ghi nhận trong log). Nếu chưa có máy chủ dự án chỉ định thì dừng và hỏi, không tự chọn máy.
 4. **CHỈ KHI** tính năng chạy đúng và điểm tự chấm **> 9/10** mới được commit và push, đồng thời chuyển file task này từ `doc/task/todo/` sang `doc/task/done/` kèm mục "Kết quả thực hiện" trung thực. Nếu điểm từ 9 trở xuống: không commit, ghi lại phần còn thiếu và làm vòng tiếp theo.
+
+## Kết quả thực hiện
+
+- Chủ dự án chọn phạm vi: cục bộ mặc định, `--ci` tùy chọn mới gọi `gh`.
+- `tool/kit_doctor.dart`: chạy `flutter analyze`, cổng API, 6 cổng chất lượng (trong đó `perf` thành WARN khi số đo sắp hết hạn), kiểm tra cây git (nhánh, file chưa commit, commit chưa đẩy), và với `--ci` đọc run CI mới nhất (FAIL chỉ khi run mới nhất đỏ; chạy dở, `gh` thiếu hay không phải HEAD là WARN). Bảng PASS/WARN/FAIL kèm `fix:`; thoát 1 khi có FAIL, 64 khi dùng sai (`--only` tên lạ).
+- Chạy thật trên repo: 8 PASS, 2 WARN (cây git bẩn, CI đang chạy), 0 FAIL, khoảng 9 giây. Test `test/tool/kit_doctor_test.dart` 28 test dùng bộ chạy giả để mô phỏng cổng đỏ, `gh` thiếu, không có upstream, v.v. Đột biến 19 điểm: 5 sống sót vòng đầu, đã thêm test (1 file/1 commit, upstream lỗi, "no CI run", gợi ý nhiều dòng) và bắt hết.
+- Không đổi API công khai; thêm một dòng vào CLAUDE.md (Commands) và CHANGELOG Unreleased.
