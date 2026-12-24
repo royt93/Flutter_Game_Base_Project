@@ -62,6 +62,7 @@ class PerformanceBudgetMetric {
     required this.value,
     required this.unit,
     this.recordedAtMs,
+    this.deviceLabel,
   });
 
   /// Key a [BudgetPolicy] uses to find this metric. If a measurement list
@@ -84,20 +85,27 @@ class PerformanceBudgetMetric {
   /// re-measured fresh in the same process (e.g. a headless benchmark).
   final int? recordedAtMs;
 
+  /// Model of the device this value was measured on (e.g. `TECNO KJ7`), or
+  /// `null` when unknown. Lets a tool warn that a new number is not
+  /// comparable with a baseline taken on different hardware. Never used by
+  /// [checkPerformanceBudgets] itself.
+  final String? deviceLabel;
+
   /// JSON form read back by [PerformanceBudgetMetric.fromJson]; `recordedAtMs`
-  /// is omitted when it is `null`.
+  /// and `deviceLabel` are omitted when they are `null`.
   Map<String, Object?> toJson() => {
     'name': name,
     'source': source.name,
     'value': value,
     'unit': unit,
     if (recordedAtMs != null) 'recordedAtMs': recordedAtMs,
+    if (deviceLabel != null) 'deviceLabel': deviceLabel,
   };
 
   /// Tolerant parse of [toJson] output. A missing or wrong-typed field falls
   /// back to a default instead of throwing: `name`/`unit` to `''`, `value` to
   /// `0`, and an unknown or missing `source` to [MeasurementSource.hostHeadless].
-  /// `recordedAtMs` stays `null` when absent.
+  /// `recordedAtMs` and `deviceLabel` stay `null` when absent.
   factory PerformanceBudgetMetric.fromJson(Map<String, Object?> json) =>
       PerformanceBudgetMetric(
         name: asStringOr(json['name'], ''),
@@ -110,6 +118,9 @@ class PerformanceBudgetMetric {
         recordedAtMs: json['recordedAtMs'] == null
             ? null
             : asIntOr(json['recordedAtMs'], 0),
+        deviceLabel: json['deviceLabel'] is String
+            ? json['deviceLabel'] as String
+            : null,
       );
 }
 

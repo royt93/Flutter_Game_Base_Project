@@ -1,5 +1,5 @@
 {
-  "version": "0.19.0",
+  "version": "0.20.0",
   "entrypoint": "lib/roy_casual_kit.dart",
   "exports": [
     "core/achievement_service.dart",
@@ -1775,7 +1775,7 @@
     "core/utils/performance_budget.dart:BudgetPolicy.fromJson(Map<String, Object?> json)",
     "core/utils/performance_budget.dart:BudgetPolicy.new({ required this.metricName, required this.requiredSource, required this.direction, required this.limit, this.regressionTolerancePercent, this.maxAgeMs, })",
     "core/utils/performance_budget.dart:PerformanceBudgetMetric.fromJson(Map<String, Object?> json)",
-    "core/utils/performance_budget.dart:PerformanceBudgetMetric.new({ required this.name, required this.source, required this.value, required this.unit, this.recordedAtMs, })",
+    "core/utils/performance_budget.dart:PerformanceBudgetMetric.new({ required this.name, required this.source, required this.value, required this.unit, this.recordedAtMs, this.deviceLabel, })",
     "core/utils/performance_budget.dart:PerformanceBudgetMetric.toJson(): Map<String, Object?>",
     "core/utils/performance_budget.dart:PerformanceBudgetResult.new({required this.violations})",
     "core/utils/performance_budget.dart:PerformanceBudgetViolation.new({ required this.metricName, required this.kind, required this.detail, })",

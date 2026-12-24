@@ -39,6 +39,10 @@ They do not certify every feature or the current release.
   `tool/performance_budget_policy.json` against each metric's `recordedAtMs`.
   A previously passing result can expire; use the current check instead of
   treating this table as an indefinitely passing gate.
+  `check` prints a `warning:` when a measurement expires within 7 days, and
+  when a re-measurement came from a different device model than the baseline
+  (`deviceLabel`, recorded by `snapshot --device`). Tests pass `--nowMs` so the
+  real policy is checked against a fixed clock, not today's date.
 - Old records remain historical. Missing metadata is marked unknown, not
   reconstructed from an unrelated build or newer device run.
 

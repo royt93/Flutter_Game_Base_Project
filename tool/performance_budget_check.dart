@@ -92,6 +92,15 @@ Future<void> main(List<String> args) async {
   final deviceMetricName =
       options['deviceMetricName'] ?? _defaultDeviceMetricName;
   final deviceSource = parseDeviceSource(options['deviceSource']);
+  final nowMsOption = options['nowMs'];
+  final nowMs = nowMsOption == null
+      ? DateTime.now().millisecondsSinceEpoch
+      : int.tryParse(nowMsOption);
+  if (nowMs == null) {
+    stderr.writeln('--nowMs must be an integer (epoch milliseconds)');
+    exitCode = 64;
+    return;
+  }
   if (deviceSource == null) {
     stderr.writeln('--deviceSource must be realDevice or emulator');
     exitCode = 64;
@@ -106,6 +115,7 @@ Future<void> main(List<String> args) async {
         deviceId: deviceId,
         deviceMetricName: deviceMetricName,
         deviceSource: deviceSource,
+        nowMs: nowMs,
       );
     case 'snapshot':
       await _snapshot(
@@ -119,7 +129,7 @@ Future<void> main(List<String> args) async {
         'Usage: dart run tool/performance_budget_check.dart '
         '[check|snapshot] [--device=<id>] [--deviceMetricName=<name>] '
         '[--deviceSource=realDevice|emulator] '
-        '[--policies=<path>] [--baseline=<path>]',
+        '[--policies=<path>] [--baseline=<path>] [--nowMs=<epoch ms>]',
       );
       exitCode = 64;
   }
@@ -190,7 +200,77 @@ Future<PerformanceBudgetMetric?> _measureRealDevice(
     value: stopwatch.elapsedMilliseconds.toDouble(),
     unit: 'ms',
     recordedAtMs: DateTime.now().millisecondsSinceEpoch,
+    deviceLabel: await _deviceLabel(deviceId),
   );
+}
+
+/// `ro.product.model` of the adb device, or `null` if adb cannot tell.
+Future<String?> _deviceLabel(String deviceId) async {
+  try {
+    final r = await Process.run('adb', [
+      '-s',
+      deviceId,
+      'shell',
+      'getprop',
+      'ro.product.model',
+    ]);
+    final label = (r.stdout as String).trim();
+    return r.exitCode == 0 && label.isNotEmpty ? label : null;
+  } on Object {
+    return null;
+  }
+}
+
+/// Warn this long before a measurement passes its policy's `maxAgeMs`.
+const _expiryWarningWindowMs = 7 * 24 * 60 * 60 * 1000;
+
+/// One line per measurement that is still valid but expires within seven
+/// days (strictly). An already-stale one gets none: the gate itself fails for it.
+List<String> expiryWarnings(
+  List<PerformanceBudgetMetric> measurements,
+  List<BudgetPolicy> policies, {
+  required int nowMs,
+}) {
+  final out = <String>[];
+  for (final policy in policies) {
+    final maxAge = policy.maxAgeMs;
+    if (maxAge == null) continue;
+    for (final m in measurements) {
+      final at = m.recordedAtMs;
+      if (m.name != policy.metricName || at == null) continue;
+      final left = maxAge - (nowMs - at);
+      if (left < 0 || left >= _expiryWarningWindowMs) continue;
+      final days = (left / Duration.millisecondsPerDay).ceil();
+      out.add(
+        '${m.name} measurement expires in $days day(s); re-measure with '
+        '`dart run tool/performance_budget_check.dart snapshot --device=<id>`',
+      );
+    }
+  }
+  return out;
+}
+
+/// One line per metric re-measured on a different device model than the
+/// baseline's. Skipped when either side has no label (old baseline).
+List<String> deviceChangeWarnings({
+  required List<PerformanceBudgetMetric> baseline,
+  required List<PerformanceBudgetMetric> fresh,
+}) {
+  final out = <String>[];
+  for (final f in fresh) {
+    final label = f.deviceLabel;
+    if (label == null) continue;
+    for (final b in baseline) {
+      final old = b.deviceLabel;
+      if (b.name == f.name && old != null && old != label) {
+        out.add(
+          '${f.name} was measured on "$label" but the baseline is from '
+          '"$old"; the numbers are not comparable',
+        );
+      }
+    }
+  }
+  return out;
 }
 
 List<BudgetPolicy> _loadPolicies(String path) {
@@ -221,6 +301,7 @@ Future<void> _check({
   String? deviceId,
   String deviceMetricName = _defaultDeviceMetricName,
   MeasurementSource deviceSource = _defaultDeviceSource,
+  required int nowMs,
 }) async {
   final policies = _loadPolicies(policyPath);
   final baseline = _loadMetrics(baselinePath);
@@ -233,6 +314,9 @@ Future<void> _check({
     );
     if (measured != null) fresh.add(measured);
   }
+  for (final w in deviceChangeWarnings(baseline: baseline, fresh: fresh)) {
+    stdout.writeln('warning: $w');
+  }
   // realDevice metrics not freshly re-measured this run fall back to the
   // committed baseline's last real recording (age-gated by maxAgeMs below).
   final measurements = <String, PerformanceBudgetMetric>{
@@ -244,9 +328,12 @@ Future<void> _check({
     measurements: measurements,
     policies: policies,
     baseline: baseline,
-    nowMs: DateTime.now().millisecondsSinceEpoch,
+    nowMs: nowMs,
   );
 
+  for (final w in expiryWarnings(measurements, policies, nowMs: nowMs)) {
+    stdout.writeln('warning: $w');
+  }
   for (final metric in measurements) {
     stdout.writeln(
       'measured: ${metric.name}=${metric.value}${metric.unit} (${metric.source.name})',
