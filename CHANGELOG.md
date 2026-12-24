@@ -1,7 +1,7 @@
 ## Unreleased
 
 - Added optional `PerformanceBudgetMetric.deviceLabel` (AUDIT-M03): the device model a measurement came from, stored in the baseline JSON (omitted when unknown). `tool/performance_budget_check.dart` now records it on `snapshot --device`, prints a `warning:` when a measurement expires within 7 days or was re-measured on a different device than the baseline, and accepts `--nowMs=<epoch ms>` so tests can run the real policy against a fixed clock. The 30-day `maxAgeMs` policy is unchanged.
-- The consumer app generator now defaults to the published `roy_casual_kit: ^0.19.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
+- The consumer app generator now defaults to the published `roy_casual_kit: ^0.20.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
 
 ## 0.20.0
 
