@@ -51,3 +51,11 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 2. Bổ sung đầy đủ **Unit Test + Widget Test + Integration Test** cho mọi trường hợp liên quan (rỗng, null, sai định dạng, giá trị cực đại, mất mạng/timeout nếu áp dụng; không áp dụng thì ghi rõ lý do).
 3. Chạy **Smoke Test trên thiết bị thật hoặc giả lập** có bằng chứng lưu lại (log, ảnh); xác nhận không có quảng cáo thật (gói này không có SDK quảng cáo; vẫn ghi nhận trong log). Nếu chưa có máy chủ dự án chỉ định thì dừng và hỏi, không tự chọn máy.
 4. **CHỈ KHI** tính năng chạy đúng và điểm tự chấm **> 9/10** mới được commit và push, đồng thời chuyển file task này từ `doc/task/todo/` sang `doc/task/done/` kèm mục "Kết quả thực hiện" trung thực. Nếu điểm từ 9 trở xuống: không commit, ghi lại phần còn thiếu và làm vòng tiếp theo.
+
+## Kết quả thực hiện
+
+- Đã xoá `INTERNET` và `com.google.android.gms.permission.AD_ID` khỏi `example/android/app/src/main/AndroidManifest.xml` (manifest debug/profile vẫn giữ `INTERNET` cho hot reload).
+- Test mới `test/tool/example_manifest_permissions_test.dart` (3 test) khẳng định manifest main không có hai quyền này; đã thấy đỏ trước khi sửa.
+- Build `flutter build apk --release` thành công; `aapt dump permissions` trên APK release chỉ còn VIBRATE, RECEIVE_BOOT_COMPLETED, POST_NOTIFICATIONS, ACCESS_NETWORK_STATE. Bằng chứng: `audit_report/.../evidence/medium02_release_permissions.txt`.
+- Lưu ý: lần build đầu lỗi do dùng `--no-pub` (registrant cũ); build lại có pub get thì qua.
+- Không cần CHANGELOG (chỉ app mẫu, không đổi API gói).
