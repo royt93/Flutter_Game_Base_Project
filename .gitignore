@@ -67,3 +67,7 @@ app.*.map.json
 
 # Claude Code local planning files
 /.claude/plans/
+
+# Audit reports hold security details: keep them out of this public repo.
+# They are synced to the private myKeyStore vault instead (doc/audit/audit.MD).
+/audit_report/
