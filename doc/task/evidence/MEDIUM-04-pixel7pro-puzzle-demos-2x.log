@@ -1,0 +1,72 @@
+# MEDIUM-04 puzzle demos on real device, 2x text (2026-12-24)
+# Device: Pixel 7 Pro (serial redacted), Android 17, 1440x3120, physical; owner typed 'dung pixel' in chat and chose 'run over the game' (foreground was a third-party Unity game)
+# Source: 079c9c7c; example debug, E2E_TEST=true; font_scale=2.0 set via adb settings put system (restored to 1.0 afterwards)
+# Command: flutter test integration_test/puzzle_demos_device_test.dart -d <serial> --dart-define=E2E_TEST=true
+# Orientation: example/lib/main.dart:56 calls SystemChrome.setPreferredOrientations([portraitUp]); the device stayed in ROTATION_0 even with 'cmd window user-rotation lock 1' (probes below), so landscape cannot be exercised with the example app. Landscape stays covered by widget viewport sweeps only.
+# Results: 6 full runs. Run 1: 4 pass, 3 FAIL (text lookups: 'Mine hit!', 'Found: 1', 'Fingerprint ...'). Runs 2-6: 7/7 pass. Run 1 cause NOT determined, not reproduced in 5 reruns.
+
+## orientation/font probes during run 6 (lock requested = landscape)
+--- probe 1
+  mCurrentFocus=Window{ef65bf7 u0 com.vtcmobile.ghost/com.unity3d.player.UnityPlayerActivity}
+2.0
+lock 1
+      mCurrentRotation=ROTATION_90
+--- probe 2
+  mCurrentFocus=Window{ef65bf7 u0 com.vtcmobile.ghost/com.unity3d.player.UnityPlayerActivity}
+2.0
+lock 1
+      mCurrentRotation=ROTATION_90
+--- probe 3
+  mCurrentFocus=Window{6d9a910 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+2.0
+lock 0
+      mCurrentRotation=ROTATION_0
+--- probe 4
+  mCurrentFocus=Window{6d9a910 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+2.0
+lock 0
+      mCurrentRotation=ROTATION_0
+--- probe 5
+  mCurrentFocus=Window{6d9a910 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+2.0
+lock 0
+      mCurrentRotation=ROTATION_0
+--- probe 6
+  mCurrentFocus=Window{6d9a910 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+2.0
+lock 0
+      mCurrentRotation=ROTATION_0
+
+## run 1 (failed tests, trimmed)
+1:00:00 +0: loading ~/StudioProjects/roy/Flutter_Game_Base_Project/example/integration_test/puzzle_demos_device_test.dart
+5:00:00 +0: minesweeper: open, chord, win and restore on device
+14:Expected: exactly one matching candidate
+15:  Actual: _TextWidgetFinder:<Found 0 widgets with text "Mine hit!": []>
+33:00:09 +0 -1: minesweeper: open, chord, win and restore on device [E]
+37:00:09 +0 -1: block puzzle: pick a piece, place it, restore on device
+44:00:15 +1 -1: sudoku: enter a digit and restore on device
+51:00:24 +2 -1: nonogram: solve the heart, random puzzle, restore on device
+58:00:43 +3 -1: kenken: check a finished board and restore on device
+65:00:49 +4 -1: word chain: spell TEA, submit, restore on device
+74:Expected: exactly one matching candidate
+75:  Actual: _TextWidgetFinder:<Found 0 widgets with text "Found: 1": []>
+93:00:57 +4 -2: word chain: spell TEA, submit, restore on device [E]
+97:00:57 +4 -2: daily puzzles: same day same fingerprint, next day differs
+106:Expected: exactly one matching candidate
+107:  Actual: _TextWidgetFinder:<Found 0 widgets with text "Fingerprint a3597698": []>
+125:01:00 +4 -3: daily puzzles: same day same fingerprint, next day differs [E]
+129:01:00 +4 -3: (tearDownAll)
+130:01:01 +4 -3: Some tests failed.
+
+## run 6 (7/7)
+00:00 +0: loading ~/StudioProjects/roy/Flutter_Game_Base_Project/example/integration_test/puzzle_demos_device_test.dart
+00:00 +0: minesweeper: open, chord, win and restore on device
+00:12 +1: block puzzle: pick a piece, place it, restore on device
+00:18 +2: sudoku: enter a digit and restore on device
+00:27 +3: nonogram: solve the heart, random puzzle, restore on device
+00:45 +4: kenken: check a finished board and restore on device
+00:52 +5: word chain: spell TEA, submit, restore on device
+00:59 +6: daily puzzles: same day same fingerprint, next day differs
+01:04 +7: (tearDownAll)
+01:04 +7: All tests passed!
+exit=0

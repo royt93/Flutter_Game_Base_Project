@@ -60,3 +60,10 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 - **Chưa xác minh trên máy thật: xoay ngang và chữ 2x.** Thử `adb shell settings put system ...` bị `SecurityException` (shell không có quyền WRITE_SETTINGS trên máy này); cài đặt xoay không bị đổi (kiểm lại: accelerometer_rotation=1, user_rotation=0). Cả hai lần chạy đều ở chế độ dọc. Cần người xoay máy tay (hoặc máy khác cho phép) rồi chạy lại cùng lệnh; test không phụ thuộc hướng. Widget test vẫn phủ ngang/2x nhưng đó không phải bằng chứng máy thật.
 - Ảnh chụp màn hình: không có (test chạy qua `flutter test`, máy trở về launcher sau khi xong).
 - App debug còn cài trên máy OPPO (chưa gỡ, theo thông lệ các lần trước).
+
+## Kết quả thực hiện (bổ sung, Pixel 7 Pro, chữ 2x)
+- Máy: Pixel 7 Pro (chủ dự án gõ "dùng pixel", chọn chạy đè lên game đang mở). Đặt `font_scale` 2.0 bằng adb (Pixel cho phép), chạy xong trả về 1.0, xoay tự động bật lại.
+- Chữ 2x: 7/7 đạt ở 5 trong 6 lần chạy. Lần 1 hỏng 3 test (tìm chữ `Mine hit!`, `Found: 1`, `Fingerprint ...`), chưa tìm ra nguyên nhân; 5 lần chạy lại đều đạt. Không khẳng định đã hiểu lỗi này.
+- Ngang: KHÔNG kiểm được trên máy thật. `example/lib/main.dart:56` khoá `portraitUp`; thăm dò trong lúc chạy cho thấy máy vẫn ở rotation 0 dù đã khoá xoay ngang bằng `cmd window user-rotation lock 1`. Phần ngang chỉ có widget test viewport sweep (không phải bằng chứng máy thật).
+- Bằng chứng: `doc/task/evidence/MEDIUM-04-pixel7pro-puzzle-demos-2x.log`; hàng mới trong `docs/qa/device_matrix.md`.
+- Kết luận: đóng task với hai giới hạn trên ghi rõ (ngang N/A do app khoá dọc; 1 lần hỏng chưa giải thích).
