@@ -51,3 +51,12 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 2. Bổ sung đầy đủ **Unit Test + Widget Test + Integration Test** cho mọi trường hợp liên quan (rỗng, null, sai định dạng, giá trị cực đại, mất mạng/timeout nếu áp dụng; không áp dụng thì ghi rõ lý do).
 3. Chạy **Smoke Test trên thiết bị thật hoặc giả lập** có bằng chứng lưu lại (log, ảnh); xác nhận không có quảng cáo thật (gói này không có SDK quảng cáo; vẫn ghi nhận trong log). Nếu chưa có máy chủ dự án chỉ định thì dừng và hỏi, không tự chọn máy.
 4. **CHỈ KHI** tính năng chạy đúng và điểm tự chấm **> 9/10** mới được commit và push, đồng thời chuyển file task này từ `doc/task/todo/` sang `doc/task/done/` kèm mục "Kết quả thực hiện" trung thực. Nếu điểm từ 9 trở xuống: không commit, ghi lại phần còn thiếu và làm vòng tiếp theo.
+
+## Kết quả thực hiện (một phần, task còn mở)
+
+- Chủ dự án chọn máy OPPO CPH1989 (Android 11, máy thật). Trước khi chạy đã kiểm tiền cảnh: chỉ có launcher, không app lạ.
+- Test mới `example/integration_test/puzzle_demos_device_test.dart` (7 test: Dò mìn, Block puzzle, Sudoku, Nonogram, KenKen, Nối chữ, Đề theo ngày; mở, thao tác chính, thoát, mở lại để kiểm khôi phục). Chạy hai lần trên máy thật: 7/7 đạt cả hai lần, đầu tiên ngay lần chạy đầu.
+- Dò mìn đã có bằng chứng máy thật cho chord (thua khi cờ sai), thắng ván và khôi phục ván thắng. Log: `doc/task/evidence/MEDIUM-04-oppo-puzzle-demos.log`; hàng mới trong `docs/qa/device_matrix.md`.
+- **Chưa xác minh trên máy thật: xoay ngang và chữ 2x.** Thử `adb shell settings put system ...` bị `SecurityException` (shell không có quyền WRITE_SETTINGS trên máy này); cài đặt xoay không bị đổi (kiểm lại: accelerometer_rotation=1, user_rotation=0). Cả hai lần chạy đều ở chế độ dọc. Cần người xoay máy tay (hoặc máy khác cho phép) rồi chạy lại cùng lệnh; test không phụ thuộc hướng. Widget test vẫn phủ ngang/2x nhưng đó không phải bằng chứng máy thật.
+- Ảnh chụp màn hình: không có (test chạy qua `flutter test`, máy trở về launcher sau khi xong).
+- App debug còn cài trên máy OPPO (chưa gỡ, theo thông lệ các lần trước).

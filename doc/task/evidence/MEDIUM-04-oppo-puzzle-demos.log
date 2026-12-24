@@ -1,0 +1,31 @@
+# MEDIUM-04 puzzle demos on a real device (2026-12-24)
+# Device: OPPO CPH1989, Android 11, 1080x2340, physical; owner picked this device in chat
+# Source: ac6a9bea plus uncommitted example/integration_test/puzzle_demos_device_test.dart; example debug, E2E_TEST=true
+# Command: flutter test integration_test/puzzle_demos_device_test.dart -d <serial> --dart-define=E2E_TEST=true
+# Run 1 and run 2 were both UPRIGHT (rotation 0): rotating needs WRITE_SETTINGS, which adb shell is denied on this phone, so landscape was NOT exercised.
+
+## run 1
+00:00 +0: loading ~/StudioProjects/roy/Flutter_Game_Base_Project/example/integration_test/puzzle_demos_device_test.dart
+00:00 +0: minesweeper: open, chord, win and restore on device
+00:17 +1: block puzzle: pick a piece, place it, restore on device
+00:25 +2: sudoku: enter a digit and restore on device
+00:36 +3: nonogram: solve the heart, random puzzle, restore on device
+00:57 +4: kenken: check a finished board and restore on device
+01:04 +5: word chain: spell TEA, submit, restore on device
+01:13 +6: daily puzzles: same day same fingerprint, next day differs
+01:18 +7: (tearDownAll)
+01:19 +7: All tests passed!
+exit=0
+
+## run 2
+00:00 +0: loading ~/StudioProjects/roy/Flutter_Game_Base_Project/example/integration_test/puzzle_demos_device_test.dart
+00:00 +0: minesweeper: open, chord, win and restore on device
+00:16 +1: block puzzle: pick a piece, place it, restore on device
+00:23 +2: sudoku: enter a digit and restore on device
+00:33 +3: nonogram: solve the heart, random puzzle, restore on device
+00:54 +4: kenken: check a finished board and restore on device
+01:01 +5: word chain: spell TEA, submit, restore on device
+01:09 +6: daily puzzles: same day same fingerprint, next day differs
+01:14 +7: (tearDownAll)
+01:15 +7: All tests passed!
+exit=0
