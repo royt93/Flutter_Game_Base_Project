@@ -1,5 +1,7 @@
 ## Unreleased
 
+- The consumer app generator now defaults to the published `roy_casual_kit: ^0.19.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
+
 ## 0.20.0
 
 - Added `KenKen`, `KenKenGenerator`, `KenKenCage`, `KenKenOperation`, `KenKenPuzzle`, `KenKenSolveResult` and `KenKenCheck` (FEAT-276, pure Dart): KenKen (a Latin square with arithmetic cages) for boards 3x3 to 6x6. `KenKen.solve` counts up to `maxSolutions` completions of a cage list within a node budget (`complete` is false when the budget ran out first); `KenKen.check` lists the cells that repeat a digit in a row or column and the finished cages that break their rule; `KenKenGenerator.generate` draws a seeded Latin square and a random split into cages of one to three cells, and keeps the first board that `solve` proves has exactly one solution (a check that runs out of budget counts as not unique, so no puzzle ever has several solutions). A cage is `given` (one cell), `add` or `multiply` (2 to 8 cells, target 1..100000), `subtract` (exactly two cells, |a-b|) or `divide` (exactly two cells, an exact quotient); cages must cover the board once and each be connected through shared sides, or the call is a `validation` failure. Running out of attempts is a retryable failure, not a validation one. The Sudoku code is untouched and shares nothing with this.
