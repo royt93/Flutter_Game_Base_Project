@@ -67,3 +67,8 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 - Ngang: KHÔNG kiểm được trên máy thật. `example/lib/main.dart:56` khoá `portraitUp`; thăm dò trong lúc chạy cho thấy máy vẫn ở rotation 0 dù đã khoá xoay ngang bằng `cmd window user-rotation lock 1`. Phần ngang chỉ có widget test viewport sweep (không phải bằng chứng máy thật).
 - Bằng chứng: `doc/task/evidence/MEDIUM-04-pixel7pro-puzzle-demos-2x.log`; hàng mới trong `docs/qa/device_matrix.md`.
 - Kết luận: đóng task với hai giới hạn trên ghi rõ (ngang N/A do app khoá dọc; 1 lần hỏng chưa giải thích).
+
+## Kết quả thực hiện (bổ sung 2, ngang thật trên Pixel 7 Pro)
+- Ngang đã kiểm trên máy thật: thêm `--dart-define=LANDSCAPE=true` vào `example/integration_test/puzzle_demos_device_test.dart` (test tự gọi `SystemChrome.setPreferredOrientations` sang ngang; app không đổi). Chạy 7/7 đạt ở khung nhìn thật 3120x1440, chữ 2.0 (test in `VIEW ...` làm bằng chứng). Log: `doc/task/evidence/MEDIUM-04-pixel7pro-puzzle-demos-landscape-2x.log`.
+- Cải chính mục trên: "ngang không kiểm được" chỉ đúng khi dùng khoá xoay của hệ điều hành; app khoá dọc nên phải đổi hướng từ trong test.
+- Lần hỏng đầu tiên: chạy thêm 9 lần đầy đủ (cài mới, 2x, có và không khoá xoay ngang trước khi chạy) đều 7/7. Không tái hiện được; nguyên nhân vẫn chưa biết.

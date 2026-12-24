@@ -1,0 +1,23 @@
+# MEDIUM-04 puzzle demos on real device, LANDSCAPE + 2x text (2026-12-24)
+# Device: Pixel 7 Pro (serial redacted), Android 17, physical; font_scale=2.0 via adb (restored to 1.0)
+# Command: flutter test integration_test/puzzle_demos_device_test.dart -d <serial> --dart-define=E2E_TEST=true --dart-define=LANDSCAPE=true
+# The test itself calls SystemChrome.setPreferredOrientations(landscape) after boot (the example locks portrait by default); 'VIEW' lines are printed by the test.
+# Flake follow-up: 9 further full runs on fresh installs (3 at 2x portrait, 3 launched from a landscape rotation lock, plus earlier reruns) all passed 7/7; the run-1 failure was not reproduced.
+
+00:00 +0: loading ~/StudioProjects/roy/Flutter_Game_Base_Project/example/integration_test/puzzle_demos_device_test.dart
+00:00 +0: minesweeper: open, chord, win and restore on device
+VIEW 3120.0x1440.0 text=2.0
+00:12 +1: block puzzle: pick a piece, place it, restore on device
+VIEW 3120.0x1440.0 text=2.0
+00:19 +2: sudoku: enter a digit and restore on device
+VIEW 3120.0x1440.0 text=2.0
+00:28 +3: nonogram: solve the heart, random puzzle, restore on device
+VIEW 3120.0x1440.0 text=2.0
+00:46 +4: kenken: check a finished board and restore on device
+VIEW 3120.0x1440.0 text=2.0
+00:53 +5: word chain: spell TEA, submit, restore on device
+VIEW 3120.0x1440.0 text=2.0
+01:01 +6: daily puzzles: same day same fingerprint, next day differs
+VIEW 3120.0x1440.0 text=2.0
+01:05 +7: (tearDownAll)
+01:06 +7: All tests passed!

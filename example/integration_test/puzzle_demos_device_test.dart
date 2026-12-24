@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:roy_casual_kit/roy_casual_kit.dart';
@@ -33,7 +34,18 @@ void main() {
 
   Future<NavigatorState> boot(WidgetTester tester) async {
     await app.app();
+    if (const bool.fromEnvironment('LANDSCAPE')) {
+      await SystemChrome.setPreferredOrientations(const [
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+    }
     await tester.pump(const Duration(seconds: 2));
+    final v = tester.view;
+    debugPrint(
+      'VIEW ${v.physicalSize.width}x${v.physicalSize.height} '
+      'text=${tester.platformDispatcher.textScaleFactor}',
+    );
     for (final k in keys) {
       await StorageService.to.remove(k);
     }
