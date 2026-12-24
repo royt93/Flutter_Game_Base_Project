@@ -1,0 +1,302 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:roy_casual_kit/roy_casual_kit.dart';
+
+/// One generated puzzle of the day. [fingerprint] is a short hash of the whole
+/// puzzle, so two devices can compare it instead of the puzzle itself.
+class DailyPuzzle {
+  const DailyPuzzle({
+    required this.game,
+    required this.seed,
+    required this.fingerprint,
+    required this.verified,
+    required this.detailKey,
+    required this.detailCount,
+  });
+
+  /// A day with no puzzle (the generator ran out of attempts).
+  const DailyPuzzle.unavailable(this.game)
+    : seed = 0,
+      fingerprint = '',
+      verified = false,
+      detailKey = '',
+      detailCount = 0;
+
+  final String game; // 'sudoku' | 'kenken' | 'nonogram'
+  final int seed;
+  final String fingerprint;
+
+  /// Whether the kit's solver, run just now, found exactly one answer.
+  final bool verified;
+  final String detailKey; // translation key with an `@n`
+  final int detailCount;
+
+  bool get available => fingerprint.isNotEmpty;
+}
+
+String _hex(String s) => fnv1aHash(s).toRadixString(16).padLeft(8, '0');
+
+// Tries seeds from [from] up, a bounded number of times, like the demo screens.
+T? _firstGood<T>(
+  int from,
+  SdkResult<T> Function(int seed) make,
+  void Function(int seed) used,
+) {
+  for (var s = from; s < from + 50; s++) {
+    final r = make(s);
+    if (r is SdkSuccess<T>) {
+      used(s);
+      return r.value;
+    }
+  }
+  return null;
+}
+
+/// Today's puzzles for [epochDay], the same on every device: each game's seed
+/// comes from [dailySeed] and the generators are deterministic. Nothing is read
+/// from a clock or a server here.
+List<DailyPuzzle> dailyPuzzles(int epochDay) {
+  int seedOf(String game) =>
+      dailySeed(gameKey: 'daily_$game', epochDay: epochDay);
+
+  DailyPuzzle sudoku() {
+    final seed = seedOf('sudoku');
+    final r = SudokuGenerator.generate(seed: seed, givens: 36);
+    if (r is! SdkSuccess<SudokuPuzzle>) {
+      return const DailyPuzzle.unavailable('sudoku');
+    }
+    final p = r.value;
+    final solved = Sudoku.solve(p.puzzle, maxSolutions: 2);
+    final unique =
+        solved is SdkSuccess<SudokuSolveResult> &&
+        solved.value.complete &&
+        solved.value.solutions.length == 1;
+    final text = [
+      for (var y = 0; y < 9; y++)
+        for (var x = 0; x < 9; x++) p.puzzle[GridPoint(x, y)],
+    ].join();
+    return DailyPuzzle(
+      game: 'sudoku',
+      seed: seed,
+      fingerprint: _hex(text),
+      verified: unique,
+      detailKey: 'daily_clues',
+      detailCount: p.givens,
+    );
+  }
+
+  DailyPuzzle kenken() {
+    var used = seedOf('kenken');
+    final p = _firstGood(
+      used,
+      (s) => KenKenGenerator.generate(size: 4, seed: s),
+      (s) => used = s,
+    );
+    if (p == null) return const DailyPuzzle.unavailable('kenken');
+    final solved = KenKen.solve(size: 4, cages: p.cages, maxSolutions: 2);
+    final unique =
+        solved is SdkSuccess<KenKenSolveResult> &&
+        solved.value.complete &&
+        solved.value.solutions.length == 1;
+    final text = [
+      for (final c in p.cages)
+        '${c.operation.name}${c.target}:${[for (final q in c.cells) '${q.x},${q.y}'].join(';')}',
+    ].join('|');
+    return DailyPuzzle(
+      game: 'kenken',
+      seed: used,
+      fingerprint: _hex(text),
+      verified: unique,
+      detailKey: 'daily_cages',
+      detailCount: p.cages.length,
+    );
+  }
+
+  DailyPuzzle nonogram() {
+    var used = seedOf('nonogram');
+    final p = _firstGood(
+      used,
+      (s) => NonogramGenerator.generate(width: 5, height: 5, seed: s),
+      (s) => used = s,
+    );
+    if (p == null) return const DailyPuzzle.unavailable('nonogram');
+    final solved = NonogramSolver.solve(p.clues);
+    var filled = 0;
+    for (var y = 0; y < 5; y++) {
+      for (var x = 0; x < 5; x++) {
+        if (p.picture[GridPoint(x, y)]) filled++;
+      }
+    }
+    final text =
+        '${p.clues.rows.map((r) => r.join(',')).join('/')}'
+        '#${p.clues.columns.map((r) => r.join(',')).join('/')}';
+    return DailyPuzzle(
+      game: 'nonogram',
+      seed: used,
+      fingerprint: _hex(text),
+      // Line reasoning alone finished it, so only one picture fits.
+      verified: solved.status == NonogramStatus.solved,
+      detailKey: 'daily_filled',
+      detailCount: filled,
+    );
+  }
+
+  return [sudoku(), kenken(), nonogram()];
+}
+
+String _dateOf(int epochDay) {
+  final d = DateTime.utc(1970).add(Duration(days: epochDay));
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${d.year}-${two(d.month)}-${two(d.day)}';
+}
+
+/// A page of the day's puzzles, one per game, with a way to step through days.
+/// It shows that the same UTC day always gives the same puzzles (compare the
+/// fingerprint across devices) and that each has exactly one answer.
+class DailyPuzzlesScreen extends StatefulWidget {
+  const DailyPuzzlesScreen({super.key, this.epochDay});
+
+  /// The day to open on; null means today (UTC).
+  final int? epochDay;
+
+  @override
+  State<DailyPuzzlesScreen> createState() => _DailyPuzzlesScreenState();
+}
+
+class _DailyPuzzlesScreenState extends State<DailyPuzzlesScreen> {
+  late int _day;
+  late List<DailyPuzzle> _puzzles;
+
+  @override
+  void initState() {
+    super.initState();
+    _day = widget.epochDay ?? epochDayUtc(DateTime.now().toUtc());
+    _puzzles = dailyPuzzles(_day);
+  }
+
+  void _go(int delta) {
+    final day = _day + delta;
+    setState(() {
+      _day = day;
+      _puzzles = dailyPuzzles(day);
+    });
+  }
+
+  Widget _card(DailyPuzzle p) {
+    final title = switch (p.game) {
+      'sudoku' => 'sudoku_title',
+      'kenken' => 'kenken_title',
+      _ => 'nono_title',
+    }.tr;
+    final style = TextStyle(color: NeonTheme.ink, fontSize: 16);
+    return Container(
+      key: Key('daily_${p.game}'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: NeonTheme.card,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: p.available
+            ? [
+                Text(
+                  title,
+                  style: style.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text('daily_seed'.trParams({'n': '${p.seed}'}), style: style),
+                Text(
+                  p.detailKey.trParams({'n': '${p.detailCount}'}),
+                  style: style,
+                ),
+                Text(
+                  'daily_print'.trParams({'n': p.fingerprint}),
+                  style: style,
+                ),
+                if (p.verified)
+                  Text(
+                    'daily_checked'.tr,
+                    style: style.copyWith(fontWeight: FontWeight.bold),
+                  ),
+              ]
+            : [
+                Text(
+                  title,
+                  style: style.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text('daily_failed'.tr, style: style),
+              ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: NeonBg(
+        child: SafeArea(
+          child: Column(
+            children: [
+              NeonAppBar(title: 'daily_title'.tr, onBack: Get.back),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Text(
+                        'daily_help'.tr,
+                        style: TextStyle(color: NeonTheme.ink),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'daily_day'.trParams({'n': _dateOf(_day)}),
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: NeonTheme.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          CommonButton(
+                            key: const Key('dailyPrev'),
+                            label: 'daily_prev'.tr,
+                            color: NeonTheme.cyan,
+                            onTap: () => _go(-1),
+                          ),
+                          CommonButton(
+                            key: const Key('dailyNext'),
+                            label: 'daily_next'.tr,
+                            color: NeonTheme.teal,
+                            onTap: () => _go(1),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      for (final p in _puzzles) ...[
+                        _card(p),
+                        const SizedBox(height: 12),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

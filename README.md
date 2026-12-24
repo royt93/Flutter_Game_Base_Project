@@ -170,6 +170,47 @@ pending call locks the buttons. Where a widget runs your async callback itself,
 a callback that returns without throwing is shown as success, so throw when the
 work did not finish. Other widgets show an explicit status you pass in.
 
+## Puzzle pack: one proven answer, same puzzle everywhere, no server
+
+Sudoku, KenKen and Nonogram can be generated on the device from a seed. What
+that gives you, and what it does not:
+
+**Guaranteed (and tested)**
+
+- **Exactly one answer.** `SudokuGenerator` and `KenKenGenerator` keep a puzzle
+  only after the kit's own solver finds exactly one solution; a check that runs
+  out of its node budget counts as "not unique", so a clue stays rather than
+  risk a second answer. `NonogramGenerator` keeps a picture only when line
+  reasoning alone finishes it, which means no other picture fits the clues.
+- **Same arguments, same puzzle.** All three are deterministic: the same seed
+  and settings give the same puzzle. `SeededRandom` is the kit's own generator,
+  not `dart:math`, so it does not depend on the platform. `dailySeed(gameKey:,
+  epochDay:)` turns a UTC day number into a seed with a frozen hash (FNV-1a), so
+  every device gets the same puzzle on the same day with no server and no
+  network call.
+- **Bad input is a result.** Bad arguments come back as a `validation`
+  `SdkResult` failure; `KenKenGenerator` and `NonogramGenerator` that run out of
+  attempts report a retryable failure instead.
+
+**Not guaranteed**
+
+- **Difficulty.** There is no rating; for Sudoku the clue count is the only
+  knob, and it is a target (a very low one is often unreachable).
+- **That a request succeeds.** A large or extreme Nonogram (from 10 x 10 up,
+  density below 0.4) is rarely solvable by line logic alone, so the attempts can
+  run out; try another seed, a smaller board or a density near 0.5.
+- **That a picture means anything.** A generated Nonogram is solvable, not a
+  drawing of something.
+- **The same puzzle across kit versions.** Tests pin `SeededRandom` and
+  `dailySeed` to fixed values, but not the exact puzzles the generators make, so
+  pin the kit version if players compare scores across app versions.
+
+The example app's **Daily puzzles** screen (`example/lib/screens/daily_puzzles_screen.dart`)
+shows all of this: today's three puzzles from `dailySeed`, a short fingerprint
+you can compare between two devices, and a line saying the solver was run just
+now and found one answer. `example/test/daily_puzzles_screen_test.dart` checks
+the answer count again with its own brute-force solvers, not the kit's.
+
 ## Cookbook
 
 Every core service in `lib/core/` (grouped the same way as the overview
@@ -756,6 +797,7 @@ dart run tool/economy_sim.dart --days=30             # headless economy/balancin
 dart run tool/object_pool_benchmark.dart             # pooled-vs-unpooled allocation benchmark
 dart run tool/remote_schema_compiler.dart --schema=event_schema.json --outDir=lib/generated
 dart run tool/create_consumer_app.dart --name=my_game --org=com.example
+dart run tool/kit_doctor.dart [--ci] # one-shot health check: analyze + API gate + quality gates + git tree (+ latest CI); exit 1 on FAIL
 ```
 The consumer generator defaults to the hosted dependency `roy_casual_kit: ^0.20.0`.
 Use `--kitVersion=<constraint>` to override it or `--kitPath=<path>` for a local checkout.

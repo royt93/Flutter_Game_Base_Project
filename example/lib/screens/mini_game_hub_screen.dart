@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:roy_casual_kit/roy_casual_kit.dart';
 
+import 'daily_puzzles_screen.dart';
 import 'game_demo_screen.dart';
 import 'sprite_arena_demo_screen.dart';
 import 'match3_lite_screen.dart';
@@ -117,6 +118,14 @@ class MiniGameHubScreen extends StatelessWidget {
                         semanticLabel: 'word_title'.tr,
                         color: NeonTheme.cyan,
                         onTap: () => Get.to(() => const WordChainScreen()),
+                      ),
+                      const SizedBox(height: NeonTheme.s16),
+                      CommonButton(
+                        key: const Key('hubDaily'),
+                        label: 'daily_title'.tr,
+                        semanticLabel: 'daily_title'.tr,
+                        color: NeonTheme.magenta,
+                        onTap: () => Get.to(() => const DailyPuzzlesScreen()),
                       ),
                     ],
                   ),

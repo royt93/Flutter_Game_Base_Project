@@ -1,0 +1,384 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:roy_casual_kit/roy_casual_kit.dart';
+import 'package:roy_casual_kit_example/screens/daily_puzzles_screen.dart';
+import 'package:roy_casual_kit_example/screens/mini_game_hub_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+// 2026-12-24 UTC.
+const _day = 20811;
+
+Widget _wrap({Widget? home, bool rtl = false, double scale = 1}) =>
+    GetMaterialApp(
+      translations: AppTranslations(),
+      locale: const Locale('en'),
+      fallbackLocale: AppTranslations.fallback,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(scale)),
+        child: Directionality(
+          textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+          child: child!,
+        ),
+      ),
+      home: home ?? const DailyPuzzlesScreen(epochDay: _day),
+    );
+
+Future<void> _tap(WidgetTester tester, String key) async {
+  final target = find.byKey(Key(key));
+  await tester.ensureVisible(target);
+  await tester.pump();
+  await tester.tap(target);
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
+// ---- Independent checks, written here and not shared with the kit. ----
+
+/// Counts completions of a 9 x 9 board by plain backtracking, stopping at 2.
+int _sudokuSolutions(List<int> b) {
+  var count = 0;
+  bool ok(int i, int v) {
+    final r = i ~/ 9, c = i % 9;
+    for (var k = 0; k < 9; k++) {
+      if (b[r * 9 + k] == v || b[k * 9 + c] == v) return false;
+    }
+    final br = r ~/ 3 * 3, bc = c ~/ 3 * 3;
+    for (var y = 0; y < 3; y++) {
+      for (var x = 0; x < 3; x++) {
+        if (b[(br + y) * 9 + bc + x] == v) return false;
+      }
+    }
+    return true;
+  }
+
+  void go() {
+    if (count > 1) return;
+    final i = b.indexOf(0);
+    if (i < 0) {
+      count++;
+      return;
+    }
+    for (var v = 1; v <= 9 && count < 2; v++) {
+      if (ok(i, v)) {
+        b[i] = v;
+        go();
+        b[i] = 0;
+      }
+    }
+  }
+
+  go();
+  return count;
+}
+
+/// Every 4 x 4 Latin square that satisfies [cages], by full enumeration.
+int _kenkenSolutions(List<KenKenCage> cages) {
+  var count = 0;
+  final g = List.filled(16, 0);
+  bool cagesHold() {
+    for (final c in cages) {
+      final v = [for (final p in c.cells) g[p.y * 4 + p.x]];
+      final ok = switch (c.operation) {
+        KenKenOperation.given => v.single == c.target,
+        KenKenOperation.add => v.reduce((a, b) => a + b) == c.target,
+        KenKenOperation.multiply => v.reduce((a, b) => a * b) == c.target,
+        KenKenOperation.subtract => (v[0] - v[1]).abs() == c.target,
+        KenKenOperation.divide =>
+          (v[0] >= v[1]
+              ? v[0] % v[1] == 0 && v[0] ~/ v[1] == c.target
+              : v[1] % v[0] == 0 && v[1] ~/ v[0] == c.target),
+      };
+      if (!ok) return false;
+    }
+    return true;
+  }
+
+  void go(int i) {
+    if (i == 16) {
+      if (cagesHold()) count++;
+      return;
+    }
+    final r = i ~/ 4, c = i % 4;
+    for (var v = 1; v <= 4; v++) {
+      var clash = false;
+      for (var k = 0; k < 4; k++) {
+        if (g[r * 4 + k] == v && k != c || g[k * 4 + c] == v && k != r) {
+          clash = true;
+        }
+      }
+      if (clash) continue;
+      g[i] = v;
+      go(i + 1);
+      g[i] = 0;
+    }
+    g[i] = 0;
+  }
+
+  go(0);
+  return count;
+}
+
+List<int> _runs(List<bool> line) {
+  final out = <int>[];
+  var n = 0;
+  for (final f in line) {
+    if (f) {
+      n++;
+    } else if (n > 0) {
+      out.add(n);
+      n = 0;
+    }
+  }
+  if (n > 0) out.add(n);
+  return out;
+}
+
+/// Counts 5 x 5 pictures with these clues: every row that fits its row clue,
+/// then keep those whose columns match.
+int _nonogramPictures(List<List<int>> rows, List<List<int>> cols) {
+  final perRow = [
+    for (final clue in rows)
+      [
+        for (var m = 0; m < 32; m++)
+          if (_runs([for (var x = 0; x < 5; x++) m >> x & 1 == 1]).join(',') ==
+              clue.join(','))
+            m,
+      ],
+  ];
+  var count = 0;
+  void go(int r, List<int> chosen) {
+    if (r == 5) {
+      for (var x = 0; x < 5; x++) {
+        final col = [for (var y = 0; y < 5; y++) chosen[y] >> x & 1 == 1];
+        if (_runs(col).join(',') != cols[x].join(',')) return;
+      }
+      count++;
+      return;
+    }
+    for (final m in perRow[r]) {
+      go(r + 1, [...chosen, m]);
+    }
+  }
+
+  go(0, []);
+  return count;
+}
+
+void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    Get.put(
+      StorageService(await SharedPreferences.getInstance()),
+      permanent: true,
+    );
+  });
+  tearDown(Get.reset);
+
+  group('dailyPuzzles', () {
+    test('the same day gives exactly the same puzzles', () {
+      final a = dailyPuzzles(_day);
+      final b = dailyPuzzles(_day);
+      expect(
+        [for (final p in a) p.fingerprint],
+        [for (final p in b) p.fingerprint],
+      );
+      expect([for (final p in a) p.seed], [for (final p in b) p.seed]);
+    });
+
+    test('different days give different puzzles', () {
+      final a = dailyPuzzles(_day), b = dailyPuzzles(_day + 1);
+      for (var i = 0; i < a.length; i++) {
+        expect(a[i].fingerprint, isNot(b[i].fingerprint), reason: a[i].game);
+      }
+    });
+
+    test('three games, each seeded from its own dailySeed', () {
+      final p = dailyPuzzles(_day);
+      expect([for (final x in p) x.game], ['sudoku', 'kenken', 'nonogram']);
+      for (final x in p) {
+        // A puzzle may use a later seed when the daily one makes none, never an earlier one.
+        expect(
+          x.seed,
+          greaterThanOrEqualTo(
+            dailySeed(gameKey: 'daily_${x.game}', epochDay: _day),
+          ),
+        );
+      }
+    });
+
+    test(
+      'every puzzle is verified and has exactly one answer (independent check)',
+      () {
+        for (final day in [_day, _day + 1, _day + 2]) {
+          final p = dailyPuzzles(day);
+          expect(p.every((x) => x.verified), isTrue, reason: 'day $day');
+
+          final sudoku =
+              SudokuGenerator.generate(seed: p[0].seed, givens: 36)
+                  as SdkSuccess<SudokuPuzzle>;
+          final board = [
+            for (var y = 0; y < 9; y++)
+              for (var x = 0; x < 9; x++) sudoku.value.puzzle[GridPoint(x, y)],
+          ];
+          expect(_sudokuSolutions(board), 1, reason: 'sudoku day $day');
+
+          final kenken =
+              KenKenGenerator.generate(size: 4, seed: p[1].seed)
+                  as SdkSuccess<KenKenPuzzle>;
+          expect(
+            _kenkenSolutions(kenken.value.cages),
+            1,
+            reason: 'kenken $day',
+          );
+
+          final nono =
+              NonogramGenerator.generate(width: 5, height: 5, seed: p[2].seed)
+                  as SdkSuccess<NonogramPuzzle>;
+          expect(
+            _nonogramPictures(nono.value.clues.rows, nono.value.clues.columns),
+            1,
+            reason: 'nonogram day $day',
+          );
+        }
+      },
+    );
+
+    test('a fingerprint is always eight hex digits', () {
+      for (var day = _day; day < _day + 60; day++) {
+        for (final p in dailyPuzzles(day)) {
+          expect(p.fingerprint, matches(RegExp(r'^[0-9a-f]{8}$')));
+        }
+      }
+    });
+
+    test('negative and huge days do not throw', () {
+      expect(dailyPuzzles(-5), hasLength(3));
+      expect(dailyPuzzles(2000000), hasLength(3));
+    });
+  });
+
+  group('screen', () {
+    testWidgets('shows the date, three cards and a checked line for each', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrap());
+      await tester.pump();
+      expect(find.text('Day 2026-12-24 (UTC)'), findsOneWidget);
+      for (final g in ['sudoku', 'kenken', 'nonogram']) {
+        expect(find.byKey(Key('daily_$g')), findsOneWidget);
+      }
+      expect(find.text('Checked: exactly one answer'), findsNWidgets(3));
+      expect(find.textContaining('Fingerprint '), findsNWidgets(3));
+    });
+
+    testWidgets('the fingerprint on screen is the one the code computes', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrap());
+      await tester.pump();
+      for (final p in dailyPuzzles(_day)) {
+        expect(find.text('Fingerprint ${p.fingerprint}'), findsOneWidget);
+        expect(find.text('Seed ${p.seed}'), findsOneWidget);
+      }
+    });
+
+    testWidgets('each card names its game and counts from the real puzzle', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrap());
+      await tester.pump();
+      final p = dailyPuzzles(_day);
+      final sudoku =
+          (SudokuGenerator.generate(seed: p[0].seed, givens: 36)
+                  as SdkSuccess<SudokuPuzzle>)
+              .value;
+      final kenken =
+          (KenKenGenerator.generate(size: 4, seed: p[1].seed)
+                  as SdkSuccess<KenKenPuzzle>)
+              .value;
+      final nono =
+          (NonogramGenerator.generate(width: 5, height: 5, seed: p[2].seed)
+                  as SdkSuccess<NonogramPuzzle>)
+              .value;
+      final filled = [
+        for (var y = 0; y < 5; y++)
+          for (var x = 0; x < 5; x++) nono.picture[GridPoint(x, y)],
+      ].where((f) => f).length;
+      Finder inCard(String game, String text) => find.descendant(
+        of: find.byKey(Key('daily_$game')),
+        matching: find.text(text),
+      );
+      expect(inCard('sudoku', 'Sudoku'), findsOneWidget);
+      expect(inCard('sudoku', 'Clues: ${sudoku.givens}'), findsOneWidget);
+      expect(inCard('kenken', 'KenKen'), findsOneWidget);
+      expect(inCard('kenken', 'Cages: ${kenken.cages.length}'), findsOneWidget);
+      expect(inCard('nonogram', 'Nonogram'), findsOneWidget);
+      expect(inCard('nonogram', 'Filled cells: $filled'), findsOneWidget);
+    });
+
+    testWidgets('next and previous day change the puzzles and the date', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrap());
+      await tester.pump();
+      final today = dailyPuzzles(_day).first.fingerprint;
+      await _tap(tester, 'dailyNext');
+      expect(find.text('Day 2026-12-25 (UTC)'), findsOneWidget);
+      expect(find.text('Fingerprint $today'), findsNothing);
+      await _tap(tester, 'dailyPrev');
+      expect(find.text('Day 2026-12-24 (UTC)'), findsOneWidget);
+      expect(find.text('Fingerprint $today'), findsOneWidget);
+      await _tap(tester, 'dailyPrev');
+      expect(find.text('Day 2026-12-23 (UTC)'), findsOneWidget);
+    });
+
+    testWidgets('without an epochDay it uses the current UTC day', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrap(home: const DailyPuzzlesScreen()));
+      await tester.pump();
+      final now = epochDayUtc(DateTime.now().toUtc());
+      final d = DateTime.utc(1970).add(Duration(days: now));
+      final label =
+          '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      expect(find.text('Day $label (UTC)'), findsOneWidget);
+    });
+
+    testWidgets('every common screen shape lays out without overflow', (
+      tester,
+    ) async {
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 1;
+      for (final (size, rtl, scale) in const [
+        (Size(320, 568), false, 1.0),
+        (Size(360, 800), false, 1.0),
+        (Size(360, 800), true, 2.0),
+        (Size(820, 1180), false, 1.0),
+        (Size(568, 320), false, 1.0),
+        (Size(200, 700), false, 1.0),
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pumpWidget(_wrap(rtl: rtl, scale: scale));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '$size rtl $rtl x$scale',
+        );
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump();
+      }
+    });
+
+    testWidgets('the hub opens the daily puzzles', (tester) async {
+      await tester.pumpWidget(_wrap(home: const MiniGameHubScreen()));
+      await tester.pump();
+      await _tap(tester, 'hubDaily');
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(DailyPuzzlesScreen), findsOneWidget);
+    });
+  });
+}
