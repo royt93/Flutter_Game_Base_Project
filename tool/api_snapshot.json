@@ -1,5 +1,5 @@
 {
-  "version": "0.17.0",
+  "version": "0.19.0",
   "entrypoint": "lib/roy_casual_kit.dart",
   "exports": [
     "core/achievement_service.dart",
@@ -111,6 +111,7 @@
     "core/utils/memory_pairs_engine.dart",
     "core/utils/minesweeper_engine.dart",
     "core/utils/nonogram.dart",
+    "core/utils/nonogram_generator.dart",
     "core/utils/object_pool.dart",
     "core/utils/performance_budget.dart",
     "core/utils/pity_table.dart",
@@ -514,6 +515,8 @@
     "core/utils/nonogram.dart:NonogramSolveResult",
     "core/utils/nonogram.dart:NonogramSolver",
     "core/utils/nonogram.dart:NonogramStatus",
+    "core/utils/nonogram_generator.dart:NonogramGenerator",
+    "core/utils/nonogram_generator.dart:NonogramPuzzle",
     "core/utils/object_pool.dart:ObjectPool",
     "core/utils/performance_budget.dart:BudgetDirection",
     "core/utils/performance_budget.dart:BudgetPolicy",
@@ -1745,6 +1748,7 @@
     "core/utils/nonogram.dart:NonogramClues.create({ required List<List<int>> rows, required List<List<int>> columns, }): SdkResult<NonogramClues>",
     "core/utils/nonogram.dart:NonogramClues.fromGrid(Grid<bool> picture): SdkResult<NonogramClues>",
     "core/utils/nonogram.dart:NonogramSolver.solve(NonogramClues clues): NonogramSolveResult",
+    "core/utils/nonogram_generator.dart:NonogramGenerator.generate({ required int width, required int height, required int seed, double density = 0.5, int maxAttempts = 100, }): SdkResult<NonogramPuzzle>",
     "core/utils/object_pool.dart:ObjectPool.Function(): final T",
     "core/utils/object_pool.dart:ObjectPool.Function(T item): final void",
     "core/utils/object_pool.dart:ObjectPool.Function(T item): final void",
