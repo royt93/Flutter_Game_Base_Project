@@ -1,5 +1,7 @@
 ## Unreleased
 
+- The consumer app generator now defaults to the published `roy_casual_kit: ^0.18.0`; `--kitVersion` and `--kitPath` overrides are unchanged.
+
 ## 0.18.0
 
 - Added `MovingAverage.tryAdd` and `SmoothDamp.tryUpdate`: non-throwing twins of `add` and `update` for game loops, where one bad reading (a NaN frame time after returning from the background, say) should not stop the game. A NaN or infinite sample, a negative time or a step too large for a double is skipped: the mean or the current value comes back unchanged and the state is left alone. `add` and `update` still throw `ArgumentError`, unchanged.
