@@ -143,19 +143,31 @@ class _MinesweeperScreenState extends State<MinesweeperScreen> {
   static const _maxCell = 48.0;
 
   Widget _result() {
-    final over = _game.status != MinesweeperStatus.playing;
-    // The line is always laid out so the board does not jump when a game ends.
-    final text = Text(
-      over
-          ? (_game.status == MinesweeperStatus.won
-                ? 'mine_won'.tr
-                : 'mine_lost'.tr)
-          : ' ',
-      key: over ? const Key('mineResult') : null,
-      textAlign: TextAlign.center,
-      style: TextStyle(color: NeonTheme.ink, fontSize: 24),
+    final status = _game.status;
+    // Both messages are always laid out, only one shown, so the board never
+    // jumps however long either wraps (a placeholder of one line is not enough).
+    Widget message(String text, bool shown) => Visibility(
+      visible: shown,
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
+      child: Semantics(
+        liveRegion: shown,
+        child: Text(
+          text,
+          key: shown ? const Key('mineResult') : null,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: NeonTheme.ink, fontSize: 24),
+        ),
+      ),
     );
-    return over ? Semantics(liveRegion: true, child: text) : text;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        message('mine_won'.tr, status == MinesweeperStatus.won),
+        message('mine_lost'.tr, status == MinesweeperStatus.lost),
+      ],
+    );
   }
 
   Widget _panel() => Column(

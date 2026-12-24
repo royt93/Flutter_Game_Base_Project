@@ -288,6 +288,8 @@ void main() {
       // A board wider than the window can be scrolled sideways to reach the
       // last column.
       if (board.right > size.width) {
+        await tester.ensureVisible(find.byKey(const Key('mineBoard')));
+        await tester.pump();
         await tester.drag(
           find.byKey(const Key('mineBoard')),
           Offset(-(board.right - size.width + 40), 0),
@@ -317,6 +319,54 @@ void main() {
     await _tap(tester, 'mineFlagMode');
     await _tap(tester, 'mineCell40'); // flagging an open cell does nothing
     expect(StorageService.to.getString(_key), 'SENTINEL');
+  });
+
+  testWidgets('the board stays put for either message at the largest text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    double top() =>
+        tester.getTopLeft(find.byKey(const Key('mineBoard'))).dy +
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .pixels;
+    await tester.pumpWidget(_wrap(scale: 2));
+    await tester.pump();
+    final before = top();
+    // A won game: every safe cell open.
+    final e = _engine()..reveal(const GridPoint(4, 4));
+    final game = e.toJson();
+    final mines = (game['mines'] as List).cast<int>().toSet();
+    await _seedSave({
+      ...game,
+      'revealed': [
+        for (var i = 0; i < 81; i++)
+          if (!mines.contains(i)) i,
+      ],
+    });
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    await tester.pumpWidget(_wrap(scale: 2));
+    await tester.pump();
+    expect(find.text('All safe cells opened!'), findsOneWidget);
+    expect(top(), before);
+    // A lost game.
+    final mine = mines.first;
+    await _seedSave({
+      ...game,
+      'revealed': [mine],
+      'exploded': mine,
+    });
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    await tester.pumpWidget(_wrap(scale: 2));
+    await tester.pump();
+    expect(find.text('Mine hit!'), findsOneWidget);
+    expect(top(), before);
   });
 
   testWidgets('hub opens minesweeper', (tester) async {

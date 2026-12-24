@@ -8,6 +8,7 @@ import 'match3_lite_screen.dart';
 import 'merge_slide_screen.dart';
 import 'block_puzzle_screen.dart';
 import 'minesweeper_screen.dart';
+import 'nonogram_screen.dart';
 import 'sudoku_screen.dart';
 
 /// Selects between the classic Flame starter and the full-screen sprite arena.
@@ -90,6 +91,14 @@ class MiniGameHubScreen extends StatelessWidget {
                         semanticLabel: 'sudoku_title'.tr,
                         color: NeonTheme.magenta,
                         onTap: () => Get.to(() => const SudokuScreen()),
+                      ),
+                      const SizedBox(height: NeonTheme.s16),
+                      CommonButton(
+                        key: const Key('hubNonogram'),
+                        label: 'nono_title'.tr,
+                        semanticLabel: 'nono_title'.tr,
+                        color: NeonTheme.orange,
+                        onTap: () => Get.to(() => const NonogramScreen()),
                       ),
                     ],
                   ),
