@@ -109,6 +109,7 @@ export 'core/utils/grid_line_of_sight.dart';
 export 'core/utils/grid_pathfinding.dart';
 export 'core/utils/hex_grid.dart';
 export 'core/utils/input_buffer.dart';
+export 'core/utils/kenken.dart';
 export 'core/utils/loot_table.dart';
 export 'core/utils/maze_generator.dart';
 export 'core/utils/memory_pairs_engine.dart';
