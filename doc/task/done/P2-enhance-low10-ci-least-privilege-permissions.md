@@ -54,4 +54,5 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 
 - `ci.yml` có `permissions: contents: read, pull-requests: read` ở cấp workflow (`pull-requests: read` cho `dorny/paths-filter`).
 - Test mới `test/tool/workflow_permissions_test.dart` (8 test): mọi workflow phải có `permissions:` cấp cao nhất, không dùng `pull_request_target`, `ci.yml` chỉ đọc.
-- Chưa xác minh trên CI thật cho tới khi push; nếu job `changes` đỏ vì thiếu quyền thì bổ sung đúng quyền thiếu.
+- Đã xác minh trên CI thật (run 51588789027, commit `bfd754f7`): `analyze-test` và `quality-gate` xanh với quyền chỉ đọc, `consumer-smoke` bị bỏ qua theo thiết kế (chỉ chạy hằng tuần).
+- Chưa làm (cần chủ dự án quyết): `benchmark.yml` vẫn cấp `contents: write` và `pull-requests: write` trong khi repo chặn Actions tạo PR; hạ quyền này là đổi hành vi workflow khác nên để lại, chưa tự sửa.
