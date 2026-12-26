@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -285,6 +287,77 @@ int _hitoriSolutions(Grid<int> nums) {
   return count;
 }
 
+/// Counts 5 x 5 Akari placements by plain cell-by-cell backtracking: a bulb
+/// may not see an earlier bulb, then every white cell must be lit and every
+/// number must match at the end.
+int _akariSolutions(Grid<bool> black, Grid<int> clues) {
+  const n = 5;
+  final wall = [
+    for (var i = 0; i < n * n; i++) black[GridPoint(i % n, i ~/ n)],
+  ];
+  final bulb = List<bool>.filled(n * n, false);
+  bool see(int a, int b) {
+    if (a % n == b % n) {
+      for (var y = min(a ~/ n, b ~/ n) + 1; y < max(a ~/ n, b ~/ n); y++) {
+        if (wall[y * n + a % n]) return false;
+      }
+      return true;
+    }
+    if (a ~/ n == b ~/ n) {
+      for (var x = min(a % n, b % n) + 1; x < max(a % n, b % n); x++) {
+        if (wall[(a ~/ n) * n + x]) return false;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  bool done() {
+    for (var i = 0; i < n * n; i++) {
+      if (wall[i]) {
+        final c = clues[GridPoint(i % n, i ~/ n)];
+        if (c < 0) continue;
+        var have = 0;
+        for (final j in [
+          i - n,
+          i + n,
+          if (i % n > 0) i - 1,
+          if (i % n < n - 1) i + 1,
+        ]) {
+          if (j >= 0 && j < n * n && bulb[j]) have++;
+        }
+        if (have != c) return false;
+      } else if (!bulb[i]) {
+        var lit = false;
+        for (var j = 0; j < n * n && !lit; j++) {
+          lit = bulb[j] && see(i, j);
+        }
+        if (!lit) return false;
+      }
+    }
+    return true;
+  }
+
+  var count = 0;
+  void walk(int i) {
+    if (i == n * n) {
+      if (done()) count++;
+      return;
+    }
+    walk(i + 1);
+    if (wall[i]) return;
+    for (var j = 0; j < i; j++) {
+      if (bulb[j] && see(i, j)) return;
+    }
+    bulb[i] = true;
+    walk(i + 1);
+    bulb[i] = false;
+  }
+
+  walk(0);
+  return count;
+}
+
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -313,11 +386,19 @@ void main() {
       }
     });
 
-    test('six games, each seeded from its own dailySeed', () {
+    test('seven games, each seeded from its own dailySeed', () {
       final p = dailyPuzzles(_day);
       expect(
         [for (final x in p) x.game],
-        ['sudoku', 'kenken', 'nonogram', 'futoshiki', 'kakuro', 'hitori'],
+        [
+          'sudoku',
+          'kenken',
+          'nonogram',
+          'futoshiki',
+          'kakuro',
+          'hitori',
+          'akari',
+        ],
       );
       for (final x in p) {
         // A puzzle may use a later seed when the daily one makes none, never an earlier one.
@@ -389,6 +470,15 @@ void main() {
             seed: p[5].seed,
           ).value!;
           expect(_hitoriSolutions(hitori.numbers), 1, reason: 'hitori $day');
+          final akari = AkariGenerator.generate(
+            size: 5,
+            seed: p[6].seed,
+          ).value!;
+          expect(
+            _akariSolutions(akari.black, akari.clues),
+            1,
+            reason: 'akari $day',
+          );
         }
       },
     );
@@ -402,8 +492,8 @@ void main() {
     });
 
     test('negative and huge days do not throw', () {
-      expect(dailyPuzzles(-5), hasLength(6));
-      expect(dailyPuzzles(2000000), hasLength(6));
+      expect(dailyPuzzles(-5), hasLength(7));
+      expect(dailyPuzzles(2000000), hasLength(7));
     });
   });
 
@@ -424,8 +514,8 @@ void main() {
       ]) {
         expect(find.byKey(Key('daily_$g')), findsOneWidget);
       }
-      expect(find.text('Checked: exactly one answer'), findsNWidgets(6));
-      expect(find.textContaining('Fingerprint '), findsNWidgets(6));
+      expect(find.text('Checked: exactly one answer'), findsNWidgets(7));
+      expect(find.textContaining('Fingerprint '), findsNWidgets(7));
     });
 
     testWidgets('the fingerprint on screen is the one the code computes', (
@@ -489,6 +579,12 @@ void main() {
       expect(inCard('kakuro', 'Clues: $kakuroClues'), findsOneWidget);
       expect(inCard('hitori', 'Hitori'), findsOneWidget);
       expect(inCard('hitori', 'Shaded cells: $shaded'), findsOneWidget);
+      final akari = AkariGenerator.generate(size: 5, seed: p[6].seed).value!;
+      final bulbs = [
+        for (var i = 0; i < 25; i++) akari.solution[GridPoint(i % 5, i ~/ 5)],
+      ].where((v) => v).length;
+      expect(inCard('akari', 'Akari'), findsOneWidget);
+      expect(inCard('akari', 'Bulbs: $bulbs'), findsOneWidget);
     });
 
     testWidgets('next and previous day change the puzzles and the date', (

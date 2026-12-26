@@ -211,7 +211,38 @@ List<DailyPuzzle> dailyPuzzles(int epochDay) {
     );
   }
 
-  return [sudoku(), kenken(), nonogram(), futoshiki(), kakuro(), hitori()];
+  DailyPuzzle akari() {
+    final seed = seedOf('akari');
+    final p = AkariGenerator.generate(size: 5, seed: seed).value;
+    if (p == null) return const DailyPuzzle.unavailable('akari');
+    final solved = Akari.solve(size: 5, black: p.black, clues: p.clues).value!;
+    final cells = [
+      for (var y = 0; y < 5; y++)
+        for (var x = 0; x < 5; x++)
+          '${p.black[GridPoint(x, y)] ? 1 : 0}${p.clues[GridPoint(x, y)]}',
+    ];
+    return DailyPuzzle(
+      game: 'akari',
+      seed: seed,
+      fingerprint: _hex(cells.join(',')),
+      verified: solved.complete && solved.solutions.length == 1,
+      detailKey: 'daily_bulbs',
+      detailCount: [
+        for (var y = 0; y < 5; y++)
+          for (var x = 0; x < 5; x++) p.solution[GridPoint(x, y)],
+      ].where((v) => v).length,
+    );
+  }
+
+  return [
+    sudoku(),
+    kenken(),
+    nonogram(),
+    futoshiki(),
+    kakuro(),
+    hitori(),
+    akari(),
+  ];
 }
 
 String _dateOf(int epochDay) {
@@ -259,6 +290,7 @@ class _DailyPuzzlesScreenState extends State<DailyPuzzlesScreen> {
       'futoshiki' => 'futo_title',
       'kakuro' => 'kakuro_title',
       'hitori' => 'hitori_title',
+      'akari' => 'akari_title',
       _ => 'nono_title',
     }.tr;
     final style = TextStyle(color: NeonTheme.ink, fontSize: 16);

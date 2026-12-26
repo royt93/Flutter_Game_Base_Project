@@ -1,6 +1,7 @@
 ## Unreleased
 
 - Added public Akari (Light Up) solver/checker and seeded generator (3–7 per side): put bulbs on white cells so every white cell is lit, no bulb sees another, and each numbered black cell touches exactly that many bulbs. Every generated puzzle is proven to have exactly one placement, and numbers that are not needed are dropped.
+- Added an Akari example screen (5x5, place bulbs, live lighting, check, save/restore), a Mini-game Hub button and a seventh Daily puzzles card; new strings are present in all seven locales (machine-written, not native-reviewed).
 
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.23.0` (was `^0.22.0`); `--kitVersion` and `--kitPath` overrides are unchanged.
 
