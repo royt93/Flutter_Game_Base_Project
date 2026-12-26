@@ -1,5 +1,7 @@
 ## Unreleased
 
+- The consumer app generator now defaults to the published `roy_casual_kit: ^0.24.0` (was `^0.23.0`); `--kitVersion` and `--kitPath` overrides are unchanged.
+
 ## 0.24.0
 
 - Added public Slitherlink solver/checker and seeded generator (3–6 cells per side) with `SlitherlinkEdges` for the drawn loop: one closed loop along the grid lines, each number says how many sides of its cell are on the loop. Every generated puzzle is proven to have exactly one loop, and numbers that are not needed are dropped.
