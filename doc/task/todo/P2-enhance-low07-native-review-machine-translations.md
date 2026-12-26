@@ -56,3 +56,4 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 - Đã làm: `tool/translation_review.dart` (xuất/nhập CSV, chạy bằng `flutter test`, kiểm placeholder, chặn dữ liệu cũ, ghi nguyên tử), 7 test, hướng dẫn `docs/qa/translation_review.md`, 5 bảng CSV chờ duyệt ở `doc/task/evidence/LOW-07-translation-review/`.
 - Chưa làm (cần người thật): người bản ngữ điền cột `reviewed`; chụp màn hình th/ja trên máy; cập nhật ghi chú trạng thái duyệt trong `CLAUDE.md`. Không có bản dịch nào được coi là đã duyệt.
 - Giới hạn công cụ: chỉ sửa được bản đồ ngôn ngữ phẳng với thụt lề cố định hiện tại (nêu trong hướng dẫn).
+- Cập nhật 2026-12-26 (sau 0.26.0): 5 bảng CSV xuất lại từ bản dịch hiện tại, mỗi bảng 380 dòng (bản cũ 330 dòng, thiếu 50 chuỗi của Hitori, Akari, Slitherlink, Masyu, Nurikabe). Bảng cũ chưa có ô `reviewed` nào được điền nên thay thế không làm mất công của ai; bản cũ vẫn trong lịch sử git. Vẫn chưa có bản dịch nào được người bản ngữ duyệt.
