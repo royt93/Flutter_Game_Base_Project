@@ -13,6 +13,7 @@ import 'package:roy_casual_kit/core/utils/remote_schema_compiler.dart';
 import 'package:roy_casual_kit/core/utils/safe_json.dart';
 import 'package:roy_casual_kit/core/utils/sdk_result.dart';
 import 'package:roy_casual_kit/core/utils/slitherlink.dart';
+import 'package:roy_casual_kit/core/utils/tents_and_trees.dart';
 
 /// Functions whose doc comment promises "never throws". Each entry feeds the
 /// bad inputs that have broken such a promise before (an empty secret, a
@@ -131,6 +132,33 @@ void main() {
       );
       expect(
         () => SlitherlinkGenerator.generate(size: 99, seed: 0),
+        returnsNormally,
+      );
+    });
+
+    test('Tents and Trees APIs never throw on invalid inputs', () {
+      final b1 = Grid.filled(1, 1, false);
+      expect(
+        () => TentsAndTrees.solve(
+          size: 0,
+          trees: b1,
+          rowCounts: const [],
+          columnCounts: const [],
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => TentsAndTrees.check(
+          size: 0,
+          trees: b1,
+          rowCounts: const [],
+          columnCounts: const [],
+          tents: b1,
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => TentsAndTreesGenerator.generate(size: 99, seed: 0),
         returnsNormally,
       );
     });
