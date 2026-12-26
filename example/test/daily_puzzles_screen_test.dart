@@ -473,6 +473,88 @@ int _masyuSolutions(Grid<int> circles) {
   return count;
 }
 
+/// Counts 5 x 5 Nurikabe shadings by choosing which cells are land: the land
+/// must be exactly the numbered cells plus (sum of numbers - numbered cells)
+/// others. Each choice is judged with plain flood fills.
+int _nurikabeSolutions(Grid<int> clues) {
+  const n = 5;
+  final clue = [
+    for (var i = 0; i < n * n; i++) clues[GridPoint(i % n, i ~/ n)],
+  ];
+  final total = clue.fold<int>(0, (a, b) => a + b);
+  final forced = [
+    for (var i = 0; i < n * n; i++)
+      if (clue[i] > 0) i,
+  ];
+  final free = [
+    for (var i = 0; i < n * n; i++)
+      if (clue[i] == 0) i,
+  ];
+  final extra = total - forced.length;
+  if (extra < 0 || extra > free.length) return 0;
+  var count = 0;
+  final land = List<bool>.filled(n * n, false);
+  for (final i in forced) {
+    land[i] = true;
+  }
+  List<int> around(int c) => [
+    if (c % n > 0) c - 1,
+    if (c % n < n - 1) c + 1,
+    if (c ~/ n > 0) c - n,
+    if (c ~/ n < n - 1) c + n,
+  ];
+  bool valid() {
+    for (var y = 0; y + 1 < n; y++) {
+      for (var x = 0; x + 1 < n; x++) {
+        final i = y * n + x;
+        if (!land[i] && !land[i + 1] && !land[i + n] && !land[i + n + 1]) {
+          return false;
+        }
+      }
+    }
+    final seen = List<bool>.filled(n * n, false);
+    var seaGroups = 0;
+    for (var i = 0; i < n * n; i++) {
+      if (seen[i]) continue;
+      final cells = <int>[i];
+      seen[i] = true;
+      for (var k = 0; k < cells.length; k++) {
+        for (final j in around(cells[k])) {
+          if (!seen[j] && land[j] == land[i]) {
+            seen[j] = true;
+            cells.add(j);
+          }
+        }
+      }
+      if (!land[i]) {
+        seaGroups++;
+      } else {
+        final numbers = [
+          for (final c in cells)
+            if (clue[c] > 0) clue[c],
+        ];
+        if (numbers.length != 1 || numbers.single != cells.length) return false;
+      }
+    }
+    return seaGroups <= 1;
+  }
+
+  void pick(int from, int left) {
+    if (left == 0) {
+      if (valid()) count++;
+      return;
+    }
+    for (var k = from; k <= free.length - left; k++) {
+      land[free[k]] = true;
+      pick(k + 1, left - 1);
+      land[free[k]] = false;
+    }
+  }
+
+  pick(0, extra);
+  return count;
+}
+
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -501,7 +583,7 @@ void main() {
       }
     });
 
-    test('nine games, each seeded from its own dailySeed', () {
+    test('ten games, each seeded from its own dailySeed', () {
       final p = dailyPuzzles(_day);
       expect(
         [for (final x in p) x.game],
@@ -515,6 +597,7 @@ void main() {
           'akari',
           'slitherlink',
           'masyu',
+          'nurikabe',
         ],
       );
       for (final x in p) {
@@ -610,6 +693,11 @@ void main() {
             seed: p[8].seed,
           ).value!;
           expect(_masyuSolutions(masyu.circles), 1, reason: 'masyu $day');
+          final nuri = NurikabeGenerator.generate(
+            size: 5,
+            seed: p[9].seed,
+          ).value!;
+          expect(_nurikabeSolutions(nuri.clues), 1, reason: 'nurikabe $day');
         }
       },
     );
@@ -623,8 +711,8 @@ void main() {
     });
 
     test('negative and huge days do not throw', () {
-      expect(dailyPuzzles(-5), hasLength(9));
-      expect(dailyPuzzles(2000000), hasLength(9));
+      expect(dailyPuzzles(-5), hasLength(10));
+      expect(dailyPuzzles(2000000), hasLength(10));
     });
   });
 
@@ -645,11 +733,12 @@ void main() {
         'akari',
         'slitherlink',
         'masyu',
+        'nurikabe',
       ]) {
         expect(find.byKey(Key('daily_$g')), findsOneWidget);
       }
-      expect(find.text('Checked: exactly one answer'), findsNWidgets(9));
-      expect(find.textContaining('Fingerprint '), findsNWidgets(9));
+      expect(find.text('Checked: exactly one answer'), findsNWidgets(10));
+      expect(find.textContaining('Fingerprint '), findsNWidgets(10));
     });
 
     testWidgets('the fingerprint on screen is the one the code computes', (
@@ -736,6 +825,12 @@ void main() {
       ].where((c) => c != 0).length;
       expect(inCard('masyu', 'Masyu'), findsOneWidget);
       expect(inCard('masyu', 'Circles: $circles'), findsOneWidget);
+      final nuri = NurikabeGenerator.generate(size: 5, seed: p[9].seed).value!;
+      final islands = [
+        for (var i = 0; i < 25; i++) nuri.clues[GridPoint(i % 5, i ~/ 5)],
+      ].where((c) => c != 0).length;
+      expect(inCard('nurikabe', 'Nurikabe'), findsOneWidget);
+      expect(inCard('nurikabe', 'Islands: $islands'), findsOneWidget);
     });
 
     testWidgets('next and previous day change the puzzles and the date', (

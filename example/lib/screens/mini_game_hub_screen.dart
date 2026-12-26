@@ -7,6 +7,7 @@ import 'akari_screen.dart';
 import 'futoshiki_screen.dart';
 import 'hitori_screen.dart';
 import 'masyu_screen.dart';
+import 'nurikabe_screen.dart';
 import 'slitherlink_screen.dart';
 import 'kakuro_screen.dart';
 import 'game_demo_screen.dart';
@@ -172,6 +173,14 @@ class MiniGameHubScreen extends StatelessWidget {
                         semanticLabel: 'masyu_title'.tr,
                         color: NeonTheme.cyan,
                         onTap: () => Get.to(() => const MasyuScreen()),
+                      ),
+                      const SizedBox(height: NeonTheme.s16),
+                      CommonButton(
+                        key: const Key('hubNurikabe'),
+                        label: 'nuri_title'.tr,
+                        semanticLabel: 'nuri_title'.tr,
+                        color: NeonTheme.teal,
+                        onTap: () => Get.to(() => const NurikabeScreen()),
                       ),
                       const SizedBox(height: NeonTheme.s16),
                       CommonButton(
