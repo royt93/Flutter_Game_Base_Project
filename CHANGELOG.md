@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 0.22.0
+
 - Added public Futoshiki solver/checker and seeded generator (3–6 per side), with adjacent inequalities, fixed clues and bounded uniqueness checks.
 - Added Kakuro Lite solver/checker and seeded generator (3–5 per side): digits 1–9, no repeated digit within a row or column, target sums and fixed clues. This is an open-grid variant, not standard segmented Kakuro.
 - Added Futoshiki and Kakuro Lite example screens with save/restore, check and restart; Mini-game Hub links and Daily puzzles now cover all five generated puzzle types. New strings are present in all seven locales; machine-written locales still need native review.
