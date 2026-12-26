@@ -172,17 +172,17 @@ work did not finish. Other widgets show an explicit status you pass in.
 
 ## Puzzle pack: one proven answer, same puzzle everywhere, no server
 
-Sudoku, KenKen, Nonogram, Futoshiki, Kakuro Lite, Hitori, Akari, Slitherlink and Masyu can be generated on the device from a seed. What
+Sudoku, KenKen, Nonogram, Futoshiki, Kakuro Lite, Hitori, Akari, Slitherlink, Masyu and Nurikabe can be generated on the device from a seed. What
 that gives you, and what it does not:
 
 **Guaranteed (and tested)**
 
-- **Exactly one answer.** `SudokuGenerator`, `KenKenGenerator`, `FutoshikiGenerator`, `KakuroGenerator`, `HitoriGenerator`, `AkariGenerator`, `SlitherlinkGenerator` and `MasyuGenerator` keep a puzzle
+- **Exactly one answer.** `SudokuGenerator`, `KenKenGenerator`, `FutoshikiGenerator`, `KakuroGenerator`, `HitoriGenerator`, `AkariGenerator`, `SlitherlinkGenerator`, `MasyuGenerator` and `NurikabeGenerator` keep a puzzle
   only after the kit's own solver finds exactly one solution; a check that runs
   out of its node budget counts as "not unique", so a clue stays rather than
   risk a second answer. `NonogramGenerator` keeps a picture only when line
   reasoning alone finishes it, which means no other picture fits the clues.
-- **Same arguments, same puzzle.** All nine are deterministic: the same seed
+- **Same arguments, same puzzle.** All ten are deterministic: the same seed
   and settings give the same puzzle. `SeededRandom` is the kit's own generator,
   not `dart:math`, so it does not depend on the platform. `dailySeed(gameKey:,
   epochDay:)` turns a UTC day number into a seed with a frozen hash (FNV-1a), so
@@ -201,6 +201,8 @@ Akari (Light Up) supports sides 3–7: bulbs go on white cells, a bulb lights it
 Slitherlink supports boards of 3–6 cells per side: draw one closed loop along the grid lines so each number matches how many sides of its cell lie on the loop. `SlitherlinkEdges` holds the drawn edges as a horizontal and a vertical `Grid<bool>`. `SlitherlinkGenerator` outlines a random blob of cells, numbers every cell, then drops numbers while `Slitherlink.solve` still proves one loop; it does not promise a globally minimal clue set.
 
 Masyu supports boards of 4–6 cells per side: draw one closed loop through cell centres that passes every circle. At a white circle the loop goes straight and turns in at least one of the two cells beside it along the line; at a black circle it turns and goes straight through both cells beside it. `MasyuEdges` holds the drawn edges as a horizontal and a vertical `Grid<bool>`. `MasyuGenerator` draws a random loop, marks every cell where the loop obeys a circle rule, then drops circles while `Masyu.solve` still proves one loop; it does not promise a globally minimal circle set, and boards of 7 are not offered because generation there does not succeed reliably.
+
+Nurikabe supports sides 4–7: shade cells as sea so the sea is one connected piece with no 2x2 block, and every group of unshaded cells holds exactly one number equal to its size. `NurikabeGenerator` grows a random sea, puts one number on each island, and keeps the layout only when `Nurikabe.solve` proves one shading; it does not drop numbers afterwards, so puzzles are not minimal.
 
 **Not guaranteed**
 

@@ -8,6 +8,7 @@ import 'package:roy_casual_kit/core/utils/grid_pathfinding.dart';
 import 'package:roy_casual_kit/core/utils/hitori.dart';
 import 'package:roy_casual_kit/core/utils/kakuro.dart';
 import 'package:roy_casual_kit/core/utils/masyu.dart';
+import 'package:roy_casual_kit/core/utils/nurikabe.dart';
 import 'package:roy_casual_kit/core/utils/remote_schema_compiler.dart';
 import 'package:roy_casual_kit/core/utils/safe_json.dart';
 import 'package:roy_casual_kit/core/utils/sdk_result.dart';
@@ -130,6 +131,20 @@ void main() {
       );
       expect(
         () => SlitherlinkGenerator.generate(size: 99, seed: 0),
+        returnsNormally,
+      );
+    });
+
+    test('Nurikabe APIs never throw on invalid inputs', () {
+      final g1 = Grid.filled(1, 1, 0);
+      final b1 = Grid.filled(1, 1, false);
+      expect(() => Nurikabe.solve(size: 0, clues: g1), returnsNormally);
+      expect(
+        () => Nurikabe.check(size: 0, clues: g1, sea: b1),
+        returnsNormally,
+      );
+      expect(
+        () => NurikabeGenerator.generate(size: 99, seed: 0),
         returnsNormally,
       );
     });

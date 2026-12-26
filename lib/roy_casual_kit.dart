@@ -152,6 +152,7 @@ export 'core/utils/word_chain_engine.dart';
 export 'core/utils/word_search_generator.dart';
 export 'core/utils/nonogram.dart';
 export 'core/utils/nonogram_generator.dart';
+export 'core/utils/nurikabe.dart';
 export 'core/utils/object_pool.dart';
 export 'core/utils/pity_table.dart';
 export 'core/utils/performance_budget.dart';

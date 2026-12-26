@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Added public Nurikabe solver/checker and seeded generator (4–7 per side): shade cells as sea so the sea is one connected piece with no 2x2 block, and every group of unshaded cells holds exactly one number equal to its size. Every generated puzzle is proven to have exactly one shading.
+
 ## 0.25.0
 
 - Added public Masyu solver/checker and seeded generator (4–6 cells per side) with `MasyuEdges` for the drawn loop: one closed loop through cell centres that passes every circle, straight at a white circle with a turn in a neighbouring cell, turning at a black circle with straight cells either side. Every generated puzzle is proven to have exactly one loop, and circles that are not needed are dropped.
