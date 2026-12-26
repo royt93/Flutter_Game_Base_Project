@@ -1,5 +1,7 @@
 ## Unreleased
 
+- The consumer app generator now defaults to the published `roy_casual_kit: ^0.22.0` (was `^0.21.0`); `--kitVersion` and `--kitPath` overrides are unchanged.
+
 ## 0.22.0
 
 - Added public Futoshiki solver/checker and seeded generator (3–6 per side), with adjacent inequalities, fixed clues and bounded uniqueness checks.
