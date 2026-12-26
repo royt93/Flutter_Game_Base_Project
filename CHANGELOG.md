@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 0.27.0
+
 - Added public Tents and Trees solver/checker and seeded generator (4–7 per side): put one tent beside every tree (by a side), tents and trees pair off one to one, no two tents touch even at a corner, and each row and column holds its stated number of tents. Every generated puzzle is proven to have exactly one placement.
 - Added a Tents and Trees example screen (5x5, tap to place tents, row and column totals, check, save/restore), a Mini-game Hub button and an eleventh Daily puzzles card; new strings are present in all seven locales (machine-written, not native-reviewed).
 
