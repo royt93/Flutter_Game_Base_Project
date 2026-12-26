@@ -1,6 +1,7 @@
 ## Unreleased
 
 - Added public Hitori solver/checker and seeded generator (3–7 per side): shade cells so no number repeats among unshaded cells of a row or column, shaded cells never touch by an edge, and unshaded cells stay connected. Every generated puzzle is proven to have exactly one shading.
+- Added a Hitori example screen (5x5, shade, check, save/restore), a Mini-game Hub button and a sixth Daily puzzles card; new strings are present in all seven locales (machine-written, not native-reviewed).
 
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.22.0` (was `^0.21.0`); `--kitVersion` and `--kitPath` overrides are unchanged.
 

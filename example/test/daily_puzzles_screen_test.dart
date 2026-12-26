@@ -218,6 +218,73 @@ int _numberSolutions(
   return count;
 }
 
+/// Counts 5 x 5 Hitori shadings by walking row masks: no two shaded cells touch
+/// (so a row mask has no adjacent bits and consecutive rows share no bit), then
+/// repeats among unshaded cells and one connected region are checked directly.
+int _hitoriSolutions(Grid<int> nums) {
+  const n = 5;
+  final masks = [
+    for (var m = 0; m < 1 << n; m++)
+      if (m & (m >> 1) == 0) m,
+  ];
+  var count = 0;
+  final rows = List<int>.filled(n, 0);
+  bool valid() {
+    bool dark(int x, int y) => rows[y] >> x & 1 == 1;
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < n; x++) {
+        if (dark(x, y)) continue;
+        for (var k = x + 1; k < n; k++) {
+          if (!dark(k, y) && nums[GridPoint(k, y)] == nums[GridPoint(x, y)]) {
+            return false;
+          }
+        }
+        for (var k = y + 1; k < n; k++) {
+          if (!dark(x, k) && nums[GridPoint(x, k)] == nums[GridPoint(x, y)]) {
+            return false;
+          }
+        }
+      }
+    }
+    final seen = <int>{};
+    final todo = <int>[];
+    var open = 0;
+    for (var i = 0; i < n * n; i++) {
+      if (dark(i % n, i ~/ n)) continue;
+      open++;
+      if (todo.isEmpty && seen.isEmpty) {
+        todo.add(i);
+        seen.add(i);
+      }
+    }
+    while (todo.isNotEmpty) {
+      final i = todo.removeLast();
+      final x = i % n, y = i ~/ n;
+      for (final (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
+        final nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= n || ny >= n || dark(nx, ny)) continue;
+        if (seen.add(ny * n + nx)) todo.add(ny * n + nx);
+      }
+    }
+    return open > 0 && seen.length == open;
+  }
+
+  void walk(int y) {
+    if (y == n) {
+      if (valid()) count++;
+      return;
+    }
+    for (final m in masks) {
+      if (y > 0 && rows[y - 1] & m != 0) continue;
+      rows[y] = m;
+      walk(y + 1);
+    }
+  }
+
+  walk(0);
+  return count;
+}
+
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -246,11 +313,11 @@ void main() {
       }
     });
 
-    test('three games, each seeded from its own dailySeed', () {
+    test('six games, each seeded from its own dailySeed', () {
       final p = dailyPuzzles(_day);
       expect(
         [for (final x in p) x.game],
-        ['sudoku', 'kenken', 'nonogram', 'futoshiki', 'kakuro'],
+        ['sudoku', 'kenken', 'nonogram', 'futoshiki', 'kakuro', 'hitori'],
       );
       for (final x in p) {
         // A puzzle may use a later seed when the daily one makes none, never an earlier one.
@@ -317,6 +384,11 @@ void main() {
             ),
             1,
           );
+          final hitori = HitoriGenerator.generate(
+            size: 5,
+            seed: p[5].seed,
+          ).value!;
+          expect(_hitoriSolutions(hitori.numbers), 1, reason: 'hitori $day');
         }
       },
     );
@@ -330,8 +402,8 @@ void main() {
     });
 
     test('negative and huge days do not throw', () {
-      expect(dailyPuzzles(-5), hasLength(5));
-      expect(dailyPuzzles(2000000), hasLength(5));
+      expect(dailyPuzzles(-5), hasLength(6));
+      expect(dailyPuzzles(2000000), hasLength(6));
     });
   });
 
@@ -342,11 +414,18 @@ void main() {
       await tester.pumpWidget(_wrap());
       await tester.pump();
       expect(find.text('Day 2026-12-24 (UTC)'), findsOneWidget);
-      for (final g in ['sudoku', 'kenken', 'nonogram', 'futoshiki', 'kakuro']) {
+      for (final g in [
+        'sudoku',
+        'kenken',
+        'nonogram',
+        'futoshiki',
+        'kakuro',
+        'hitori',
+      ]) {
         expect(find.byKey(Key('daily_$g')), findsOneWidget);
       }
-      expect(find.text('Checked: exactly one answer'), findsNWidgets(5));
-      expect(find.textContaining('Fingerprint '), findsNWidgets(5));
+      expect(find.text('Checked: exactly one answer'), findsNWidgets(6));
+      expect(find.textContaining('Fingerprint '), findsNWidgets(6));
     });
 
     testWidgets('the fingerprint on screen is the one the code computes', (
@@ -392,6 +471,24 @@ void main() {
       expect(inCard('kenken', 'Cages: ${kenken.cages.length}'), findsOneWidget);
       expect(inCard('nonogram', 'Nonogram'), findsOneWidget);
       expect(inCard('nonogram', 'Filled cells: $filled'), findsOneWidget);
+      final futo = FutoshikiGenerator.generate(size: 4, seed: p[3].seed).value!;
+      final kakuro = KakuroGenerator.generate(size: 4, seed: p[4].seed).value!;
+      final hitori = HitoriGenerator.generate(size: 5, seed: p[5].seed).value!;
+      final kakuroClues = [
+        for (var i = 0; i < 16; i++) kakuro.givens[GridPoint(i % 4, i ~/ 4)],
+      ].where((v) => v != 0).length;
+      final shaded = [
+        for (var i = 0; i < 25; i++) hitori.solution[GridPoint(i % 5, i ~/ 5)],
+      ].where((v) => v).length;
+      expect(inCard('futoshiki', 'Futoshiki'), findsOneWidget);
+      expect(
+        inCard('futoshiki', 'Inequalities: ${futo.constraints.length}'),
+        findsOneWidget,
+      );
+      expect(inCard('kakuro', 'Kakuro Lite'), findsOneWidget);
+      expect(inCard('kakuro', 'Clues: $kakuroClues'), findsOneWidget);
+      expect(inCard('hitori', 'Hitori'), findsOneWidget);
+      expect(inCard('hitori', 'Shaded cells: $shaded'), findsOneWidget);
     });
 
     testWidgets('next and previous day change the puzzles and the date', (

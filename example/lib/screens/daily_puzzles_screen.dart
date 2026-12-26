@@ -189,7 +189,29 @@ List<DailyPuzzle> dailyPuzzles(int epochDay) {
     );
   }
 
-  return [sudoku(), kenken(), nonogram(), futoshiki(), kakuro()];
+  DailyPuzzle hitori() {
+    final seed = seedOf('hitori');
+    final p = HitoriGenerator.generate(size: 5, seed: seed).value;
+    if (p == null) return const DailyPuzzle.unavailable('hitori');
+    final solved = Hitori.solve(size: 5, numbers: p.numbers).value!;
+    final numbers = [
+      for (var y = 0; y < 5; y++)
+        for (var x = 0; x < 5; x++) p.numbers[GridPoint(x, y)],
+    ];
+    return DailyPuzzle(
+      game: 'hitori',
+      seed: seed,
+      fingerprint: _hex(numbers.join()),
+      verified: solved.complete && solved.solutions.length == 1,
+      detailKey: 'daily_shaded',
+      detailCount: [
+        for (var y = 0; y < 5; y++)
+          for (var x = 0; x < 5; x++) p.solution[GridPoint(x, y)],
+      ].where((v) => v).length,
+    );
+  }
+
+  return [sudoku(), kenken(), nonogram(), futoshiki(), kakuro(), hitori()];
 }
 
 String _dateOf(int epochDay) {
@@ -236,6 +258,7 @@ class _DailyPuzzlesScreenState extends State<DailyPuzzlesScreen> {
       'kenken' => 'kenken_title',
       'futoshiki' => 'futo_title',
       'kakuro' => 'kakuro_title',
+      'hitori' => 'hitori_title',
       _ => 'nono_title',
     }.tr;
     final style = TextStyle(color: NeonTheme.ink, fontSize: 16);

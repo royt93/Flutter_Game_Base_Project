@@ -4,6 +4,7 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 
 import 'daily_puzzles_screen.dart';
 import 'futoshiki_screen.dart';
+import 'hitori_screen.dart';
 import 'kakuro_screen.dart';
 import 'game_demo_screen.dart';
 import 'sprite_arena_demo_screen.dart';
@@ -136,6 +137,14 @@ class MiniGameHubScreen extends StatelessWidget {
                         semanticLabel: 'kakuro_title'.tr,
                         color: NeonTheme.orange,
                         onTap: () => Get.to(() => const KakuroScreen()),
+                      ),
+                      const SizedBox(height: NeonTheme.s16),
+                      CommonButton(
+                        key: const Key('hubHitori'),
+                        label: 'hitori_title'.tr,
+                        semanticLabel: 'hitori_title'.tr,
+                        color: NeonTheme.cyan,
+                        onTap: () => Get.to(() => const HitoriScreen()),
                       ),
                       const SizedBox(height: NeonTheme.s16),
                       CommonButton(

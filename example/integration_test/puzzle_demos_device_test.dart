@@ -9,6 +9,7 @@ import 'package:roy_casual_kit_example/main.dart' as app;
 import 'package:roy_casual_kit_example/screens/block_puzzle_screen.dart';
 import 'package:roy_casual_kit_example/screens/daily_puzzles_screen.dart';
 import 'package:roy_casual_kit_example/screens/futoshiki_screen.dart';
+import 'package:roy_casual_kit_example/screens/hitori_screen.dart';
 import 'package:roy_casual_kit_example/screens/kakuro_screen.dart';
 import 'package:roy_casual_kit_example/screens/kenken_screen.dart';
 import 'package:roy_casual_kit_example/screens/minesweeper_screen.dart';
@@ -34,6 +35,7 @@ void main() {
     'word_chain_save_v1',
     'futo_save_v1',
     'kakuro_save_v1',
+    'hitori_save_v1',
   ];
 
   Future<NavigatorState> boot(WidgetTester tester) async {
@@ -137,6 +139,32 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('hitori: shade, restore, solve and reset on device', (
+    tester,
+  ) async {
+    final nav = await boot(tester);
+    final puzzle = HitoriGenerator.generate(size: 5, seed: 1).value!;
+    final answer = [
+      for (var i = 0; i < 25; i++) puzzle.solution[GridPoint(i % 5, i ~/ 5)],
+    ];
+    final first = answer.indexOf(true);
+    await open(tester, nav, const HitoriScreen(seed: 1));
+    expectNoOverflow(tester, 'hitoriBoard');
+    await tapKey(tester, 'hitoriCell$first');
+    expect(saved('hitori_save_v1')['shaded'][first], 1);
+    await close(tester, nav);
+    await open(tester, nav, const HitoriScreen(seed: 1));
+    expect(saved('hitori_save_v1')['shaded'][first], 1);
+    for (var i = 0; i < 25; i++) {
+      if (answer[i] && i != first) await tapKey(tester, 'hitoriCell$i');
+    }
+    await tapKey(tester, 'hitoriCheck');
+    expect(find.byKey(const Key('hitoriSolved')), findsOneWidget);
+    await tapKey(tester, 'hitoriNew');
+    expect(saved('hitori_save_v1')['shaded'], List.filled(25, 0));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('minesweeper: open, chord, win and restore on device', (
     tester,
@@ -328,7 +356,7 @@ void main() {
     await open(tester, nav, const DailyPuzzlesScreen(epochDay: 20811));
     final today = dailyPuzzles(20811).first.fingerprint;
     expect(find.text('Fingerprint $today'), findsOneWidget);
-    expect(find.text('Checked: exactly one answer'), findsNWidgets(5));
+    expect(find.text('Checked: exactly one answer'), findsNWidgets(6));
     await tapKey(tester, 'dailyNext');
     expect(find.text('Fingerprint $today'), findsNothing);
     await tapKey(tester, 'dailyPrev');

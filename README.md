@@ -210,7 +210,7 @@ Hitori supports sides 3–7: shade cells so no number repeats among the unshaded
   pin the kit version if players compare scores across app versions.
 
 The example app's **Daily puzzles** screen (`example/lib/screens/daily_puzzles_screen.dart`)
-shows all of this: today's five puzzles from `dailySeed`, a short fingerprint
+shows all of this: today's six puzzles from `dailySeed`, a short fingerprint
 you can compare between two devices, and a line saying the solver was run just
 now and found one answer. `example/test/daily_puzzles_screen_test.dart` checks
 the answer count again with its own brute-force solvers, not the kit's.
