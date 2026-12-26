@@ -1,5 +1,7 @@
 ## Unreleased
 
+- The consumer app generator now defaults to the published `roy_casual_kit: ^0.26.0` (was `^0.25.0`); `--kitVersion` and `--kitPath` overrides are unchanged.
+
 ## 0.26.0
 
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.25.0` (was `^0.24.0`); `--kitVersion` and `--kitPath` overrides are unchanged.

@@ -811,7 +811,7 @@ dart run tool/remote_schema_compiler.dart --schema=event_schema.json --outDir=li
 dart run tool/create_consumer_app.dart --name=my_game --org=com.example
 dart run tool/kit_doctor.dart [--ci] # one-shot health check: analyze + API gate + quality gates + git tree (+ latest CI); exit 1 on FAIL
 ```
-The consumer generator defaults to the hosted dependency `roy_casual_kit: ^0.25.0`.
+The consumer generator defaults to the hosted dependency `roy_casual_kit: ^0.26.0`.
 Use `--kitVersion=<constraint>` to override it or `--kitPath=<path>` for a local checkout.
 `accessibility_audit_check`, `dependency_sbom_check`, `asset_license_check`,
 `performance_budget_check`, and `deprecation_check` are wired into CI's
