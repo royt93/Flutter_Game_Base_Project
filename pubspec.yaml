@@ -1,6 +1,6 @@
 name: roy_casual_kit
 description: "Casual-game SDK for Flutter (GetX + Flame): storage, i18n, audio, economy, live-ops, candy widgets, and offline seeded puzzle generators with one proven solution."
-version: 0.22.0
+version: 0.23.0
 homepage: https://github.com/royt93/Flutter_Game_Base_Project
 repository: https://github.com/royt93/Flutter_Game_Base_Project
 issue_tracker: https://github.com/royt93/Flutter_Game_Base_Project/issues
