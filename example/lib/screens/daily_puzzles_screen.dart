@@ -258,6 +258,25 @@ List<DailyPuzzle> dailyPuzzles(int epochDay) {
     );
   }
 
+  DailyPuzzle masyu() {
+    final seed = seedOf('masyu');
+    final p = MasyuGenerator.generate(size: 5, seed: seed).value;
+    if (p == null) return const DailyPuzzle.unavailable('masyu');
+    final solved = Masyu.solve(size: 5, circles: p.circles).value!;
+    final cells = [
+      for (var y = 0; y < 5; y++)
+        for (var x = 0; x < 5; x++) p.circles[GridPoint(x, y)],
+    ];
+    return DailyPuzzle(
+      game: 'masyu',
+      seed: seed,
+      fingerprint: _hex(cells.join(',')),
+      verified: solved.complete && solved.solutions.length == 1,
+      detailKey: 'daily_masyu',
+      detailCount: cells.where((c) => c != 0).length,
+    );
+  }
+
   return [
     sudoku(),
     kenken(),
@@ -267,6 +286,7 @@ List<DailyPuzzle> dailyPuzzles(int epochDay) {
     hitori(),
     akari(),
     slitherlink(),
+    masyu(),
   ];
 }
 
@@ -317,6 +337,7 @@ class _DailyPuzzlesScreenState extends State<DailyPuzzlesScreen> {
       'hitori' => 'hitori_title',
       'akari' => 'akari_title',
       'slitherlink' => 'slither_title',
+      'masyu' => 'masyu_title',
       _ => 'nono_title',
     }.tr;
     final style = TextStyle(color: NeonTheme.ink, fontSize: 16);

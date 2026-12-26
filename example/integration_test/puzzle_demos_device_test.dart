@@ -11,6 +11,7 @@ import 'package:roy_casual_kit_example/screens/daily_puzzles_screen.dart';
 import 'package:roy_casual_kit_example/screens/akari_screen.dart';
 import 'package:roy_casual_kit_example/screens/futoshiki_screen.dart';
 import 'package:roy_casual_kit_example/screens/hitori_screen.dart';
+import 'package:roy_casual_kit_example/screens/masyu_screen.dart';
 import 'package:roy_casual_kit_example/screens/slitherlink_screen.dart';
 import 'package:roy_casual_kit_example/screens/kakuro_screen.dart';
 import 'package:roy_casual_kit_example/screens/kenken_screen.dart';
@@ -40,6 +41,7 @@ void main() {
     'hitori_save_v1',
     'akari_save_v1',
     'slither_save_v1',
+    'masyu_save_v1',
   ];
 
   Future<NavigatorState> boot(WidgetTester tester) async {
@@ -226,6 +228,39 @@ void main() {
     await tapKey(tester, 'slitherNew');
     expect(saved('slither_save_v1')['h'], List.filled(20, 0));
     expect(saved('slither_save_v1')['v'], List.filled(20, 0));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('masyu: draw, restore, solve and reset on device', (
+    tester,
+  ) async {
+    final nav = await boot(tester);
+    final puzzle = MasyuGenerator.generate(size: 5, seed: 1).value!;
+    final h = [
+      for (var i = 0; i < 20; i++)
+        puzzle.solution.horizontal[GridPoint(i % 4, i ~/ 4)],
+    ];
+    final v = [
+      for (var i = 0; i < 20; i++)
+        puzzle.solution.vertical[GridPoint(i % 5, i ~/ 5)],
+    ];
+    final first = h.indexOf(true);
+    await open(tester, nav, const MasyuScreen(seed: 1));
+    expectNoOverflow(tester, 'masyuBoard');
+    await tapKey(tester, 'masyuH$first');
+    expect(saved('masyu_save_v1')['h'][first], 1);
+    await close(tester, nav);
+    await open(tester, nav, const MasyuScreen(seed: 1));
+    expect(saved('masyu_save_v1')['h'][first], 1);
+    for (var i = 0; i < 20; i++) {
+      if (h[i] && i != first) await tapKey(tester, 'masyuH$i');
+      if (v[i]) await tapKey(tester, 'masyuV$i');
+    }
+    await tapKey(tester, 'masyuCheck');
+    expect(find.byKey(const Key('masyuSolved')), findsOneWidget);
+    await tapKey(tester, 'masyuNew');
+    expect(saved('masyu_save_v1')['h'], List.filled(20, 0));
+    expect(saved('masyu_save_v1')['v'], List.filled(20, 0));
     expect(tester.takeException(), isNull);
   });
 
@@ -419,7 +454,7 @@ void main() {
     await open(tester, nav, const DailyPuzzlesScreen(epochDay: 20811));
     final today = dailyPuzzles(20811).first.fingerprint;
     expect(find.text('Fingerprint $today'), findsOneWidget);
-    expect(find.text('Checked: exactly one answer'), findsNWidgets(8));
+    expect(find.text('Checked: exactly one answer'), findsNWidgets(9));
     await tapKey(tester, 'dailyNext');
     expect(find.text('Fingerprint $today'), findsNothing);
     await tapKey(tester, 'dailyPrev');

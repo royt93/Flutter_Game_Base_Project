@@ -410,6 +410,69 @@ int _slitherlinkSolutions(Grid<int> clues) {
   return count;
 }
 
+/// Counts 5 x 5 Masyu loops by trying every set of inside cells on the 4 x 4
+/// cell grid whose outline joins the 5 x 5 points: the outline must be one
+/// simple loop, and every circle's rule is checked from the drawn directions.
+int _masyuSolutions(Grid<int> circles) {
+  const n = 5, m = 4;
+  var count = 0;
+  for (var mask = 1; mask < 1 << (m * m); mask++) {
+    bool inside(int x, int y) =>
+        x >= 0 && y >= 0 && x < m && y < m && (mask >> (y * m + x)) & 1 == 1;
+    // Directions drawn at point (x, y): an edge exists when the two cells it
+    // separates differ.
+    List<(int, int)> out(int x, int y) => [
+      if (inside(x - 1, y - 1) != inside(x - 1, y)) (-1, 0),
+      if (inside(x, y - 1) != inside(x, y)) (1, 0),
+      if (inside(x - 1, y - 1) != inside(x, y - 1)) (0, -1),
+      if (inside(x - 1, y) != inside(x, y)) (0, 1),
+    ];
+    var ok = true;
+    var points = 0;
+    final parent = List<int>.generate(n * n, (i) => i);
+    int find(int a) => parent[a] == a ? a : parent[a] = find(parent[a]);
+    for (var i = 0; i < n * n && ok; i++) {
+      final d = out(i % n, i ~/ n);
+      if (d.isEmpty) continue;
+      if (d.length != 2) {
+        ok = false;
+        break;
+      }
+      points++;
+      for (final (dx, dy) in d) {
+        parent[find(i)] = find((i ~/ n + dy) * n + i % n + dx);
+      }
+    }
+    if (!ok || points == 0) continue;
+    if ({
+          for (var i = 0; i < n * n; i++)
+            if (out(i % n, i ~/ n).isNotEmpty) find(i),
+        }.length !=
+        1) {
+      continue;
+    }
+    bool straight(List<(int, int)> d) =>
+        d[0].$1 == -d[1].$1 && d[0].$2 == -d[1].$2;
+    for (var i = 0; i < n * n && ok; i++) {
+      final kind = circles[GridPoint(i % n, i ~/ n)];
+      if (kind == 0) continue;
+      final d = out(i % n, i ~/ n);
+      if (d.length != 2) {
+        ok = false;
+        break;
+      }
+      bool through(int dx, int dy) => straight(out(i % n + dx, i ~/ n + dy));
+      if (kind == 1) {
+        ok = straight(d) && d.any((v) => !through(v.$1, v.$2));
+      } else {
+        ok = !straight(d) && d.every((v) => through(v.$1, v.$2));
+      }
+    }
+    if (ok) count++;
+  }
+  return count;
+}
+
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -438,7 +501,7 @@ void main() {
       }
     });
 
-    test('eight games, each seeded from its own dailySeed', () {
+    test('nine games, each seeded from its own dailySeed', () {
       final p = dailyPuzzles(_day);
       expect(
         [for (final x in p) x.game],
@@ -451,6 +514,7 @@ void main() {
           'hitori',
           'akari',
           'slitherlink',
+          'masyu',
         ],
       );
       for (final x in p) {
@@ -541,6 +605,11 @@ void main() {
             1,
             reason: 'slitherlink $day',
           );
+          final masyu = MasyuGenerator.generate(
+            size: 5,
+            seed: p[8].seed,
+          ).value!;
+          expect(_masyuSolutions(masyu.circles), 1, reason: 'masyu $day');
         }
       },
     );
@@ -554,8 +623,8 @@ void main() {
     });
 
     test('negative and huge days do not throw', () {
-      expect(dailyPuzzles(-5), hasLength(8));
-      expect(dailyPuzzles(2000000), hasLength(8));
+      expect(dailyPuzzles(-5), hasLength(9));
+      expect(dailyPuzzles(2000000), hasLength(9));
     });
   });
 
@@ -575,11 +644,12 @@ void main() {
         'hitori',
         'akari',
         'slitherlink',
+        'masyu',
       ]) {
         expect(find.byKey(Key('daily_$g')), findsOneWidget);
       }
-      expect(find.text('Checked: exactly one answer'), findsNWidgets(8));
-      expect(find.textContaining('Fingerprint '), findsNWidgets(8));
+      expect(find.text('Checked: exactly one answer'), findsNWidgets(9));
+      expect(find.textContaining('Fingerprint '), findsNWidgets(9));
     });
 
     testWidgets('the fingerprint on screen is the one the code computes', (
@@ -660,6 +730,12 @@ void main() {
       ).value!.edgeCount;
       expect(inCard('slitherlink', 'Slitherlink'), findsOneWidget);
       expect(inCard('slitherlink', 'Loop edges: $loop'), findsOneWidget);
+      final masyu = MasyuGenerator.generate(size: 5, seed: p[8].seed).value!;
+      final circles = [
+        for (var i = 0; i < 25; i++) masyu.circles[GridPoint(i % 5, i ~/ 5)],
+      ].where((c) => c != 0).length;
+      expect(inCard('masyu', 'Masyu'), findsOneWidget);
+      expect(inCard('masyu', 'Circles: $circles'), findsOneWidget);
     });
 
     testWidgets('next and previous day change the puzzles and the date', (

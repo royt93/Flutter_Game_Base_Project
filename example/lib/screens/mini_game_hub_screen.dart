@@ -6,6 +6,7 @@ import 'daily_puzzles_screen.dart';
 import 'akari_screen.dart';
 import 'futoshiki_screen.dart';
 import 'hitori_screen.dart';
+import 'masyu_screen.dart';
 import 'slitherlink_screen.dart';
 import 'kakuro_screen.dart';
 import 'game_demo_screen.dart';
@@ -163,6 +164,14 @@ class MiniGameHubScreen extends StatelessWidget {
                         semanticLabel: 'slither_title'.tr,
                         color: NeonTheme.teal,
                         onTap: () => Get.to(() => const SlitherlinkScreen()),
+                      ),
+                      const SizedBox(height: NeonTheme.s16),
+                      CommonButton(
+                        key: const Key('hubMasyu'),
+                        label: 'masyu_title'.tr,
+                        semanticLabel: 'masyu_title'.tr,
+                        color: NeonTheme.cyan,
+                        onTap: () => Get.to(() => const MasyuScreen()),
                       ),
                       const SizedBox(height: NeonTheme.s16),
                       CommonButton(

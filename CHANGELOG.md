@@ -1,6 +1,7 @@
 ## Unreleased
 
 - Added public Masyu solver/checker and seeded generator (4–6 cells per side) with `MasyuEdges` for the drawn loop: one closed loop through cell centres that passes every circle, straight at a white circle with a turn in a neighbouring cell, turning at a black circle with straight cells either side. Every generated puzzle is proven to have exactly one loop, and circles that are not needed are dropped.
+- Added a Masyu example screen (5x5, tap the lines between cells, white and black circles, check, save/restore), a Mini-game Hub button and a ninth Daily puzzles card; new strings are present in all seven locales (machine-written, not native-reviewed).
 
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.24.0` (was `^0.23.0`); `--kitVersion` and `--kitPath` overrides are unchanged.
 
