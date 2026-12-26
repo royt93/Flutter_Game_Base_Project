@@ -51,3 +51,8 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 2. Bổ sung đầy đủ **Unit Test + Widget Test + Integration Test** cho mọi trường hợp liên quan (rỗng, null, sai định dạng, giá trị cực đại, mất mạng/timeout nếu áp dụng; không áp dụng thì ghi rõ lý do).
 3. Chạy **Smoke Test trên thiết bị thật hoặc giả lập** có bằng chứng lưu lại (log, ảnh); xác nhận không có quảng cáo thật (gói này không có SDK quảng cáo; vẫn ghi nhận trong log). Nếu chưa có máy chủ dự án chỉ định thì dừng và hỏi, không tự chọn máy.
 4. **CHỈ KHI** tính năng chạy đúng và điểm tự chấm **> 9/10** mới được commit và push, đồng thời chuyển file task này từ `doc/task/todo/` sang `doc/task/done/` kèm mục "Kết quả thực hiện" trung thực. Nếu điểm từ 9 trở xuống: không commit, ghi lại phần còn thiếu và làm vòng tiếp theo.
+
+## Tiến độ (2026-12-26, chưa đóng)
+- Đã làm: `tool/translation_review.dart` (xuất/nhập CSV, chạy bằng `flutter test`, kiểm placeholder, chặn dữ liệu cũ, ghi nguyên tử), 7 test, hướng dẫn `docs/qa/translation_review.md`, 5 bảng CSV chờ duyệt ở `doc/task/evidence/LOW-07-translation-review/`.
+- Chưa làm (cần người thật): người bản ngữ điền cột `reviewed`; chụp màn hình th/ja trên máy; cập nhật ghi chú trạng thái duyệt trong `CLAUDE.md`. Không có bản dịch nào được coi là đã duyệt.
+- Giới hạn công cụ: chỉ sửa được bản đồ ngôn ngữ phẳng với thụt lề cố định hiện tại (nêu trong hướng dẫn).

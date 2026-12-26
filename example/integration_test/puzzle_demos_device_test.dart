@@ -8,6 +8,8 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/main.dart' as app;
 import 'package:roy_casual_kit_example/screens/block_puzzle_screen.dart';
 import 'package:roy_casual_kit_example/screens/daily_puzzles_screen.dart';
+import 'package:roy_casual_kit_example/screens/futoshiki_screen.dart';
+import 'package:roy_casual_kit_example/screens/kakuro_screen.dart';
 import 'package:roy_casual_kit_example/screens/kenken_screen.dart';
 import 'package:roy_casual_kit_example/screens/minesweeper_screen.dart';
 import 'package:roy_casual_kit_example/screens/nonogram_screen.dart';
@@ -30,6 +32,8 @@ void main() {
     'nonogram_save_v1',
     'kenken_save_v1',
     'word_chain_save_v1',
+    'futo_save_v1',
+    'kakuro_save_v1',
   ];
 
   Future<NavigatorState> boot(WidgetTester tester) async {
@@ -87,6 +91,51 @@ void main() {
       lessThanOrEqualTo(view.width + 0.5),
       reason: '$boardKey right',
     );
+  }
+
+  for (final game in ['futo', 'kakuro']) {
+    testWidgets('$game: enter, restore, solve and reset on device', (
+      tester,
+    ) async {
+      final nav = await boot(tester);
+      final isFuto = game == 'futo';
+      final futo = FutoshikiGenerator.generate(size: 4, seed: 1).value!;
+      final kakuro = KakuroGenerator.generate(size: 4, seed: 1).value!;
+      final givens = isFuto ? futo.givens : kakuro.givens;
+      final solution = isFuto ? futo.solution : kakuro.solution;
+      final start = [
+        for (var i = 0; i < 16; i++) givens[GridPoint(i % 4, i ~/ 4)],
+      ];
+      final answer = [
+        for (var i = 0; i < 16; i++) solution[GridPoint(i % 4, i ~/ 4)],
+      ];
+      final empty = start.indexOf(0);
+      final Widget screen = isFuto
+          ? const FutoshikiScreen(seed: 1)
+          : const KakuroScreen(seed: 1);
+      await open(tester, nav, screen);
+      expectNoOverflow(tester, '${game}Board');
+      await tapKey(tester, '${game}Cell$empty');
+      await tapKey(tester, '${game}Key${answer[empty]}');
+      expect(saved('${game}_save_v1')['board'][empty], answer[empty]);
+      await close(tester, nav);
+      await open(tester, nav, screen);
+      final cell = find.byKey(Key('${game}Cell$empty'));
+      expect(
+        find.descendant(of: cell, matching: find.text('${answer[empty]}')),
+        findsOneWidget,
+      );
+      for (var i = 0; i < 16; i++) {
+        if (start[i] != 0 || i == empty) continue;
+        await tapKey(tester, '${game}Cell$i');
+        await tapKey(tester, '${game}Key${answer[i]}');
+      }
+      await tapKey(tester, '${game}Check');
+      expect(find.byKey(Key('${game}Solved')), findsOneWidget);
+      await tapKey(tester, '${game}New');
+      expect(saved('${game}_save_v1')['board'], start);
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets('minesweeper: open, chord, win and restore on device', (
@@ -279,7 +328,7 @@ void main() {
     await open(tester, nav, const DailyPuzzlesScreen(epochDay: 20811));
     final today = dailyPuzzles(20811).first.fingerprint;
     expect(find.text('Fingerprint $today'), findsOneWidget);
-    expect(find.text('Checked: exactly one answer'), findsNWidgets(3));
+    expect(find.text('Checked: exactly one answer'), findsNWidgets(5));
     await tapKey(tester, 'dailyNext');
     expect(find.text('Fingerprint $today'), findsNothing);
     await tapKey(tester, 'dailyPrev');

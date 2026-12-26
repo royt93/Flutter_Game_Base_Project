@@ -166,6 +166,58 @@ int _nonogramPictures(List<List<int>> rows, List<List<int>> cols) {
   return count;
 }
 
+int _numberSolutions(
+  Grid<int> givens,
+  int maxDigit, {
+  List<FutoshikiConstraint> constraints = const [],
+  List<int>? rowSums,
+  List<int>? colSums,
+}) {
+  final n = givens.width;
+  final b = [for (var i = 0; i < n * n; i++) givens[GridPoint(i % n, i ~/ n)]];
+  var count = 0;
+  bool valid() {
+    for (var k = 0; k < n; k++) {
+      final row = [for (var x = 0; x < n; x++) b[k * n + x]];
+      final col = [for (var y = 0; y < n; y++) b[y * n + k]];
+      for (final (line, target) in [(row, rowSums?[k]), (col, colSums?[k])]) {
+        final filled = line.where((v) => v != 0).toList();
+        if (filled.toSet().length != filled.length) return false;
+        final sum = line.fold(0, (a, v) => a + v);
+        if (target != null &&
+            (sum > target || (filled.length == n && sum != target))) {
+          return false;
+        }
+      }
+    }
+    for (final c in constraints) {
+      final a = b[c.greater.y * n + c.greater.x];
+      final z = b[c.lesser.y * n + c.lesser.x];
+      if (a != 0 && z != 0 && a <= z) return false;
+    }
+    return true;
+  }
+
+  void go(int i) {
+    if (count >= 2) return;
+    while (i < b.length && b[i] != 0) {
+      i++;
+    }
+    if (i == b.length) {
+      if (valid()) count++;
+      return;
+    }
+    for (var d = 1; d <= maxDigit; d++) {
+      b[i] = d;
+      if (valid()) go(i + 1);
+    }
+    b[i] = 0;
+  }
+
+  go(0);
+  return count;
+}
+
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -196,7 +248,10 @@ void main() {
 
     test('three games, each seeded from its own dailySeed', () {
       final p = dailyPuzzles(_day);
-      expect([for (final x in p) x.game], ['sudoku', 'kenken', 'nonogram']);
+      expect(
+        [for (final x in p) x.game],
+        ['sudoku', 'kenken', 'nonogram', 'futoshiki', 'kakuro'],
+      );
       for (final x in p) {
         // A puzzle may use a later seed when the daily one makes none, never an earlier one.
         expect(
@@ -241,6 +296,27 @@ void main() {
             1,
             reason: 'nonogram day $day',
           );
+          final futo = FutoshikiGenerator.generate(
+            size: 4,
+            seed: p[3].seed,
+          ).value!;
+          expect(
+            _numberSolutions(futo.givens, 4, constraints: futo.constraints),
+            1,
+          );
+          final kakuro = KakuroGenerator.generate(
+            size: 4,
+            seed: p[4].seed,
+          ).value!;
+          expect(
+            _numberSolutions(
+              kakuro.givens,
+              9,
+              rowSums: kakuro.rowSums,
+              colSums: kakuro.colSums,
+            ),
+            1,
+          );
         }
       },
     );
@@ -254,8 +330,8 @@ void main() {
     });
 
     test('negative and huge days do not throw', () {
-      expect(dailyPuzzles(-5), hasLength(3));
-      expect(dailyPuzzles(2000000), hasLength(3));
+      expect(dailyPuzzles(-5), hasLength(5));
+      expect(dailyPuzzles(2000000), hasLength(5));
     });
   });
 
@@ -266,11 +342,11 @@ void main() {
       await tester.pumpWidget(_wrap());
       await tester.pump();
       expect(find.text('Day 2026-12-24 (UTC)'), findsOneWidget);
-      for (final g in ['sudoku', 'kenken', 'nonogram']) {
+      for (final g in ['sudoku', 'kenken', 'nonogram', 'futoshiki', 'kakuro']) {
         expect(find.byKey(Key('daily_$g')), findsOneWidget);
       }
-      expect(find.text('Checked: exactly one answer'), findsNWidgets(3));
-      expect(find.textContaining('Fingerprint '), findsNWidgets(3));
+      expect(find.text('Checked: exactly one answer'), findsNWidgets(5));
+      expect(find.textContaining('Fingerprint '), findsNWidgets(5));
     });
 
     testWidgets('the fingerprint on screen is the one the code computes', (

@@ -141,7 +141,55 @@ List<DailyPuzzle> dailyPuzzles(int epochDay) {
     );
   }
 
-  return [sudoku(), kenken(), nonogram()];
+  DailyPuzzle futoshiki() {
+    final seed = seedOf('futoshiki');
+    final p = FutoshikiGenerator.generate(size: 4, seed: seed).value;
+    if (p == null) return const DailyPuzzle.unavailable('futoshiki');
+    final solved = Futoshiki.solve(
+      size: 4,
+      givens: p.givens,
+      constraints: p.constraints,
+    ).value!;
+    final text =
+        '${[for (var y = 0; y < 4; y++)
+          for (var x = 0; x < 4; x++) p.givens[GridPoint(x, y)]].join()}|${p.constraints.map((c) => '${c.greater.x},${c.greater.y}>${c.lesser.x},${c.lesser.y}').join(';')}';
+    return DailyPuzzle(
+      game: 'futoshiki',
+      seed: seed,
+      fingerprint: _hex(text),
+      verified: solved.complete && solved.solutions.length == 1,
+      detailKey: 'daily_inequalities',
+      detailCount: p.constraints.length,
+    );
+  }
+
+  DailyPuzzle kakuro() {
+    final seed = seedOf('kakuro');
+    final p = KakuroGenerator.generate(size: 4, seed: seed).value;
+    if (p == null) return const DailyPuzzle.unavailable('kakuro');
+    final solved = Kakuro.solve(
+      size: 4,
+      rowSums: p.rowSums,
+      colSums: p.colSums,
+      givens: p.givens,
+    ).value!;
+    final clues = [
+      for (var y = 0; y < 4; y++)
+        for (var x = 0; x < 4; x++) p.givens[GridPoint(x, y)],
+    ];
+    return DailyPuzzle(
+      game: 'kakuro',
+      seed: seed,
+      fingerprint: _hex(
+        '${p.rowSums.join(',')}|${p.colSums.join(',')}|${clues.join()}',
+      ),
+      verified: solved.complete && solved.solutions.length == 1,
+      detailKey: 'daily_clues',
+      detailCount: clues.where((v) => v != 0).length,
+    );
+  }
+
+  return [sudoku(), kenken(), nonogram(), futoshiki(), kakuro()];
 }
 
 String _dateOf(int epochDay) {
@@ -186,6 +234,8 @@ class _DailyPuzzlesScreenState extends State<DailyPuzzlesScreen> {
     final title = switch (p.game) {
       'sudoku' => 'sudoku_title',
       'kenken' => 'kenken_title',
+      'futoshiki' => 'futo_title',
+      'kakuro' => 'kakuro_title',
       _ => 'nono_title',
     }.tr;
     final style = TextStyle(color: NeonTheme.ink, fontSize: 16);

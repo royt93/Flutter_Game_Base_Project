@@ -172,17 +172,17 @@ work did not finish. Other widgets show an explicit status you pass in.
 
 ## Puzzle pack: one proven answer, same puzzle everywhere, no server
 
-Sudoku, KenKen and Nonogram can be generated on the device from a seed. What
+Sudoku, KenKen, Nonogram, Futoshiki and Kakuro Lite can be generated on the device from a seed. What
 that gives you, and what it does not:
 
 **Guaranteed (and tested)**
 
-- **Exactly one answer.** `SudokuGenerator` and `KenKenGenerator` keep a puzzle
+- **Exactly one answer.** `SudokuGenerator`, `KenKenGenerator`, `FutoshikiGenerator` and `KakuroGenerator` keep a puzzle
   only after the kit's own solver finds exactly one solution; a check that runs
   out of its node budget counts as "not unique", so a clue stays rather than
   risk a second answer. `NonogramGenerator` keeps a picture only when line
   reasoning alone finishes it, which means no other picture fits the clues.
-- **Same arguments, same puzzle.** All three are deterministic: the same seed
+- **Same arguments, same puzzle.** All five are deterministic: the same seed
   and settings give the same puzzle. `SeededRandom` is the kit's own generator,
   not `dart:math`, so it does not depend on the platform. `dailySeed(gameKey:,
   epochDay:)` turns a UTC day number into a seed with a frozen hash (FNV-1a), so
@@ -191,6 +191,8 @@ that gives you, and what it does not:
 - **Bad input is a result.** Bad arguments come back as a `validation`
   `SdkResult` failure; `KenKenGenerator` and `NonogramGenerator` that run out of
   attempts report a retryable failure instead.
+
+Futoshiki supports sides 3–6, digits 1–size, fixed clues and adjacent strict inequalities. Kakuro Lite supports sides 3–5, digits 1–9, row/column target sums and fixed clues; no digit repeats within a line. It has no internal black cells or segmented runs and is not standard Kakuro. Both generators trim redundant fixed clues, not every possible clue; neither promises a globally minimal puzzle.
 
 **Not guaranteed**
 
@@ -206,7 +208,7 @@ that gives you, and what it does not:
   pin the kit version if players compare scores across app versions.
 
 The example app's **Daily puzzles** screen (`example/lib/screens/daily_puzzles_screen.dart`)
-shows all of this: today's three puzzles from `dailySeed`, a short fingerprint
+shows all of this: today's five puzzles from `dailySeed`, a short fingerprint
 you can compare between two devices, and a line saying the solver was run just
 now and found one answer. `example/test/daily_puzzles_screen_test.dart` checks
 the answer count again with its own brute-force solvers, not the kit's.

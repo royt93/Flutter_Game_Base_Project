@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roy_casual_kit/core/economy_certificate.dart';
 import 'package:roy_casual_kit/core/replay_recorder.dart';
 import 'package:roy_casual_kit/core/save_integrity.dart';
+import 'package:roy_casual_kit/core/utils/futoshiki.dart';
+import 'package:roy_casual_kit/core/utils/grid_pathfinding.dart';
+import 'package:roy_casual_kit/core/utils/kakuro.dart';
 import 'package:roy_casual_kit/core/utils/remote_schema_compiler.dart';
 import 'package:roy_casual_kit/core/utils/safe_json.dart';
 import 'package:roy_casual_kit/core/utils/sdk_result.dart';
@@ -64,6 +67,50 @@ void main() {
       for (final v in <Object?>[null, 'x', 1.5, true, [], {}]) {
         expect(() => asIntOr(v, 7), returnsNormally);
       }
+    });
+
+    test('Futoshiki and Kakuro APIs never throw on invalid inputs', () {
+      final g1 = Grid.filled(1, 1, 0);
+      expect(
+        () => Futoshiki.solve(size: 0, givens: g1, constraints: const []),
+        returnsNormally,
+      );
+      expect(
+        () => Futoshiki.check(
+          size: 0,
+          givens: g1,
+          constraints: const [],
+          board: g1,
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => FutoshikiGenerator.generate(size: 99, seed: 0),
+        returnsNormally,
+      );
+      expect(
+        () => Kakuro.solve(
+          size: 0,
+          rowSums: const [],
+          colSums: const [],
+          givens: g1,
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => Kakuro.check(
+          size: 0,
+          rowSums: const [],
+          colSums: const [],
+          givens: g1,
+          board: g1,
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => KakuroGenerator.generate(size: 99, seed: 0),
+        returnsNormally,
+      );
     });
   });
 }

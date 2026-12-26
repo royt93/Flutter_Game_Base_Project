@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:roy_casual_kit/roy_casual_kit.dart';
 
 import 'daily_puzzles_screen.dart';
+import 'futoshiki_screen.dart';
+import 'kakuro_screen.dart';
 import 'game_demo_screen.dart';
 import 'sprite_arena_demo_screen.dart';
 import 'match3_lite_screen.dart';
@@ -118,6 +120,22 @@ class MiniGameHubScreen extends StatelessWidget {
                         semanticLabel: 'word_title'.tr,
                         color: NeonTheme.cyan,
                         onTap: () => Get.to(() => const WordChainScreen()),
+                      ),
+                      const SizedBox(height: NeonTheme.s16),
+                      CommonButton(
+                        key: const Key('hubFutoshiki'),
+                        label: 'futo_title'.tr,
+                        semanticLabel: 'futo_title'.tr,
+                        color: NeonTheme.teal,
+                        onTap: () => Get.to(() => const FutoshikiScreen()),
+                      ),
+                      const SizedBox(height: NeonTheme.s16),
+                      CommonButton(
+                        key: const Key('hubKakuro'),
+                        label: 'kakuro_title'.tr,
+                        semanticLabel: 'kakuro_title'.tr,
+                        color: NeonTheme.orange,
+                        onTap: () => Get.to(() => const KakuroScreen()),
                       ),
                       const SizedBox(height: NeonTheme.s16),
                       CommonButton(
