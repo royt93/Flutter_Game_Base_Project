@@ -1,5 +1,7 @@
 ## Unreleased
 
+- The consumer app generator now defaults to the published `roy_casual_kit: ^0.27.0` (was `^0.26.0`); `--kitVersion` and `--kitPath` overrides are unchanged.
+
 ## 0.27.0
 
 - Added public Tents and Trees solver/checker and seeded generator (4–7 per side): put one tent beside every tree (by a side), tents and trees pair off one to one, no two tents touch even at a corner, and each row and column holds its stated number of tents. Every generated puzzle is proven to have exactly one placement.
