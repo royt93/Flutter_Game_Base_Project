@@ -358,6 +358,58 @@ int _akariSolutions(Grid<bool> black, Grid<int> clues) {
   return count;
 }
 
+/// Counts 4 x 4 Slitherlink loops by trying every set of inside cells (the
+/// board border counts as outside): a loop is the outline of such a set when
+/// every corner point has 0 or 2 outline edges and the outline is connected.
+int _slitherlinkSolutions(Grid<int> clues) {
+  const n = 4, w = n + 1;
+  var count = 0;
+  for (var mask = 1; mask < 1 << (n * n); mask++) {
+    bool inside(int x, int y) =>
+        x >= 0 && y >= 0 && x < n && y < n && (mask >> (y * n + x)) & 1 == 1;
+    var match = true;
+    for (var i = 0; i < n * n && match; i++) {
+      final c = clues[GridPoint(i % n, i ~/ n)];
+      if (c < 0) continue;
+      final x = i % n, y = i ~/ n;
+      var sides = 0;
+      for (final (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
+        if (inside(x + dx, y + dy) != inside(x, y)) sides++;
+      }
+      match = sides == c;
+    }
+    if (!match) continue;
+    final deg = List<int>.filled(w * w, 0);
+    final parent = List<int>.generate(w * w, (i) => i);
+    int find(int a) => parent[a] == a ? a : parent[a] = find(parent[a]);
+    void join(int a, int b) {
+      deg[a]++;
+      deg[b]++;
+      parent[find(a)] = find(b);
+    }
+
+    for (var y = 0; y <= n; y++) {
+      for (var x = 0; x < n; x++) {
+        if (inside(x, y) != inside(x, y - 1)) join(y * w + x, y * w + x + 1);
+      }
+    }
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x <= n; x++) {
+        if (inside(x, y) != inside(x - 1, y)) join(y * w + x, (y + 1) * w + x);
+      }
+    }
+    final roots = <int>{};
+    var ok = true;
+    for (var i = 0; i < w * w; i++) {
+      if (deg[i] == 0) continue;
+      if (deg[i] != 2) ok = false;
+      roots.add(find(i));
+    }
+    if (ok && roots.length == 1) count++;
+  }
+  return count;
+}
+
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -386,7 +438,7 @@ void main() {
       }
     });
 
-    test('seven games, each seeded from its own dailySeed', () {
+    test('eight games, each seeded from its own dailySeed', () {
       final p = dailyPuzzles(_day);
       expect(
         [for (final x in p) x.game],
@@ -398,6 +450,7 @@ void main() {
           'kakuro',
           'hitori',
           'akari',
+          'slitherlink',
         ],
       );
       for (final x in p) {
@@ -479,6 +532,15 @@ void main() {
             1,
             reason: 'akari $day',
           );
+          final slither = SlitherlinkGenerator.generate(
+            size: 4,
+            seed: p[7].seed,
+          ).value!;
+          expect(
+            _slitherlinkSolutions(slither.clues),
+            1,
+            reason: 'slitherlink $day',
+          );
         }
       },
     );
@@ -492,8 +554,8 @@ void main() {
     });
 
     test('negative and huge days do not throw', () {
-      expect(dailyPuzzles(-5), hasLength(7));
-      expect(dailyPuzzles(2000000), hasLength(7));
+      expect(dailyPuzzles(-5), hasLength(8));
+      expect(dailyPuzzles(2000000), hasLength(8));
     });
   });
 
@@ -511,11 +573,13 @@ void main() {
         'futoshiki',
         'kakuro',
         'hitori',
+        'akari',
+        'slitherlink',
       ]) {
         expect(find.byKey(Key('daily_$g')), findsOneWidget);
       }
-      expect(find.text('Checked: exactly one answer'), findsNWidgets(7));
-      expect(find.textContaining('Fingerprint '), findsNWidgets(7));
+      expect(find.text('Checked: exactly one answer'), findsNWidgets(8));
+      expect(find.textContaining('Fingerprint '), findsNWidgets(8));
     });
 
     testWidgets('the fingerprint on screen is the one the code computes', (
@@ -585,6 +649,17 @@ void main() {
       ].where((v) => v).length;
       expect(inCard('akari', 'Akari'), findsOneWidget);
       expect(inCard('akari', 'Bulbs: $bulbs'), findsOneWidget);
+      final slither = SlitherlinkGenerator.generate(
+        size: 4,
+        seed: p[7].seed,
+      ).value!;
+      final loop = Slitherlink.check(
+        size: 4,
+        clues: slither.clues,
+        edges: slither.solution,
+      ).value!.edgeCount;
+      expect(inCard('slitherlink', 'Slitherlink'), findsOneWidget);
+      expect(inCard('slitherlink', 'Loop edges: $loop'), findsOneWidget);
     });
 
     testWidgets('next and previous day change the puzzles and the date', (

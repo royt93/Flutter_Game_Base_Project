@@ -11,6 +11,7 @@ import 'package:roy_casual_kit_example/screens/daily_puzzles_screen.dart';
 import 'package:roy_casual_kit_example/screens/akari_screen.dart';
 import 'package:roy_casual_kit_example/screens/futoshiki_screen.dart';
 import 'package:roy_casual_kit_example/screens/hitori_screen.dart';
+import 'package:roy_casual_kit_example/screens/slitherlink_screen.dart';
 import 'package:roy_casual_kit_example/screens/kakuro_screen.dart';
 import 'package:roy_casual_kit_example/screens/kenken_screen.dart';
 import 'package:roy_casual_kit_example/screens/minesweeper_screen.dart';
@@ -38,6 +39,7 @@ void main() {
     'kakuro_save_v1',
     'hitori_save_v1',
     'akari_save_v1',
+    'slither_save_v1',
   ];
 
   Future<NavigatorState> boot(WidgetTester tester) async {
@@ -191,6 +193,39 @@ void main() {
     expect(find.byKey(const Key('akariSolved')), findsOneWidget);
     await tapKey(tester, 'akariNew');
     expect(saved('akari_save_v1')['bulbs'], List.filled(25, 0));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('slitherlink: draw, restore, solve and reset on device', (
+    tester,
+  ) async {
+    final nav = await boot(tester);
+    final puzzle = SlitherlinkGenerator.generate(size: 4, seed: 1).value!;
+    final h = [
+      for (var i = 0; i < 20; i++)
+        puzzle.solution.horizontal[GridPoint(i % 4, i ~/ 4)],
+    ];
+    final v = [
+      for (var i = 0; i < 20; i++)
+        puzzle.solution.vertical[GridPoint(i % 5, i ~/ 5)],
+    ];
+    final first = h.indexOf(true);
+    await open(tester, nav, const SlitherlinkScreen(seed: 1));
+    expectNoOverflow(tester, 'slitherBoard');
+    await tapKey(tester, 'slitherH$first');
+    expect(saved('slither_save_v1')['h'][first], 1);
+    await close(tester, nav);
+    await open(tester, nav, const SlitherlinkScreen(seed: 1));
+    expect(saved('slither_save_v1')['h'][first], 1);
+    for (var i = 0; i < 20; i++) {
+      if (h[i] && i != first) await tapKey(tester, 'slitherH$i');
+      if (v[i]) await tapKey(tester, 'slitherV$i');
+    }
+    await tapKey(tester, 'slitherCheck');
+    expect(find.byKey(const Key('slitherSolved')), findsOneWidget);
+    await tapKey(tester, 'slitherNew');
+    expect(saved('slither_save_v1')['h'], List.filled(20, 0));
+    expect(saved('slither_save_v1')['v'], List.filled(20, 0));
     expect(tester.takeException(), isNull);
   });
 
@@ -384,7 +419,7 @@ void main() {
     await open(tester, nav, const DailyPuzzlesScreen(epochDay: 20811));
     final today = dailyPuzzles(20811).first.fingerprint;
     expect(find.text('Fingerprint $today'), findsOneWidget);
-    expect(find.text('Checked: exactly one answer'), findsNWidgets(7));
+    expect(find.text('Checked: exactly one answer'), findsNWidgets(8));
     await tapKey(tester, 'dailyNext');
     expect(find.text('Fingerprint $today'), findsNothing);
     await tapKey(tester, 'dailyPrev');

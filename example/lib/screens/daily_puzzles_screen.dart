@@ -234,6 +234,30 @@ List<DailyPuzzle> dailyPuzzles(int epochDay) {
     );
   }
 
+  DailyPuzzle slitherlink() {
+    final seed = seedOf('slitherlink');
+    final p = SlitherlinkGenerator.generate(size: 4, seed: seed).value;
+    if (p == null) return const DailyPuzzle.unavailable('slitherlink');
+    final solved = Slitherlink.solve(size: 4, clues: p.clues).value!;
+    final clues = [
+      for (var y = 0; y < 4; y++)
+        for (var x = 0; x < 4; x++) p.clues[GridPoint(x, y)],
+    ];
+    final loop = Slitherlink.check(
+      size: 4,
+      clues: p.clues,
+      edges: p.solution,
+    ).value!;
+    return DailyPuzzle(
+      game: 'slitherlink',
+      seed: seed,
+      fingerprint: _hex(clues.join(',')),
+      verified: solved.complete && solved.solutions.length == 1,
+      detailKey: 'daily_loop',
+      detailCount: loop.edgeCount,
+    );
+  }
+
   return [
     sudoku(),
     kenken(),
@@ -242,6 +266,7 @@ List<DailyPuzzle> dailyPuzzles(int epochDay) {
     kakuro(),
     hitori(),
     akari(),
+    slitherlink(),
   ];
 }
 
@@ -291,6 +316,7 @@ class _DailyPuzzlesScreenState extends State<DailyPuzzlesScreen> {
       'kakuro' => 'kakuro_title',
       'hitori' => 'hitori_title',
       'akari' => 'akari_title',
+      'slitherlink' => 'slither_title',
       _ => 'nono_title',
     }.tr;
     final style = TextStyle(color: NeonTheme.ink, fontSize: 16);
