@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 0.26.0
+
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.25.0` (was `^0.24.0`); `--kitVersion` and `--kitPath` overrides are unchanged.
 
 - Added public Nurikabe solver/checker and seeded generator (4–7 per side): shade cells as sea so the sea is one connected piece with no 2x2 block, and every group of unshaded cells holds exactly one number equal to its size. Every generated puzzle is proven to have exactly one shading.
