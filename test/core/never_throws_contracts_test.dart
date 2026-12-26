@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roy_casual_kit/core/economy_certificate.dart';
 import 'package:roy_casual_kit/core/replay_recorder.dart';
 import 'package:roy_casual_kit/core/save_integrity.dart';
+import 'package:roy_casual_kit/core/utils/akari.dart';
 import 'package:roy_casual_kit/core/utils/futoshiki.dart';
 import 'package:roy_casual_kit/core/utils/grid_pathfinding.dart';
 import 'package:roy_casual_kit/core/utils/hitori.dart';
@@ -112,6 +113,17 @@ void main() {
         () => KakuroGenerator.generate(size: 99, seed: 0),
         returnsNormally,
       );
+    });
+
+    test('Akari APIs never throw on invalid inputs', () {
+      final g1 = Grid.filled(1, 1, 0);
+      final b1 = Grid.filled(1, 1, false);
+      expect(() => Akari.solve(size: 0, black: b1, clues: g1), returnsNormally);
+      expect(
+        () => Akari.check(size: 0, black: b1, clues: g1, lights: b1),
+        returnsNormally,
+      );
+      expect(() => AkariGenerator.generate(size: 99, seed: 0), returnsNormally);
     });
 
     test('Hitori APIs never throw on invalid inputs', () {

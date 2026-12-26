@@ -88,6 +88,7 @@ export 'core/storage_service.dart';
 export 'core/versioned_json_store.dart';
 export 'core/wake_lock_service.dart';
 export 'core/utils/accessibility_audit.dart';
+export 'core/utils/akari.dart';
 export 'core/utils/asset_license_manifest.dart';
 export 'core/utils/autotile.dart';
 export 'core/utils/card_deck.dart';
