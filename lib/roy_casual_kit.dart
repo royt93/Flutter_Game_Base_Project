@@ -120,6 +120,7 @@ export 'core/utils/memory_pairs_engine.dart';
 export 'core/utils/minesweeper_engine.dart';
 export 'core/utils/seeded_random.dart';
 export 'core/utils/shuffle_bag.dart';
+export 'core/utils/slitherlink.dart';
 export 'core/utils/solvable_puzzle_generator.dart';
 export 'core/utils/sfx_variant_picker.dart';
 export 'core/utils/spatial_hash.dart';

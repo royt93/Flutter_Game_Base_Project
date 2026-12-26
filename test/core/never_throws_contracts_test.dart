@@ -10,6 +10,7 @@ import 'package:roy_casual_kit/core/utils/kakuro.dart';
 import 'package:roy_casual_kit/core/utils/remote_schema_compiler.dart';
 import 'package:roy_casual_kit/core/utils/safe_json.dart';
 import 'package:roy_casual_kit/core/utils/sdk_result.dart';
+import 'package:roy_casual_kit/core/utils/slitherlink.dart';
 
 /// Functions whose doc comment promises "never throws". Each entry feeds the
 /// bad inputs that have broken such a promise before (an empty secret, a
@@ -111,6 +112,23 @@ void main() {
       );
       expect(
         () => KakuroGenerator.generate(size: 99, seed: 0),
+        returnsNormally,
+      );
+    });
+
+    test('Slitherlink APIs never throw on invalid inputs', () {
+      final g1 = Grid.filled(1, 1, 0);
+      expect(() => Slitherlink.solve(size: 0, clues: g1), returnsNormally);
+      expect(
+        () => Slitherlink.check(
+          size: 0,
+          clues: g1,
+          edges: SlitherlinkEdges.empty(1),
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => SlitherlinkGenerator.generate(size: 99, seed: 0),
         returnsNormally,
       );
     });
