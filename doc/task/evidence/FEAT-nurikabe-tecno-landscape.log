@@ -1,0 +1,32 @@
+00:00 +0: loading /Users/LoiTP/StudioProjects/roy/Flutter_Game_Base_Project/example/integration_test/puzzle_demos_device_test.dart
+00:00 +0: futo: enter, restore, solve and reset on device
+VIEW 2436.0x1080.0 text=1.0
+00:29 +1: kakuro: enter, restore, solve and reset on device
+VIEW 2436.0x1080.0 text=1.0
+00:49 +2: hitori: shade, restore, solve and reset on device
+VIEW 2436.0x1080.0 text=1.0
+01:00 +3: akari: place, restore, solve and reset on device
+VIEW 2436.0x1080.0 text=1.0
+01:10 +4: slitherlink: draw, restore, solve and reset on device
+VIEW 2436.0x1080.0 text=1.0
+01:27 +5: masyu: draw, restore, solve and reset on device
+VIEW 2436.0x1080.0 text=1.0
+01:44 +6: nurikabe: shade, restore, solve and reset on device
+VIEW 2436.0x1080.0 text=1.0
+02:00 +7: minesweeper: open, chord, win and restore on device
+VIEW 2436.0x1080.0 text=1.0
+02:52 +8: block puzzle: pick a piece, place it, restore on device
+VIEW 2436.0x1080.0 text=1.0
+02:59 +9: sudoku: enter a digit and restore on device
+VIEW 2436.0x1080.0 text=1.0
+03:08 +10: nonogram: solve the heart, random puzzle, restore on device
+VIEW 2436.0x1080.0 text=1.0
+03:27 +11: kenken: check a finished board and restore on device
+VIEW 2436.0x1080.0 text=1.0
+03:34 +12: word chain: spell TEA, submit, restore on device
+VIEW 2436.0x1080.0 text=1.0
+03:43 +13: daily puzzles: same day same fingerprint, next day differs
+VIEW 2436.0x1080.0 text=1.0
+03:48 +14: (tearDownAll)
+03:48 +14: All tests passed!
+exit=0
