@@ -115,6 +115,7 @@ export 'core/utils/input_buffer.dart';
 export 'core/utils/kakuro.dart';
 export 'core/utils/kenken.dart';
 export 'core/utils/loot_table.dart';
+export 'core/utils/masyu.dart';
 export 'core/utils/maze_generator.dart';
 export 'core/utils/memory_pairs_engine.dart';
 export 'core/utils/minesweeper_engine.dart';

@@ -7,6 +7,7 @@ import 'package:roy_casual_kit/core/utils/futoshiki.dart';
 import 'package:roy_casual_kit/core/utils/grid_pathfinding.dart';
 import 'package:roy_casual_kit/core/utils/hitori.dart';
 import 'package:roy_casual_kit/core/utils/kakuro.dart';
+import 'package:roy_casual_kit/core/utils/masyu.dart';
 import 'package:roy_casual_kit/core/utils/remote_schema_compiler.dart';
 import 'package:roy_casual_kit/core/utils/safe_json.dart';
 import 'package:roy_casual_kit/core/utils/sdk_result.dart';
@@ -131,6 +132,16 @@ void main() {
         () => SlitherlinkGenerator.generate(size: 99, seed: 0),
         returnsNormally,
       );
+    });
+
+    test('Masyu APIs never throw on invalid inputs', () {
+      final g1 = Grid.filled(1, 1, 0);
+      expect(() => Masyu.solve(size: 0, circles: g1), returnsNormally);
+      expect(
+        () => Masyu.check(size: 0, circles: g1, edges: MasyuEdges.empty(2)),
+        returnsNormally,
+      );
+      expect(() => MasyuGenerator.generate(size: 99, seed: 0), returnsNormally);
     });
 
     test('Akari APIs never throw on invalid inputs', () {
