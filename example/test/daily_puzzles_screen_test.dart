@@ -555,6 +555,83 @@ int _nurikabeSolutions(Grid<int> clues) {
   return count;
 }
 
+/// Counts 5 x 5 Tents and Trees placements by choosing which free cells hold
+/// the tents (as many as there are trees): tents must not touch (corners
+/// included), rows and columns must match, and tents must pair with
+/// side-adjacent trees (every permutation is tried).
+int _tentsSolutions(TentsAndTreesPuzzle p) {
+  const n = 5;
+  final tree = [
+    for (var i = 0; i < n * n; i++) p.trees[GridPoint(i % n, i ~/ n)],
+  ];
+  final trees = [
+    for (var i = 0; i < n * n; i++)
+      if (tree[i]) i,
+  ];
+  final free = [
+    for (var i = 0; i < n * n; i++)
+      if (!tree[i]) i,
+  ];
+  final k = trees.length;
+  var count = 0;
+  final tents = <int>[];
+  bool beside(int t, int r) =>
+      (t % n - r % n).abs() + (t ~/ n - r ~/ n).abs() == 1;
+  bool pair(int i, Set<int> used) {
+    if (i == k) {
+      return true;
+    }
+    for (final r in trees) {
+      if (used.contains(r) || !beside(tents[i], r)) {
+        continue;
+      }
+      used.add(r);
+      if (pair(i + 1, used)) {
+        return true;
+      }
+      used.remove(r);
+    }
+    return false;
+  }
+
+  bool valid() {
+    for (var a = 0; a < k; a++) {
+      for (var b = a + 1; b < k; b++) {
+        if ((tents[a] % n - tents[b] % n).abs() <= 1 &&
+            (tents[a] ~/ n - tents[b] ~/ n).abs() <= 1) {
+          return false;
+        }
+      }
+    }
+    for (var q = 0; q < n; q++) {
+      if (tents.where((t) => t ~/ n == q).length != p.rowCounts[q]) {
+        return false;
+      }
+      if (tents.where((t) => t % n == q).length != p.columnCounts[q]) {
+        return false;
+      }
+    }
+    return pair(0, <int>{});
+  }
+
+  void pick(int from) {
+    if (tents.length == k) {
+      if (valid()) {
+        count++;
+      }
+      return;
+    }
+    for (var i = from; i <= free.length - (k - tents.length); i++) {
+      tents.add(free[i]);
+      pick(i + 1);
+      tents.removeLast();
+    }
+  }
+
+  pick(0);
+  return count;
+}
+
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -583,7 +660,7 @@ void main() {
       }
     });
 
-    test('ten games, each seeded from its own dailySeed', () {
+    test('eleven games, each seeded from its own dailySeed', () {
       final p = dailyPuzzles(_day);
       expect(
         [for (final x in p) x.game],
@@ -598,6 +675,7 @@ void main() {
           'slitherlink',
           'masyu',
           'nurikabe',
+          'tents',
         ],
       );
       for (final x in p) {
@@ -698,6 +776,11 @@ void main() {
             seed: p[9].seed,
           ).value!;
           expect(_nurikabeSolutions(nuri.clues), 1, reason: 'nurikabe $day');
+          final tents = TentsAndTreesGenerator.generate(
+            size: 5,
+            seed: p[10].seed,
+          ).value!;
+          expect(_tentsSolutions(tents), 1, reason: 'tents $day');
         }
       },
     );
@@ -711,8 +794,8 @@ void main() {
     });
 
     test('negative and huge days do not throw', () {
-      expect(dailyPuzzles(-5), hasLength(10));
-      expect(dailyPuzzles(2000000), hasLength(10));
+      expect(dailyPuzzles(-5), hasLength(11));
+      expect(dailyPuzzles(2000000), hasLength(11));
     });
   });
 
@@ -734,11 +817,12 @@ void main() {
         'slitherlink',
         'masyu',
         'nurikabe',
+        'tents',
       ]) {
         expect(find.byKey(Key('daily_$g')), findsOneWidget);
       }
-      expect(find.text('Checked: exactly one answer'), findsNWidgets(10));
-      expect(find.textContaining('Fingerprint '), findsNWidgets(10));
+      expect(find.text('Checked: exactly one answer'), findsNWidgets(11));
+      expect(find.textContaining('Fingerprint '), findsNWidgets(11));
     });
 
     testWidgets('the fingerprint on screen is the one the code computes', (
@@ -831,6 +915,15 @@ void main() {
       ].where((c) => c != 0).length;
       expect(inCard('nurikabe', 'Nurikabe'), findsOneWidget);
       expect(inCard('nurikabe', 'Islands: $islands'), findsOneWidget);
+      final tents = TentsAndTreesGenerator.generate(
+        size: 5,
+        seed: p[10].seed,
+      ).value!;
+      final trees = [
+        for (var i = 0; i < 25; i++) tents.trees[GridPoint(i % 5, i ~/ 5)],
+      ].where((t) => t).length;
+      expect(inCard('tents', 'Tents and Trees'), findsOneWidget);
+      expect(inCard('tents', 'Trees: $trees'), findsOneWidget);
     });
 
     testWidgets('next and previous day change the puzzles and the date', (

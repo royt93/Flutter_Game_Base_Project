@@ -296,6 +296,32 @@ List<DailyPuzzle> dailyPuzzles(int epochDay) {
     );
   }
 
+  DailyPuzzle tents() {
+    final seed = seedOf('tents');
+    final p = TentsAndTreesGenerator.generate(size: 5, seed: seed).value;
+    if (p == null) return const DailyPuzzle.unavailable('tents');
+    final solved = TentsAndTrees.solve(
+      size: 5,
+      trees: p.trees,
+      rowCounts: p.rowCounts,
+      columnCounts: p.columnCounts,
+    ).value!;
+    final cells = [
+      for (var y = 0; y < 5; y++)
+        for (var x = 0; x < 5; x++) p.trees[GridPoint(x, y)] ? 1 : 0,
+    ];
+    return DailyPuzzle(
+      game: 'tents',
+      seed: seed,
+      fingerprint: _hex(
+        '${cells.join()}|${p.rowCounts.join()}|${p.columnCounts.join()}',
+      ),
+      verified: solved.complete && solved.solutions.length == 1,
+      detailKey: 'daily_trees',
+      detailCount: cells.fold<int>(0, (a, b) => a + b),
+    );
+  }
+
   return [
     sudoku(),
     kenken(),
@@ -307,6 +333,7 @@ List<DailyPuzzle> dailyPuzzles(int epochDay) {
     slitherlink(),
     masyu(),
     nurikabe(),
+    tents(),
   ];
 }
 
@@ -359,6 +386,7 @@ class _DailyPuzzlesScreenState extends State<DailyPuzzlesScreen> {
       'slitherlink' => 'slither_title',
       'masyu' => 'masyu_title',
       'nurikabe' => 'nuri_title',
+      'tents' => 'tents_title',
       _ => 'nono_title',
     }.tr;
     final style = TextStyle(color: NeonTheme.ink, fontSize: 16);
