@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 0.24.0
+
 - Added public Slitherlink solver/checker and seeded generator (3–6 cells per side) with `SlitherlinkEdges` for the drawn loop: one closed loop along the grid lines, each number says how many sides of its cell are on the loop. Every generated puzzle is proven to have exactly one loop, and numbers that are not needed are dropped.
 - Added a Slitherlink example screen (4x4, tap the lines between dots, check, save/restore), a Mini-game Hub button and an eighth Daily puzzles card; new strings are present in all seven locales (machine-written, not native-reviewed).
 
