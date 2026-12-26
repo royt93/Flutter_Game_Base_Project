@@ -80,8 +80,8 @@ All paths below are relative to `example/`:
   widget showcase, mini-game hub, rewards, shop, save/cloud, progression,
   season leaderboard, monetization, cookbook, and analytics ACK smoke demos.
 - `lib/screens/mini_game_hub_screen.dart` — **Game Demo** destination from Home;
-  choose **Classic Flame**, **Sprite Arena**, **Match-3 Lite**, or **Merge
-  Slide** here.
+  choose **Classic Flame**, **Sprite Arena**, **Match-3 Lite**, **Merge
+  Slide**, any of the puzzle demos, or **Daily puzzles** here.
 - `lib/screens/widget_showcase_screen.dart` — grouped widget and service-state
   demos; use it as the living reference for package widgets.
 - `lib/screens/cookbook_screen.dart` — core service cookbook and integration
@@ -92,6 +92,16 @@ All paths below are relative to `example/`:
   (slide and merge tiles on a `Grid`, undo with `UndoStack`, save and resume).
   The screen only draws it and wires the kit: session, pause overlay, wallet,
   scoreboard and a versioned save. It adds no API to the package.
+- Puzzle demos (one per generator in the package, each with save/restore and a
+  Check button): `minesweeper_screen.dart`, `block_puzzle_screen.dart`,
+  `sudoku_screen.dart`, `nonogram_screen.dart`, `kenken_screen.dart`,
+  `word_chain_screen.dart`, `futoshiki_screen.dart`, `kakuro_screen.dart`,
+  `hitori_screen.dart`, `akari_screen.dart`, `slitherlink_screen.dart`,
+  `masyu_screen.dart`, `nurikabe_screen.dart`, `tents_screen.dart`.
+  `daily_puzzles_screen.dart` shows today's seeded puzzle of each generator with
+  a fingerprint and a "checked: exactly one answer" line. Widget tests sit in
+  `example/test/`; the on-device flow is
+  `example/integration_test/puzzle_demos_device_test.dart`.
 - Other focused demo screens include `settings_screen.dart`,
   `daily_reward_screen.dart`, `shop_screen.dart`, `save_cloud_screen.dart`,
   `level_progression_screen.dart`, `season_leaderboard_screen.dart`,
