@@ -172,17 +172,17 @@ work did not finish. Other widgets show an explicit status you pass in.
 
 ## Puzzle pack: one proven answer, same puzzle everywhere, no server
 
-Sudoku, KenKen, Nonogram, Futoshiki and Kakuro Lite can be generated on the device from a seed. What
+Sudoku, KenKen, Nonogram, Futoshiki, Kakuro Lite and Hitori can be generated on the device from a seed. What
 that gives you, and what it does not:
 
 **Guaranteed (and tested)**
 
-- **Exactly one answer.** `SudokuGenerator`, `KenKenGenerator`, `FutoshikiGenerator` and `KakuroGenerator` keep a puzzle
+- **Exactly one answer.** `SudokuGenerator`, `KenKenGenerator`, `FutoshikiGenerator`, `KakuroGenerator` and `HitoriGenerator` keep a puzzle
   only after the kit's own solver finds exactly one solution; a check that runs
   out of its node budget counts as "not unique", so a clue stays rather than
   risk a second answer. `NonogramGenerator` keeps a picture only when line
   reasoning alone finishes it, which means no other picture fits the clues.
-- **Same arguments, same puzzle.** All five are deterministic: the same seed
+- **Same arguments, same puzzle.** All six are deterministic: the same seed
   and settings give the same puzzle. `SeededRandom` is the kit's own generator,
   not `dart:math`, so it does not depend on the platform. `dailySeed(gameKey:,
   epochDay:)` turns a UTC day number into a seed with a frozen hash (FNV-1a), so
@@ -193,6 +193,8 @@ that gives you, and what it does not:
   attempts report a retryable failure instead.
 
 Futoshiki supports sides 3–6, digits 1–size, fixed clues and adjacent strict inequalities. Kakuro Lite supports sides 3–5, digits 1–9, row/column target sums and fixed clues; no digit repeats within a line. It has no internal black cells or segmented runs and is not standard Kakuro. Both generators trim redundant fixed clues, not every possible clue; neither promises a globally minimal puzzle.
+
+Hitori supports sides 3–7: shade cells so no number repeats among the unshaded cells of a row or column, no two shaded cells touch by an edge, and the unshaded cells form one connected region. `HitoriGenerator` starts from a random valid shading and keeps the layout only when `Hitori.solve` proves one shading fits; `HitoriGenerator` that runs out of attempts reports a retryable failure. Every shaded cell repeats a number that stays visible in its row or column.
 
 **Not guaranteed**
 

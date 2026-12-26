@@ -109,6 +109,7 @@ export 'core/utils/futoshiki.dart';
 export 'core/utils/grid_line_of_sight.dart';
 export 'core/utils/grid_pathfinding.dart';
 export 'core/utils/hex_grid.dart';
+export 'core/utils/hitori.dart';
 export 'core/utils/input_buffer.dart';
 export 'core/utils/kakuro.dart';
 export 'core/utils/kenken.dart';

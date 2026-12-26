@@ -4,6 +4,7 @@ import 'package:roy_casual_kit/core/replay_recorder.dart';
 import 'package:roy_casual_kit/core/save_integrity.dart';
 import 'package:roy_casual_kit/core/utils/futoshiki.dart';
 import 'package:roy_casual_kit/core/utils/grid_pathfinding.dart';
+import 'package:roy_casual_kit/core/utils/hitori.dart';
 import 'package:roy_casual_kit/core/utils/kakuro.dart';
 import 'package:roy_casual_kit/core/utils/remote_schema_compiler.dart';
 import 'package:roy_casual_kit/core/utils/safe_json.dart';
@@ -109,6 +110,20 @@ void main() {
       );
       expect(
         () => KakuroGenerator.generate(size: 99, seed: 0),
+        returnsNormally,
+      );
+    });
+
+    test('Hitori APIs never throw on invalid inputs', () {
+      final g1 = Grid.filled(1, 1, 0);
+      final b1 = Grid.filled(1, 1, false);
+      expect(() => Hitori.solve(size: 0, numbers: g1), returnsNormally);
+      expect(
+        () => Hitori.check(size: 0, numbers: g1, shaded: b1),
+        returnsNormally,
+      );
+      expect(
+        () => HitoriGenerator.generate(size: 99, seed: 0),
         returnsNormally,
       );
     });
