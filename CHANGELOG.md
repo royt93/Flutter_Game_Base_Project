@@ -1,4 +1,4 @@
-## Unreleased
+## 0.28.0
 
 - Fixed `NetworkStatusBanner` layout errors when connectivity changes with reduced motion enabled or a zero animation duration. The banner now renders without animation wrappers in those cases; normal animations and accessibility announcements are unchanged.
 - Device smoke tests now check both animated and reduced-motion behavior instead of requiring decorative effects when system animations are disabled.
