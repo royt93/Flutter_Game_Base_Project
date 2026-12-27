@@ -49,3 +49,13 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 2. Bổ sung đầy đủ **Unit Test + Widget Test + Integration Test** cho mọi trường hợp liên quan (rỗng, null, sai định dạng, giá trị cực đại, mất mạng/timeout nếu áp dụng; không áp dụng thì ghi rõ lý do).
 3. Chạy **Smoke Test trên thiết bị thật hoặc giả lập** có bằng chứng lưu lại (log, ảnh); xác nhận không có quảng cáo thật (gói này không có SDK quảng cáo; vẫn ghi nhận trong log). Nếu chưa có máy chủ dự án chỉ định thì dừng và hỏi, không tự chọn máy.
 4. **CHỈ KHI** tính năng chạy đúng và điểm tự chấm **> 9/10** mới được commit và push, đồng thời chuyển file task này từ `doc/task/todo/` sang `doc/task/done/` kèm mục "Kết quả thực hiện" trung thực. Nếu điểm từ 9 trở xuống: không commit, ghi lại phần còn thiếu và làm vòng tiếp theo.
+
+## Kết quả thực hiện
+
+- AGP 8.9.1 không sinh `r8.json`, nên KHÔNG đo được chỉ số optimization theo định nghĩa của Google Play (định nghĩa chính xác chưa được kiểm chứng ở đây).
+- Làm thí nghiệm thay thế có hoàn tác: cùng mã nguồn, chỉ thêm `-dontoptimize` vào `android/app/proguard-rules.pro` tạm (đã xoá sau khi build; `configuration.txt` của lần thử xác nhận cờ có hiệu lực). Kết quả (AAB release, 2026-12-27): mặc định 1.502.428 byte DEX, 11.477 method, 1.553 lớp; với `-dontoptimize` 2.082.228 byte, 19.273 method, 2.873 lớp. Tác động của optimization: **giảm 27,8% dung lượng DEX, 40,5% method, 45,9% lớp**.
+- Đây là SỐ GẦN ĐÚNG (proxy), không phải chỉ số của Google. KHÔNG được báo cáo là "optimization ≥ 25%". Số liệu cùng obfuscation 91,3% và shrink 78,1% (theo lớp) cho thấy R8 đang làm việc đầy đủ và DEX 1,43 MiB thấp xa ngưỡng 10 MB.
+- Không có cờ nguy hiểm trong `configuration.txt` của bản mặc định.
+- Bằng chứng: `audit_report/.../evidence/aos17/r8_optimization_proxy.txt`, `r8_configuration_release_dontoptimize_experiment.txt`, `build_aab_release_dontoptimize_experiment.log`.
+- Việc còn lại nếu chủ dự án cần số chính thức: lấy chỉ số trong Play Console sau khi tải bản dựng lên, hoặc nâng AGP khi Flutter hỗ trợ (task AOS17-02).
+
