@@ -41,8 +41,17 @@ Future<void> _goToWidgetShowcase(WidgetTester tester) async {
   // (e.g. "Bộ Widget" in Vietnamese) — a real difference this test hit on
   // a real device set to vi-VN. [Settings, Widget Showcase] in that order.
   await tester.tap(find.byType(NeonButton).at(1));
-  // NeonBg's permanent Ticker never settles (CLAUDE.md) — bounded pump.
+  // NeonBg's permanent Ticker never settles (CLAUDE.md) — bounded pump. Wait
+  // up to 5 s more for the route (one flaky miss seen on a loaded device);
+  // never tap again, a second tap would push a duplicate route.
   await tester.pump(const Duration(seconds: 1));
+  for (
+    var i = 0;
+    i < 10 && find.byType(WidgetShowcaseScreen).evaluate().isEmpty;
+    i++
+  ) {
+    await tester.pump(const Duration(milliseconds: 500));
+  }
   expect(find.byType(WidgetShowcaseScreen), findsOneWidget);
 }
 
