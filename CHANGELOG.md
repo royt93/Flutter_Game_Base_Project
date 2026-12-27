@@ -1,3 +1,7 @@
+## Unreleased
+
+- The consumer app generator now defaults to the published `roy_casual_kit: ^0.28.0` (was `^0.27.0`); `--kitVersion` and `--kitPath` overrides are unchanged.
+
 ## 0.28.0
 
 - Fixed `NetworkStatusBanner` layout errors when connectivity changes with reduced motion enabled or a zero animation duration. The banner now renders without animation wrappers in those cases; normal animations and accessibility announcements are unchanged.
