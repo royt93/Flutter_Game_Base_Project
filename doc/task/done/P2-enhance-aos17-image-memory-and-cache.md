@@ -50,9 +50,10 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 3. Chạy **Smoke Test trên thiết bị thật hoặc giả lập** có bằng chứng lưu lại (log, ảnh); xác nhận không có quảng cáo thật (gói này không có SDK quảng cáo; vẫn ghi nhận trong log). Nếu chưa có máy chủ dự án chỉ định thì dừng và hỏi, không tự chọn máy.
 4. **CHỈ KHI** tính năng chạy đúng và điểm tự chấm **> 9/10** mới được commit và push, đồng thời chuyển file task này từ `doc/task/todo/` sang `doc/task/done/` kèm mục "Kết quả thực hiện" trung thực. Nếu điểm từ 9 trở xuống: không commit, ghi lại phần còn thiếu và làm vòng tiếp theo.
 
-## Kết quả thực hiện (vòng 1, CHƯA đóng)
+## Kết quả thực hiện (đóng theo quyết định của chủ dự án)
 
 - Đã sửa `StackedAvatarGroup` giải mã avatar URL theo kích thước ô (`ac9e1822`); test đơn vị: ảnh 1024² giải mã nguyên cỡ 4.194.304 B so với `ResizeImage` rộng 108 px: 46.656 B.
 - Đo trên máy thật (TECNO, Android 14, chủ dự án duyệt chạy đè lên game riêng lần này): `example/integration_test/image_decode_memory_test.dart`, ảnh PNG 2048×2048 tổng hợp, 2 lượt đều đạt. `imageCache.currentSizeBytes`: nguyên cỡ **16.777.216 B**, `ResizeImage(width: 108)` **46.656 B** (0,28%). RSS tiến trình: 413,4 → 452,9 → 438,4 MB (lượt 1) và 414,1 → 456,8 → 458,3 MB (lượt 2); RSS nhiễu vì bộ nhớ không trả lại ngay, KHÔNG dùng làm bằng chứng. Nguồn: `audit_report/.../evidence/aos17/image_decode_memory_tecno_{1,2}.log`.
 - Giới hạn: đây là hành vi engine Flutter với ảnh tổng hợp, không phải một màn thật dùng avatar URL (demo không có màn nào như vậy; `Image.network` duy nhất nằm ở `stacked_avatar_group.dart`). Sprite `roguelikeSheet_transparent.png` (968×526, 94 KB) khai báo nhưng chưa thấy dùng trong `example/lib`, chưa kiểm sâu hơn.
 - Tự chấm: **7/10**. Trừ điểm vì chưa có màn nặng ảnh thật, RSS không kết luận được, chưa chạy trên Android 17. Nên task ở lại `todo`; đóng khi có màn thật hoặc chủ dự án chấp nhận bằng chứng hiện có.
+- **Quyết định đóng:** 2026-12-27 chủ dự án chọn đóng task theo bằng chứng hiện có dù tự chấm 7/10 (tiêu chí gốc yêu cầu > 9/10 và một màn thật). Phần chưa làm: đo trên màn thật dùng avatar URL và trên Android 17. Mở lại nếu app thêm màn hiển thị ảnh URL.
