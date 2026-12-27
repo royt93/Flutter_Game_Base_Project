@@ -113,17 +113,64 @@ void main() {
       await tester.pump();
 
       expect(find.text('No internet connection'), findsOneWidget);
-      expect(
-        tester.widget<AnimatedSize>(find.byType(AnimatedSize)).duration,
-        Duration.zero,
-      );
-      expect(
-        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).duration,
-        Duration.zero,
-      );
+      expect(find.byType(AnimatedSize), findsNothing);
+      expect(find.byType(AnimatedOpacity), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
+
+  for (final reduced in [false, true]) {
+    for (final duration in [Duration.zero, const Duration(milliseconds: 250)]) {
+      testWidgets('connection toggles: reduced=$reduced, duration=$duration', (
+        tester,
+      ) async {
+        var connected = true;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: MediaQueryData(disableAnimations: reduced),
+              child: StatefulBuilder(
+                builder: (context, setState) => Material(
+                  child: Column(
+                    children: [
+                      NetworkStatusBanner(
+                        connected: connected,
+                        duration: duration,
+                      ),
+                      TextButton(
+                        onPressed: () => setState(() => connected = !connected),
+                        child: const Text('Toggle connection'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(
+          NeonTheme.reducedMotion(
+            tester.element(find.byType(NetworkStatusBanner)),
+          ),
+          reduced,
+        );
+        final wrappers = reduced || duration == Duration.zero
+            ? findsNothing
+            : findsOneWidget;
+        expect(find.byType(AnimatedSize), wrappers);
+        expect(find.byType(AnimatedOpacity), wrappers);
+        for (var i = 0; i < 6; i++) {
+          await tester.tap(find.text('Toggle connection'));
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(
+            find.text('No internet connection'),
+            connected ? findsNothing : findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+        }
+      });
+    }
+  }
 
   testWidgets(
     'IDEA-21: dùng curve tường minh (easeOut), không phải Curves.linear mặc định',

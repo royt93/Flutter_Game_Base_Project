@@ -239,6 +239,12 @@ void main() {
     await app.app();
     await tester.pump(const Duration(seconds: 4));
     expect(find.byType(HomeScreen), findsOneWidget);
+    if (const bool.hasEnvironment('E2E_EXPECT_REDUCED_MOTION')) {
+      expect(
+        NeonTheme.reducedMotion(tester.element(find.byType(HomeScreen))),
+        const bool.fromEnvironment('E2E_EXPECT_REDUCED_MOTION'),
+      );
+    }
   });
 
   testWidgets('BUG-35: achievement service survives real app storage', (
@@ -2168,9 +2174,13 @@ void main() {
 
       final flyButton = find.widgetWithText(CommonButton, 'Fly items');
       await _scrollUntilVisible(tester, flyButton);
+      final reduced = NeonTheme.reducedMotion(tester.element(flyButton.first));
       await tester.tap(flyButton.first);
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.byType(ItemFlyOverlay), findsOneWidget);
+      expect(
+        find.byType(ItemFlyOverlay),
+        reduced ? findsNothing : findsOneWidget,
+      );
       // ItemFlyOverlay is 4 * 500ms + 3 * 60ms; advance after insertion frame.
       await tester.pump(const Duration(milliseconds: 1));
       await tester.pump(const Duration(milliseconds: 2100));
@@ -2248,6 +2258,7 @@ void main() {
       );
 
       final state = tester.state<PooledParticleBurstState>(burst.first);
+      final reduced = NeonTheme.reducedMotion(tester.element(burst.first));
       expect(state.totalCreated, 50);
       final button = find.widgetWithText(CommonButton, 'Burst 50 particles');
 
@@ -2255,7 +2266,7 @@ void main() {
         await tester.ensureVisible(button.first);
         await tester.tap(button.first);
         await tester.pump();
-        expect(state.activeCount, 50);
+        expect(state.activeCount, reduced ? 0 : 50);
         for (var frame = 0; frame < 10; frame++) {
           await tester.pump(const Duration(milliseconds: 125));
         }
@@ -5383,6 +5394,9 @@ void main() {
         ),
       ),
     );
+    final reduced = NeonTheme.reducedMotion(
+      tester.element(find.byType(WheelSpinner)),
+    );
     controller.spin(2);
     await tester.pump();
     var sawBounce = false;
@@ -5394,8 +5408,8 @@ void main() {
       sawBounce = sawBounce || transform.entry(1, 0).abs() > 0.0001;
     }
     await tester.pumpAndSettle();
-    expect(ticks, greaterThan(4));
-    expect(sawBounce, isTrue);
+    expect(ticks, reduced ? isZero : greaterThan(4));
+    expect(sawBounce, !reduced);
     expect(landed, 'C');
     expect(tester.takeException(), isNull);
   });
@@ -5417,11 +5431,14 @@ void main() {
       ),
     );
     await tester.pump();
+    final reduced = NeonTheme.reducedMotion(
+      tester.element(find.byType(FloatingEmojiBurst)),
+    );
     for (var i = 0; i < 5; i++) {
       key.currentState!.burst('❤️');
       await tester.pump(const Duration(milliseconds: 80));
     }
-    expect(find.text('❤️'), findsNWidgets(5));
+    expect(find.text('❤️'), reduced ? findsNothing : findsNWidgets(5));
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('❤️'), findsNothing);
     expect(key.currentState!.isAnimating, isFalse);
@@ -5689,12 +5706,19 @@ void main() {
     expect(find.text('1000 / 1000 coins'), findsOneWidget);
     var peakScale = 1.0;
     final pulse = find.byKey(const ValueKey('piggyBankPulseTransform'));
-    for (var i = 0; i < 9; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-      final scale = tester.widget<Transform>(pulse).transform.entry(0, 0);
-      if (scale > peakScale) peakScale = scale;
+    final reduced = NeonTheme.reducedMotion(
+      tester.element(find.byType(PiggyBankVault)),
+    );
+    if (reduced) {
+      expect(pulse, findsNothing);
+    } else {
+      for (var i = 0; i < 9; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        final scale = tester.widget<Transform>(pulse).transform.entry(0, 0);
+        if (scale > peakScale) peakScale = scale;
+      }
+      expect(peakScale, greaterThan(1));
     }
-    expect(peakScale, greaterThan(1));
     await tester.tap(find.byKey(const Key('piggyBankBreak')));
     await tester.pump();
     expect(find.text('0 / 1000 coins'), findsOneWidget);
@@ -5764,11 +5788,16 @@ void main() {
     await _scrollUntilVisible(tester, jackpot);
     await tester.ensureVisible(jackpot.first);
     await tester.pump(const Duration(milliseconds: 2500));
-    for (var i = 0; i < 10 && find.byType(ShaderMask).evaluate().isEmpty; i++) {
+    final reduced = NeonTheme.reducedMotion(tester.element(jackpot));
+    final shaders = find.descendant(
+      of: jackpot,
+      matching: find.byType(ShaderMask),
+    );
+    for (var i = 0; i < 10 && !reduced && shaders.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(jackpot, findsOneWidget);
-    expect(find.byType(ShaderMask), findsWidgets);
+    expect(shaders, reduced ? findsNothing : findsWidgets);
     expect(find.text('JACKPOT 1,000,000'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
@@ -5837,16 +5866,25 @@ void main() {
     expect(widget.pulse, isTrue);
     expect(widget.radar, isTrue);
 
-    final transform = find
-        .descendant(of: badge.first, matching: find.byType(Transform))
-        .first;
-    var peakScale = 1.0;
-    for (var i = 0; i < 15; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-      final scale = tester.widget<Transform>(transform).transform.entry(0, 0);
-      if (scale > peakScale) peakScale = scale;
+    final reduced = NeonTheme.reducedMotion(tester.element(badge.first));
+    final transforms = find.descendant(
+      of: badge.first,
+      matching: find.byType(Transform),
+    );
+    if (reduced) {
+      expect(transforms, findsNothing);
+    } else {
+      var peakScale = 1.0;
+      for (var i = 0; i < 15; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        final scale = tester
+            .widget<Transform>(transforms.first)
+            .transform
+            .entry(0, 0);
+        if (scale > peakScale) peakScale = scale;
+      }
+      expect(peakScale, greaterThan(1.2));
     }
-    expect(peakScale, greaterThan(1.2));
     expect(tester.takeException(), isNull);
   });
 

@@ -13,9 +13,8 @@ import '../../../core/neon_theme.dart';
 /// the kit gains no new dependency and the app decides its own signal
 /// source.
 ///
-/// Built entirely from implicit animations ([AnimatedSize]/[AnimatedOpacity])
-/// rather than an owned `AnimationController` — nothing to leak: both stop
-/// ticking on their own once the target value is reached.
+/// Uses implicit animations ([AnimatedSize]/[AnimatedOpacity]) when motion is
+/// enabled and renders statically for reduced motion or a zero [duration].
 class NetworkStatusBanner extends StatelessWidget {
   const NetworkStatusBanner({
     super.key,
@@ -57,53 +56,48 @@ class NetworkStatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final show = !connected;
-    final effectiveDuration = NeonTheme.reducedMotion(context)
-        ? Duration.zero
-        : duration;
-    return AnimatedSize(
-      duration: effectiveDuration,
-      // Flat/status curve (IDEA-21, NeonTheme.reducedMotion's doc) — no
-      // overshoot, this is a warning banner, not a celebration moment.
-      // Explicit rather than relying on the implicit default of
-      // Curves.linear.
-      curve: Curves.easeOut,
-      alignment: Alignment.topCenter,
-      child: AnimatedOpacity(
-        duration: effectiveDuration,
-        curve: Curves.easeOut,
-        opacity: show ? 1 : 0,
-        child: !show
-            ? const SizedBox(width: double.infinity)
-            // ENH-37: liveRegion announces the banner the instant it
-            // appears — a connectivity drop isn't something the user
-            // navigated to, same reasoning as ToastBanner.
-            : Semantics(
-                liveRegion: true,
-                label: offlineMessage,
-                excludeSemantics: true,
-                child: Container(
-                  width: double.infinity,
-                  color: color ?? NeonTheme.red,
-                  child: SafeArea(
-                    bottom: false,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: NeonTheme.s8,
-                        horizontal: NeonTheme.s16,
-                      ),
-                      child: Text(
-                        offlineMessage,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                        ),
-                      ),
+    final banner = !show
+        ? const SizedBox(width: double.infinity)
+        : Semantics(
+            liveRegion: true,
+            label: offlineMessage,
+            excludeSemantics: true,
+            child: Container(
+              width: double.infinity,
+              color: color ?? NeonTheme.red,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: NeonTheme.s8,
+                    horizontal: NeonTheme.s16,
+                  ),
+                  child: Text(
+                    offlineMessage,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
                     ),
                   ),
                 ),
               ),
+            ),
+          );
+    // AnimatedSize with zero duration can dirty itself during layout.
+    if (NeonTheme.reducedMotion(context) || duration == Duration.zero) {
+      return banner;
+    }
+    return AnimatedSize(
+      duration: duration,
+      curve: Curves.easeOut,
+      alignment: Alignment.topCenter,
+      child: AnimatedOpacity(
+        duration: duration,
+        curve: Curves.easeOut,
+        opacity: show ? 1 : 0,
+        child: banner,
       ),
     );
   }
