@@ -418,6 +418,23 @@ class SpriteArenaGame extends RoyGame {
   void onRemove() {
     score.removeListener(_onScoreChanged);
     super.onRemove();
+    for (final notifier in <ChangeNotifier>[
+      phase,
+      score,
+      maxLives,
+      lives,
+      wave,
+      roundOver,
+      activeUpgrades,
+      pendingUpgrades,
+      dashEffect,
+      rapidFireRemaining,
+      pickupRemaining,
+      bossHp,
+      objectives,
+    ]) {
+      notifier.dispose();
+    }
   }
 
   void _spawnTargets() {

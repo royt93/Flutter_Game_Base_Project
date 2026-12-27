@@ -1286,6 +1286,41 @@ void main() {
     expect(game.monsterBullets, isEmpty);
   });
 
+  testWidgets('removing the game disposes every ValueNotifier it owns', (
+    tester,
+  ) async {
+    final game = await loadArena(tester);
+    final notifiers = <String, ChangeNotifier>{
+      'phase': game.phase,
+      'score': game.score,
+      'maxLives': game.maxLives,
+      'lives': game.lives,
+      'wave': game.wave,
+      'roundOver': game.roundOver,
+      'activeUpgrades': game.activeUpgrades,
+      'pendingUpgrades': game.pendingUpgrades,
+      'dashEffect': game.dashEffect,
+      'rapidFireRemaining': game.rapidFireRemaining,
+      'pickupRemaining': game.pickupRemaining,
+      'bossHp': game.bossHp,
+      'objectives': game.objectives,
+    };
+    // A live notifier accepts listeners; a disposed one asserts in debug.
+    for (final entry in notifiers.entries) {
+      entry.value.addListener(() {});
+      entry.value.removeListener(() {});
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    for (final entry in notifiers.entries) {
+      expect(
+        () => entry.value.addListener(() {}),
+        throwsFlutterError,
+        reason: '${entry.key} was not disposed',
+      );
+    }
+  });
+
   test('arena includes visible props aligned with collision objects', () {
     final map = File('assets/tiles/character_arena.tmx').readAsStringSync();
     expect(map, contains('width="32" height="24"'));

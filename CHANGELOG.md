@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Example app (no package API change): `SpriteArenaGame` now disposes the 13 `ValueNotifier`s it owns when the game is removed; they were never released before. Found by enabling leak tracking on the example tests.
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.28.0` (was `^0.27.0`); `--kitVersion` and `--kitPath` overrides are unchanged.
 
 ## 0.28.0
