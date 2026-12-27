@@ -51,3 +51,11 @@ Lặp lại cho tới khi đạt TÍN HIỆU KẾT THÚC bên dưới, rồi d�
 2. Bổ sung đầy đủ **Unit Test + Widget Test + Integration Test** cho mọi trường hợp liên quan (rỗng, null, sai định dạng, giá trị cực đại, mất mạng/timeout nếu áp dụng; không áp dụng thì ghi rõ lý do).
 3. Chạy **Smoke Test trên thiết bị thật hoặc giả lập** có bằng chứng lưu lại (log, ảnh); xác nhận không có quảng cáo thật (gói này không có SDK quảng cáo; vẫn ghi nhận trong log). Nếu chưa có máy chủ dự án chỉ định thì dừng và hỏi, không tự chọn máy.
 4. **CHỈ KHI** tính năng chạy đúng và điểm tự chấm **> 9/10** mới được commit và push, đồng thời chuyển file task này từ `doc/task/todo/` sang `doc/task/done/` kèm mục "Kết quả thực hiện" trung thực. Nếu điểm từ 9 trở xuống: không commit, ghi lại phần còn thiếu và làm vòng tiếp theo.
+
+## Kết quả thực hiện
+
+- Khi bắt tay làm (2026-12-27), `lib/aos17.MD.MD` đã không còn trong cây git: commit `60188c10` của chủ dự án đã xoá nó, nên không có file nào để tôi xoá. Các gói đã phát hành 0.27.0, 0.26.0 và 0.20.0 không chứa `aos17` (đã tải từ pub.dev để kiểm).
+- Không cần thêm luật `.pubignore`: dòng `doc/` (`.pubignore:56`) đã loại cả `doc/audit/aos17.MD` và `audit.MD`; `dart pub publish --dry-run` trên `git archive HEAD` không liệt kê chúng.
+- Đã thêm `test/tool/lib_ships_only_source_test.dart` (2 test): `lib/` không chứa tệp `.md`/`.txt`, và `.pubignore` còn luật `doc/` trong khi `doc/audit/aos17.MD` vẫn tồn tại. Đã chứng minh bắt được cả hai lỗi: đặt thử `lib/NOTES.md` thì đỏ, bỏ luật `doc/` thì đỏ (đã hoàn lại cả hai).
+- Giới hạn trung thực: test đỏ lúc đầu chỉ ở nhánh `.pubignore` vì lúc đó file lạ đã bị xoá. Rủi ro đã được chủ dự án gỡ bằng commit riêng, test này chỉ giữ cho nó không tái diễn.
+
