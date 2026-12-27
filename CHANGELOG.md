@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Example app (no package API change): the portrait lock now applies only to screens narrower than 600dp, because Android 17 ignores orientation locks on larger screens. It also reads Android's process-exit history (`ApplicationExitInfo`) at launch and reports memory-limiter kills once each through `CrashReporter` when one is registered.
+
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.27.0` (was `^0.26.0`); `--kitVersion` and `--kitPath` overrides are unchanged.
 
 ## 0.27.0

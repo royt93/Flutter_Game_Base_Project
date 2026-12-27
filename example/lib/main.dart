@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:roy_casual_kit/roy_casual_kit.dart';
 
+import 'core/exit_info.dart';
+import 'core/orientation_policy.dart';
 import 'screens/home_screen.dart';
 
 void main() => runZonedGuarded(() => app(), reportUncaughtError);
@@ -53,7 +55,9 @@ Future<void> app({bool withAudio = !isE2eTest}) async {
   // Dùng `manual` + overlays rỗng thay vì immersiveSticky để KHÔNG reserve
   // vùng cử chỉ mép trên (vốn nuốt tap nút X ở HUD).
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Phones stay portrait; screens >= 600dp may rotate (Android 17 ignores the
+  // lock there anyway). The first view's size is known before runApp.
+  applyOrientationPolicy(firstViewShortestSideDp() ?? 0);
 
   dlog('app: loadAppVersion start');
   await loadAppVersion();
@@ -144,6 +148,10 @@ Future<void> app({bool withAudio = !isE2eTest}) async {
   // nuốt bên trong scheduleNext(), không cần gate theo withAudio).
   WidgetsBinding.instance.addPostFrameCallback((_) {
     ReminderService.maybe?.scheduleNext();
+  });
+  // Android 17 memory limiter: report process exits seen since the last launch.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(reportRecentExits());
   });
   // FEAT-60: mark ready right after the first frame — any deep link that
   // arrived during boot (cold-start via the launcher intent) was queued by
@@ -287,7 +295,8 @@ class _RoyBaseGameAppState extends State<RoyBaseGameApp>
       // Long-press the top-right corner anywhere in the app to open a
       // read-only debug/QA panel (kDebugMode||kProfileMode only — a
       // release build never builds this at all).
-      builder: (context, child) => DebugQaOverlay(child: child!),
+      builder: (context, child) =>
+          OrientationPolicy(child: DebugQaOverlay(child: child!)),
     );
   }
 }
