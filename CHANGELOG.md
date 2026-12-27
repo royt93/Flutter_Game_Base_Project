@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `StackedAvatarGroup` now decodes network (`StackedAvatarItem.url`) avatars at the size of their slot (width = `size` x device pixel ratio, aspect ratio kept) instead of at full resolution, so a large remote photo no longer occupies the image cache at full size. Behavior change: none visible; the public `StackedAvatarItem.build` still returns an unresized image and no signature changed.
+
 - Example app (no package API change): the portrait lock now applies only to screens narrower than 600dp, because Android 17 ignores orientation locks on larger screens. It also reads Android's process-exit history (`ApplicationExitInfo`) at launch and reports memory-limiter kills once each through `CrashReporter` when one is registered.
 
 - The consumer app generator now defaults to the published `roy_casual_kit: ^0.27.0` (was `^0.26.0`); `--kitVersion` and `--kitPath` overrides are unchanged.

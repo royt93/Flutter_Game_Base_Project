@@ -25,12 +25,24 @@ class StackedAvatarItem {
   final String? semanticLabel;
   final VoidCallback? onTap;
 
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _build(context, null);
+
+  /// Builds the avatar for a slot of [slotSize] logical pixels. A URL image
+  /// is decoded no larger than the slot needs (width = slot * device pixel
+  /// ratio, height keeps the aspect ratio), so a large remote photo does not
+  /// sit in the image cache at full size.
+  Widget _build(BuildContext context, double? slotSize) {
     if (child case final child?) return child;
     final fallback =
         placeholder ?? Icon(Icons.person, color: NeonTheme.inkSoft);
-    return Image.network(
-      imageUrl!,
+    final decodeWidth = slotSize == null
+        ? null
+        : (slotSize * MediaQuery.devicePixelRatioOf(context)).ceil();
+    final provider = NetworkImage(imageUrl!);
+    return Image(
+      image: decodeWidth == null
+          ? provider
+          : ResizeImage(provider, width: decodeWidth),
       fit: BoxFit.cover,
       loadingBuilder: (context, child, progress) =>
           progress == null ? child : fallback,
@@ -116,7 +128,7 @@ class StackedAvatarGroup extends StatelessWidget {
                   semanticLabel:
                       items[index].semanticLabel ?? 'Avatar ${index + 1}',
                   onTap: items[index].onTap,
-                  child: items[index].build(context),
+                  child: items[index]._build(context, size),
                 ),
               ),
           ],

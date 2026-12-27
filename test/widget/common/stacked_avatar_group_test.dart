@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roy_casual_kit/presentation/widgets/common/avatar_frame.dart';
@@ -137,4 +140,83 @@ void main() {
     final avatarB = tester.getRect(find.widgetWithText(AvatarFrame, 'B'));
     expect(avatarA.center.dx, greaterThan(avatarB.center.dx));
   });
+
+  testWidgets('URL avatars decode at display size, not at full size', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: StackedAvatarGroup(
+            size: 40,
+            items: const [
+              StackedAvatarItem.url('https://example.invalid/a.png'),
+            ],
+          ),
+        ),
+      ),
+    );
+    final provider = tester.widget<Image>(find.byType(Image)).image;
+    expect(provider, isA<ResizeImage>());
+    expect((provider as ResizeImage).width, 80, reason: '40dp * 2.0 dpr');
+    expect(provider.height, isNull, reason: 'aspect ratio is kept');
+  });
+
+  testWidgets('the standalone item build stays unresized (public API)', (
+    tester,
+  ) async {
+    late Widget built;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            built = const StackedAvatarItem.url(
+              'https://example.invalid/a.png',
+            ).build(context);
+            return built;
+          },
+        ),
+      ),
+    );
+    expect(tester.widget<Image>(find.byType(Image)).image, isA<NetworkImage>());
+  });
+
+  test(
+    'decoding at display size is what saves the memory (engine check)',
+    () async {
+      // A real 1024x1024 image decoded in full vs through ResizeImage at 108px.
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(recorder).drawRect(
+        const ui.Rect.fromLTWH(0, 0, 1024, 1024),
+        ui.Paint()..color = const ui.Color(0xFF3366CC),
+      );
+      final source = await recorder.endRecording().toImage(1024, 1024);
+      final png = (await source.toByteData(
+        format: ui.ImageByteFormat.png,
+      ))!.buffer.asUint8List();
+
+      Future<int> decodedBytes(ImageProvider provider) async {
+        final done = Completer<ui.Image>();
+        final stream = provider.resolve(ImageConfiguration.empty);
+        late ImageStreamListener listener;
+        listener = ImageStreamListener((info, _) {
+          done.complete(info.image);
+          stream.removeListener(listener);
+        });
+        stream.addListener(listener);
+        final image = await done.future;
+        return image.width * image.height * 4;
+      }
+
+      final full = await decodedBytes(MemoryImage(png));
+      final small = await decodedBytes(
+        ResizeImage(MemoryImage(png), width: 108),
+      );
+      expect(full, 1024 * 1024 * 4);
+      expect(small, 108 * 108 * 4);
+      expect(small / full, lessThan(0.02));
+    },
+  );
 }
