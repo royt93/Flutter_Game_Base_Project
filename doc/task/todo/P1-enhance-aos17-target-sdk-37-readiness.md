@@ -12,6 +12,14 @@ source: "doc/audit/aos17.MD, giai đoạn 0 và 1, bằng chứng ở audit_repo
 
 App mẫu dùng `compileSdk 36`, `targetSdk 36` lấy từ mặc định Flutter 3.41.9 (`FlutterExtension.kt`). Thử đặt `compileSdk = 37` thất bại: `Failed to find Platform SDK with path: platforms;android-37`, vì máy chỉ có platform `android-37.2` (API 37.2, ExtensionLevel 24). Thí nghiệm đã hoàn tác, bằng chứng ở `audit_report/.../evidence/aos17/compileSdk37_try1.log`.
 
+## Cập nhật 2026-12-27 (sau thử nghiệm)
+
+- Bảng của Google ([about-agp](https://developer.android.com/build/releases/about-agp)): API 37.0 cần AGP tối thiểu **9.1.1** (Gradle 9.3.1), API 37.1 cần 9.3.1, API 37.2 cần **9.4.0** (Gradle 9.6.0). API 36.1 cần 8.13.0.
+- Flutter 3.41.9 chỉ biết AGP tới 9.0 và Gradle tới 9.1.0 (`flutter_tools/lib/src/android/gradle_utils.dart`: `maxKnownAgpVersion`, `maxKnownAndSupportedGradleVersion`), thấp hơn mức cần. Chủ dự án không muốn đổi phiên bản Flutter, nên chưa nâng được đúng chuẩn.
+- Đã thử AGP 8.12.1 + Gradle 8.14 + `compileSdk { version = release(37) { minorApiLevel = 2 } }`: build debug và release thành công, 829 test example đạt, `targetSdk` giữ 36. Nhưng AGP 8.12.1 NẰM NGOÀI dải Google hỗ trợ cho API 37, và smoke trên TECNO có 2 test lỗi chưa rõ nguyên nhân (`word chain: Found: 1` và `FEAT-42 reward pipeline double callback`; lượt so sánh với AGP cũ chưa hoàn thành vì thư mục `.dart_tool` biến mất giữa chừng). Log ở `audit_report/.../evidence/aos17/`.
+- Quyết định của chủ dự án (2026-12-27): **giữ AGP 8.9.1 + `compileSdk 36`**, hoàn tác thử nghiệm, chờ Flutter hỗ trợ AGP 9.x. Không commit thay đổi build nào.
+- Việc còn lại khi Flutter hỗ trợ: dùng AGP ≥ 9.1.1 (hoặc ≥ 9.4.0 cho API 37.2), chạy lại 2 test lỗi ở trên cả hai phía để biết có phải test không ổn định.
+
 ## Phạm vi
 
 `example/android/app/build.gradle.kts`, `settings.gradle.kts`, wrapper Gradle. Không đụng mã Dart.
