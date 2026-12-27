@@ -44,4 +44,20 @@ void main() {
       );
     }
   });
+
+  test('every plugin action in the manifest belongs to a declared plugin', () {
+    // e.g. `es.antonborri.home_widget.action.LAUNCH` needs `home_widget` in
+    // the example's pubspec; otherwise it is a leftover from a removed plugin.
+    final pubspec = File('example/pubspec.yaml').readAsStringSync();
+    final owners = <String, String>{'es.antonborri.home_widget': 'home_widget'};
+    final manifest = File(main).readAsStringSync();
+    for (final entry in owners.entries) {
+      if (!manifest.contains(entry.key)) continue;
+      expect(
+        pubspec,
+        contains('${entry.value}:'),
+        reason: '${entry.key} actions without the ${entry.value} plugin',
+      );
+    }
+  });
 }
