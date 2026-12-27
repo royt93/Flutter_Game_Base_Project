@@ -33,6 +33,12 @@ Chỉ chạy và ghi bằng chứng; không đổi mã trừ khi tìm ra lỗi.
 6. Khôi phục đúng cỡ chữ/hướng/tự xoay ban đầu dù test lỗi. Nếu mất kết nối, ghi bước khôi phục còn chờ và hoàn tất ngay khi máy nối lại.
 7. Lưu log/ảnh vào `doc/task/evidence/`, cập nhật `docs/qa/device_matrix.md` với ngày, thiết bị/API, commit, loại build và từng kết quả đạt/lỗi/chưa xác minh.
 
+## Lệnh đã kiểm trước (2026-12-27, chỉ đọc, TECNO Android 14 / API 34)
+
+- `adb -s <serial> shell dumpsys activity exit-info com.galaxyjoy.roycasualkit`: lệnh được chấp nhận và in lịch sử thoát của hệ điều hành; dùng để đối chiếu với log `roy93~ exit:` sau mỗi lần kill. Chưa kiểm đầu ra trên Android 17.
+- `adb -s <serial> shell am help | rg -i memory-limiter`: KHÔNG có kết quả trên Android 14, tức `am memory-limiter` không tồn tại ở bản này. Việc nó có trên Android 17 hay có đúng cú pháp `manual 200` vẫn CHƯA XÁC MINH; chạy lệnh trên chính máy Pixel trước khi dùng và ghi nguyên văn kết quả.
+- Nếu lệnh không có, dừng phép thử memory limiter, ghi CHƯA XÁC MINH; không dùng `am kill` thay thế làm bằng chứng.
+
 ## Lệnh kiểm chứng nhanh
 
 - Log thật chứng minh `reportRecentExits` ghi nhận một lần kill do memory limiter và không đếm lặp sau lần mở thứ hai.
