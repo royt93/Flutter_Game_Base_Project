@@ -18,13 +18,13 @@
     "source": "hostHeadless",
     "value": 97.5,
     "unit": "%",
-    "recordedAtMs": 1798030200082
+    "recordedAtMs": 1798455594824
   },
   {
     "name": "object_pool_pooled_elapsed_us",
     "source": "hostHeadless",
-    "value": 7018.0,
+    "value": 20581.0,
     "unit": "us",
-    "recordedAtMs": 1798030200082
+    "recordedAtMs": 1798455594824
   }
 ]
