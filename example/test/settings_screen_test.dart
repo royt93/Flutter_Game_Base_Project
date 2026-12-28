@@ -45,7 +45,8 @@ Widget _wrap(Widget child) => GetMaterialApp(
 );
 
 void main() {
-  tearDown(() {
+  tearDown(() async {
+    await Get.delete<StorageService>(force: true);
     Get.reset();
     NeonTheme.dark = false;
     NeonTheme.colorBlindSafe = false;

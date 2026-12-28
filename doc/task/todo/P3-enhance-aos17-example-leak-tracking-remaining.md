@@ -17,6 +17,13 @@ Các nhóm CHƯA xử lý, chưa phân loại chắc chắn:
 - `ValueNotifier<int>`, `ValueNotifier<PrefixReplace?>`: là trường của `StorageService` (`lib/core/storage_service.dart:210,220`), có `dispose()` trong `onClose()` (dòng 231-233). Nhiều khả năng test không đóng service; chưa kiểm `Get.reset` có gọi `onClose` không.
 - `Image` (chỉ ở test Arena), `CurvedAnimation` (`settings_screen_test` 50, `number_puzzle_screens_test` 4, `tents_screen_test` 2, `merge_slide_screen_test` 2): nguồn tạo chưa rõ; widget của package đều sạch khi chạy leak tracking riêng ở gốc.
 
+## Tiến độ (2026-12-28)
+
+- Probe toàn bộ example với `withCreationStackTrace` bị treo hơn 22 giờ (log ~379 MB); đã dừng. Dùng probe nhỏ có hạn cứng thay thế (`evidence/aos17/leak_small*_20261228_*.log`).
+- Đã phân loại bằng stack: `StorageService` do test dọn bằng `Get.reset()` (chỉ `_singl.clear()`, không `onClose`); `CurvedAnimation` do `GetPageRouteTransitionMixin.buildPageTransitions` (`get_transition_mixin.dart:408`); `NotifyingVector2`/`Transform2D` do Flame `Viewport`. `Image`: nguồn CHƯA xác minh.
+- Đã sửa: `tearDown` của `home_screen_test.dart` và `settings_screen_test.dart` gọi `Get.delete<StorageService>(force: true)` trước `Get.reset()`. Hai ca đỏ→xanh với LeakTesting; 3 file test thường vẫn xanh. KHÔNG có cấu hình leak tracking vĩnh viễn nên chưa có bảo vệ hồi quy.
+- Còn lại: dọn `StorageService` ở các file test khác, nguồn `Image`, và quyết định cách xử lý `CurvedAnimation` (GetX) và Flame trước khi bật `LeakTesting` thường trực.
+
 ## Phạm vi
 
 `example/test/`, `example/lib/game/`, `example/lib/screens/`. Không đổi mã `lib/` của package.

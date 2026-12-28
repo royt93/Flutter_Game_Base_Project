@@ -15,7 +15,10 @@ Widget _wrap(Widget child) => GetMaterialApp(
 );
 
 void main() {
-  tearDown(Get.reset);
+  tearDown(() async {
+    await Get.delete<StorageService>(force: true);
+    Get.reset();
+  });
 
   testWidgets('renders HomeScreen with all navigation buttons', (tester) async {
     SharedPreferences.setMockInitialValues({});
