@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roy_casual_kit/core/remote_content_pack.dart';
 import 'package:roy_casual_kit_example/generated/shop_catalog_content.g.dart';
+import 'support/leak_tracking.dart';
 
 /// Same fake-bundle convention as
 /// `test/core/remote_content_pack_test.dart` in the root package.
@@ -24,6 +25,7 @@ const _fixtureJson =
     '{"title":"Sword","price":100,"onSale":true,"schemaVersion":1}';
 
 void main() {
+  enableLeakTracking();
   // FEAT-81: cùng 1 fixture, đi qua đường "asset fallback" (RemoteContentPack
   // đọc từ bundled asset, cơ chế IDEA-37 đã có sẵn) và đường "generated
   // content" (gọi thẳng ShopCatalogContent.fromJson — model do

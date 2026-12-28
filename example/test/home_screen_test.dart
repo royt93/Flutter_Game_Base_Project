@@ -6,6 +6,7 @@ import 'package:roy_casual_kit/core/storage_service.dart';
 import 'package:roy_casual_kit/presentation/widgets/neon_button.dart';
 import 'package:roy_casual_kit_example/screens/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 Widget _wrap(Widget child) => GetMaterialApp(
   translations: AppTranslations(),
@@ -15,6 +16,7 @@ Widget _wrap(Widget child) => GetMaterialApp(
 );
 
 void main() {
+  enableLeakTracking();
   tearDown(() async {
     await Get.delete<StorageService>(force: true);
     Get.reset();

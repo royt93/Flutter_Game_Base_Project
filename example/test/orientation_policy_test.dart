@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roy_casual_kit_example/core/orientation_policy.dart';
+import 'support/leak_tracking.dart';
 
 void main() {
+  enableLeakTracking();
   TestWidgetsFlutterBinding.ensureInitialized();
   final calls = <List<String>>[];
 

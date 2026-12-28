@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/game/merge_slide_engine.dart';
+import 'support/leak_tracking.dart';
 
 MergeSlideEngine _engine({int seed = 1, int size = 4, int target = 2048}) =>
     MergeSlideEngine(random: SeededRandom(seed), size: size, target: target);
@@ -103,6 +104,7 @@ MergeStatus _refStatus(List<List<int>> rows, int target) {
 }
 
 void main() {
+  enableLeakTracking();
   group('a new game', () {
     test('starts with two tiles, each 2 or 4, no score, no moves', () {
       for (var seed = 0; seed < 50; seed++) {

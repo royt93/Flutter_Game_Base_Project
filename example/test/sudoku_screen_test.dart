@@ -13,6 +13,7 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/screens/mini_game_hub_screen.dart';
 import 'package:roy_casual_kit_example/screens/sudoku_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 const _key = 'sudoku_save_v1';
 
@@ -83,6 +84,7 @@ int _clashDigit(int cell) {
 }
 
 void main() {
+  enableLeakTracking(ignoredNotDisposed: getxRouteLeaks);
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     Get.put(

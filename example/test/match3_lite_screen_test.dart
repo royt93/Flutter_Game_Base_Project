@@ -9,6 +9,7 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/game/match3_boosters.dart';
 import 'package:roy_casual_kit_example/screens/match3_lite_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 class _TestCloud implements CloudSaveProvider {
   Map<String, Object?>? data;
@@ -36,7 +37,8 @@ Widget _wrap({CloudSaveProvider? cloud}) => GetMaterialApp(
 );
 
 void main() {
-  tearDown(Get.reset);
+  enableLeakTracking();
+  tearDown(resetGet);
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});

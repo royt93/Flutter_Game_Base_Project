@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:roy_casual_kit/core/crash_reporter.dart';
 import 'package:roy_casual_kit_example/main.dart' as app;
+import 'support/leak_tracking.dart';
 
 class _FakeCrashReporter implements CrashReporter {
   final List<Object> recorded = [];
@@ -14,7 +15,8 @@ class _FakeCrashReporter implements CrashReporter {
 }
 
 void main() {
-  tearDown(Get.reset);
+  enableLeakTracking();
+  tearDown(resetGet);
 
   test(
     'FlutterError.onError forward lỗi framework tới CrashReporter.maybe',

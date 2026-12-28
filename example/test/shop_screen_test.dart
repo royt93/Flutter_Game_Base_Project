@@ -10,6 +10,7 @@ import 'package:roy_casual_kit/presentation/widgets/common/shop_item_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:roy_casual_kit_example/screens/shop_screen.dart';
+import 'support/leak_tracking.dart';
 
 Finder _button(String label) => find.widgetWithText(CommonButton, label);
 
@@ -29,7 +30,8 @@ Future<void> _boot() async {
 }
 
 void main() {
-  tearDown(Get.reset);
+  enableLeakTracking();
+  tearDown(resetGet);
 
   testWidgets('renders ShopScreen with wallet, items, empty inventory', (
     tester,

@@ -13,6 +13,7 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/screens/mini_game_hub_screen.dart';
 import 'package:roy_casual_kit_example/screens/word_chain_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 const _key = 'word_chain_save_v1';
 
@@ -90,6 +91,7 @@ Map<String, Object?> _goodSave({
 };
 
 void main() {
+  enableLeakTracking(ignoredNotDisposed: getxRouteLeaks);
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     Get.put(

@@ -3,8 +3,10 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roy_casual_kit_example/game/arena_actors.dart';
+import 'support/leak_tracking.dart';
 
 void main() {
+  enableLeakTracking();
   test('pickup expires at eight seconds exactly once', () {
     var expired = 0;
     final pickup = ArenaPickup(

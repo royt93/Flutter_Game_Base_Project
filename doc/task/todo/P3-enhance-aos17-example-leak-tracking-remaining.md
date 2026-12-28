@@ -24,6 +24,15 @@ Các nhóm CHƯA xử lý, chưa phân loại chắc chắn:
 - Đã sửa: `tearDown` của `home_screen_test.dart` và `settings_screen_test.dart` gọi `Get.delete<StorageService>(force: true)` trước `Get.reset()`. Hai ca đỏ→xanh với LeakTesting; 3 file test thường vẫn xanh. KHÔNG có cấu hình leak tracking vĩnh viễn nên chưa có bảo vệ hồi quy.
 - Còn lại: dọn `StorageService` ở các file test khác, nguồn `Image`, và quyết định cách xử lý `CurvedAnimation` (GetX) và Flame trước khi bật `LeakTesting` thường trực.
 
+## Tiến độ (2026-12-28, vòng 2)
+
+- Chạy leak tracking TỪNG file với hạn cứng (240 giây, 16 MiB): 42 file, 9 sạch, 33 có `notDisposed`, 2 file bị dừng (`sprite_arena_demo_screen_test`, `widget_showcase_screen_test`, chưa có số).
+- Đã bật `enableLeakTracking()` trong `main()` của **37 file** (`example/test/support/leak_tracking.dart`): 9 file sạch, 13 file dọn `StorageService` bằng `resetGet()`, 15 file chỉ còn rác của GetX route transition được ignore theo ĐÚNG số đo (`ValueNotifier<String?>` 1, `CurvedAnimation` 2; `number_puzzle_screens_test` 2 và 4). Thêm số lượng nào khác là file đỏ.
+- Phát hiện **4 rò rỉ thật trong app mẫu**, đã sửa (test đỏ→xanh, mutation 4/4): `analytics_ack_demo_screen.dart` (`_storage`), `widget_showcase_screen.dart` (`_analyticsDemoStorage`), `cookbook_screen.dart` (tile AchievementSyncSeam và tile RoyCasualKitTestFixture) không đóng `StorageService` tự tạo.
+- Toàn bộ example 830/830 đạt, 2:50 (mốc trước 3:46); `flutter analyze` sạch.
+- KHÔNG bật cho: 3 file Flame (`game_demo_screen_test`, `settings_screen_test`, `sprite_arena_game_test`) và 2 file bị dừng. Lý do: Flame `Viewport`/`Transform2D`/`TiledAtlas` tự để lại hàng chục nghìn đối tượng, log hàng trăm MB, và ignore theo lớp (`Image`, `NotifyingVector2`) sẽ che rò rỉ thật. Nguồn `ValueNotifier<bool>` ở 4 file Flame chưa đọc.
+- Còn mở: 5 file trên, và nếu muốn bật thường trực ở `flutter_test_config.dart` thì phải xử lý Flame trước. Giữ task ở `todo`.
+
 ## Phạm vi
 
 `example/test/`, `example/lib/game/`, `example/lib/screens/`. Không đổi mã `lib/` của package.

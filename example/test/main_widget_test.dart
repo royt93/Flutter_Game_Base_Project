@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/main.dart' as app;
 import 'package:roy_casual_kit_example/screens/home_screen.dart';
+import 'support/leak_tracking.dart';
 
 class _LifecycleAudio extends AudioManager {
   int pauses = 0;
@@ -32,15 +33,16 @@ class _FlushStorage extends StorageService {
 }
 
 void main() {
+  enableLeakTracking();
   setUp(() {
     NeonTheme.dark = false;
     NeonTheme.colorBlindSafe = false;
     Get.put<StorageService>(StorageService(null), permanent: true);
   });
-  tearDown(() {
+  tearDown(() async {
     NeonTheme.dark = false;
     NeonTheme.colorBlindSafe = false;
-    Get.reset();
+    await resetGet();
   });
 
   testWidgets(

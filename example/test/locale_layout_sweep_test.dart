@@ -9,6 +9,7 @@ import 'package:roy_casual_kit_example/screens/home_screen.dart';
 import 'package:roy_casual_kit_example/screens/mini_game_hub_screen.dart';
 import 'package:roy_casual_kit_example/screens/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 /// Smoke test: every supported language renders the main example screens
 /// with its own translated text and no framework exception on a small
@@ -34,8 +35,9 @@ const _settingsTitle = {
 };
 
 void main() {
-  tearDown(() {
-    Get.reset();
+  enableLeakTracking();
+  tearDown(() async {
+    await resetGet();
     NeonTheme.dark = false;
   });
 

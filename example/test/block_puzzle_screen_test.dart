@@ -13,6 +13,7 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/screens/block_puzzle_screen.dart';
 import 'package:roy_casual_kit_example/screens/mini_game_hub_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 const _key = 'block_puzzle_save_v1';
 
@@ -73,6 +74,7 @@ Future<void> _seedSave(Map<String, Object?> game) => StorageService.to
 int _slotPiece(int slot) => _engine().handPiece(slot)!;
 
 void main() {
+  enableLeakTracking(ignoredNotDisposed: getxRouteLeaks);
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     Get.put(

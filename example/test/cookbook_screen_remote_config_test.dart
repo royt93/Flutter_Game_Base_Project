@@ -12,6 +12,7 @@ import 'package:roy_casual_kit/core/storage_service.dart';
 import 'package:roy_casual_kit/presentation/widgets/common/common_button.dart';
 import 'package:roy_casual_kit_example/screens/cookbook_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 /// Separate file (see `cookbook_screen_test.dart`'s header comment for the
 /// general reason) — for the 3 `CookbookScreen` tiles whose action does its
@@ -88,7 +89,8 @@ Future<void> _flushToast(WidgetTester tester) =>
     tester.pump(const Duration(seconds: 3));
 
 void main() {
-  tearDown(() => Get.reset());
+  enableLeakTracking();
+  tearDown(resetGet);
 
   testWidgets('AppVersionGateController tile resolves a real decision', (
     tester,

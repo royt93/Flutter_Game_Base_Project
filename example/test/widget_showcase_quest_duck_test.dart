@@ -6,6 +6,7 @@ import 'package:roy_casual_kit/core/audio_manager.dart';
 import 'package:roy_casual_kit/presentation/widgets/common/common_button.dart';
 import 'package:roy_casual_kit/presentation/widgets/common/quest_board_panel.dart';
 import 'package:roy_casual_kit_example/screens/widget_showcase_screen.dart';
+import 'support/leak_tracking.dart';
 
 Finder _button(String label) => find.byWidgetPredicate(
   (widget) => widget is CommonButton && widget.label == label,
@@ -44,7 +45,8 @@ Future<void> _pumpShowcase(WidgetTester tester) async {
 }
 
 void main() {
-  tearDown(Get.reset);
+  enableLeakTracking();
+  tearDown(resetGet);
 
   testWidgets(
     'QuestBoardPanel demo: "Win 1 match" đưa quest 2/3 lên 3/3 rồi mới nhận '

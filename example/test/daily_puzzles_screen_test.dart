@@ -7,6 +7,7 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/screens/daily_puzzles_screen.dart';
 import 'package:roy_casual_kit_example/screens/mini_game_hub_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 // 2026-12-24 UTC.
 const _day = 20811;
@@ -633,6 +634,7 @@ int _tentsSolutions(TentsAndTreesPuzzle p) {
 }
 
 void main() {
+  enableLeakTracking(ignoredNotDisposed: getxRouteLeaks);
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     Get.put(

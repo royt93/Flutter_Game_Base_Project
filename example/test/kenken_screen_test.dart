@@ -13,6 +13,7 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/screens/kenken_screen.dart';
 import 'package:roy_casual_kit_example/screens/mini_game_hub_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 const _key = 'kenken_save_v1';
 const _n = 4;
@@ -84,6 +85,7 @@ Future<void> _seedSave(Object? board, {Object? seed}) =>
     );
 
 void main() {
+  enableLeakTracking(ignoredNotDisposed: getxRouteLeaks);
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     Get.put(

@@ -7,6 +7,7 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/screens/mini_game_hub_screen.dart';
 import 'package:roy_casual_kit_example/screens/slitherlink_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 const _key = 'slither_save_v1';
 
@@ -46,6 +47,7 @@ Map<String, Object?> _saved() =>
         .cast<String, Object?>();
 
 void main() {
+  enableLeakTracking(ignoredNotDisposed: getxRouteLeaks);
   final puzzle = SlitherlinkGenerator.generate(size: 4, seed: 1).value!;
   final h = [
     for (var i = 0; i < 20; i++)

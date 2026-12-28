@@ -9,6 +9,7 @@ import 'package:roy_casual_kit/presentation/widgets/common/backup_restore_panel.
 import 'package:roy_casual_kit/presentation/widgets/common/common_button.dart';
 import 'package:roy_casual_kit_example/screens/save_cloud_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 Finder _button(String label) => find.widgetWithText(CommonButton, label);
 
@@ -29,7 +30,8 @@ Future<void> _boot() async {
 }
 
 void main() {
-  tearDown(Get.reset);
+  enableLeakTracking();
+  tearDown(resetGet);
 
   testWidgets('renders SaveCloudScreen with empty slots', (tester) async {
     await _boot();

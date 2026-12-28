@@ -14,6 +14,7 @@ import 'package:roy_casual_kit/core/utils/sdk_result.dart';
 import 'package:roy_casual_kit/presentation/widgets/common/common_button.dart';
 import 'package:roy_casual_kit_example/screens/monetization_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 Finder _button(String label) => find.byWidgetPredicate(
   (widget) => widget is CommonButton && widget.label == label,
@@ -35,7 +36,8 @@ Future<void> _boot() async {
 }
 
 void main() {
-  tearDown(Get.reset);
+  enableLeakTracking();
+  tearDown(resetGet);
 
   testWidgets('renders MonetizationScreen with wallet and IAP packs', (
     tester,

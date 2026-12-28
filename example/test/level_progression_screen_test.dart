@@ -10,6 +10,7 @@ import 'package:roy_casual_kit/presentation/widgets/common/common_button.dart';
 import 'package:roy_casual_kit/presentation/widgets/common/energy_bar.dart';
 import 'package:roy_casual_kit_example/screens/level_progression_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 Finder _button(String label) => find.byWidgetPredicate(
       (widget) => widget is CommonButton && widget.label == label,
@@ -31,7 +32,8 @@ Future<void> _boot() async {
 }
 
 void main() {
-  tearDown(Get.reset);
+  enableLeakTracking();
+  tearDown(resetGet);
 
   testWidgets('renders LevelProgressionScreen with energy, progression, offline',
       (tester) async {

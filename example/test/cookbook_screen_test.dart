@@ -11,6 +11,7 @@ import 'package:roy_casual_kit/presentation/widgets/aurora_bg_layer.dart';
 import 'package:roy_casual_kit/presentation/widgets/common/common_button.dart';
 import 'package:roy_casual_kit_example/screens/cookbook_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 /// `NeonBg` (used by [CookbookScreen]) runs a permanent `Ticker`, so
 /// `pumpAndSettle()` never returns here — use a bounded `pump(duration)`
@@ -68,7 +69,8 @@ Future<void> _flushToast(WidgetTester tester) =>
 // runs each test FILE in its own isolate, so splitting the file is real
 // isolation, not just a smaller number.
 void main() {
-  tearDown(() => Get.reset());
+  enableLeakTracking();
+  tearDown(resetGet);
 
   testWidgets('renders every category section without crashing', (
     tester,

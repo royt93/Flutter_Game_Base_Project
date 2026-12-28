@@ -8,6 +8,7 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/screens/minesweeper_screen.dart';
 import 'package:roy_casual_kit_example/screens/mini_game_hub_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 const _key = 'minesweeper_save_v1';
 MinesweeperEngine _engine() =>
@@ -47,6 +48,7 @@ Future<void> _seedSave(Map<String, Object?> game) => StorageService.to
     .setString(_key, jsonEncode({...game, 'schemaVersion': 1}));
 
 void main() {
+  enableLeakTracking(ignoredNotDisposed: getxRouteLeaks);
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     Get.put(

@@ -8,6 +8,7 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/screens/merge_slide_screen.dart';
 import 'package:roy_casual_kit_example/screens/mini_game_hub_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 const _saveKey = 'merge_slide_save_v1';
 
@@ -82,6 +83,7 @@ bool _enabled(WidgetTester tester, String key) =>
 final _almostLost = <int>[2, 4, 2, 4, 4, 2, 4, 2, 2, 4, 2, 64, 8, 0, 16, 32];
 
 void main() {
+  enableLeakTracking(ignoredNotDisposed: getxRouteLeaks);
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     Get.put(

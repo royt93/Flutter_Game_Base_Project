@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/core/exit_info.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 const _channel = MethodChannel('roy_casual_kit_example/exit_info');
 
@@ -33,6 +34,7 @@ Map<String, Object?> _exit(
 };
 
 void main() {
+  enableLeakTracking();
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
@@ -42,10 +44,10 @@ void main() {
       permanent: true,
     );
   });
-  tearDown(() {
+  tearDown(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null);
-    Get.reset();
+    await resetGet();
   });
 
   group('ExitRecord', () {

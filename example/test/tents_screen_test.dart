@@ -7,6 +7,7 @@ import 'package:roy_casual_kit/roy_casual_kit.dart';
 import 'package:roy_casual_kit_example/screens/tents_screen.dart';
 import 'package:roy_casual_kit_example/screens/mini_game_hub_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 const _key = 'tents_save_v1';
 
@@ -42,6 +43,7 @@ Future<void> _store(Object? shaded, {Object? seed = 1}) =>
     );
 
 void main() {
+  enableLeakTracking(ignoredNotDisposed: getxRouteLeaks);
   final puzzle = TentsAndTreesGenerator.generate(size: 5, seed: 1).value!;
   final answer = [
     for (var i = 0; i < 25; i++)

@@ -8,6 +8,7 @@ import 'package:roy_casual_kit_example/screens/futoshiki_screen.dart';
 import 'package:roy_casual_kit_example/screens/kakuro_screen.dart';
 import 'package:roy_casual_kit_example/screens/mini_game_hub_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 Widget _wrap(Widget screen, {double scale = 1, bool rtl = false}) =>
     GetMaterialApp(
@@ -41,6 +42,7 @@ Future<void> _store(String key, List<Object?> cells, {Object? seed = 1}) =>
     );
 
 void main() {
+  enableLeakTracking(ignoredNotDisposed: const {'ValueNotifier<String?>': 2, 'CurvedAnimation': 4});
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     Get.put(

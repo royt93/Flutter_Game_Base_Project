@@ -3,9 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:roy_casual_kit/core/storage_service.dart';
 import 'package:roy_casual_kit_example/screens/analytics_ack_demo_screen.dart';
+import 'support/leak_tracking.dart';
 
 void main() {
-  tearDown(Get.reset);
+  enableLeakTracking();
+  tearDown(resetGet);
 
   testWidgets(
     'demo retains failed ACK then clears on retry without global storage',

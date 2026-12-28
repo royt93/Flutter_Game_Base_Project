@@ -9,6 +9,7 @@ import 'package:roy_casual_kit/presentation/widgets/common/daily_login_calendar.
 import 'package:roy_casual_kit/presentation/widgets/common/quest_board_panel.dart';
 import 'package:roy_casual_kit_example/screens/daily_reward_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/leak_tracking.dart';
 
 Finder _button(String label) => find.widgetWithText(CommonButton, label);
 
@@ -28,7 +29,8 @@ Future<void> _boot() async {
 }
 
 void main() {
-  tearDown(Get.reset);
+  enableLeakTracking();
+  tearDown(resetGet);
 
   testWidgets('renders DailyLoginCalendarWidget and QuestBoardPanel', (
     tester,
