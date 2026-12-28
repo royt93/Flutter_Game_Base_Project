@@ -677,21 +677,26 @@ class _CookbookScreenState extends State<CookbookScreen> {
                       _tile(
                         'AchievementSyncSeam (fake adapter) — merge by max',
                         () async {
-                          final service = AchievementService(
-                            storage: StorageService(null),
-                          )..register('cookbook_wins', 10);
-                          service.incrementProgress('cookbook_wins', 3);
-                          final seam = _FakeAchievementSyncSeam()
-                            ..remote = {'cookbook_wins': 7};
-                          final result = await AchievementSyncCoordinator(
-                            service: service,
-                            seam: seam,
-                          ).sync();
-                          return switch (result) {
-                            SdkSuccess(:final value) =>
-                              'raised=$value local=${service.progressOf('cookbook_wins')} pushed=${seam.remote}',
-                            SdkFailure(:final message) => 'failed: $message',
-                          };
+                          final storage = StorageService(null);
+                          try {
+                            final service = AchievementService(
+                              storage: storage,
+                            )..register('cookbook_wins', 10);
+                            service.incrementProgress('cookbook_wins', 3);
+                            final seam = _FakeAchievementSyncSeam()
+                              ..remote = {'cookbook_wins': 7};
+                            final result = await AchievementSyncCoordinator(
+                              service: service,
+                              seam: seam,
+                            ).sync();
+                            return switch (result) {
+                              SdkSuccess(:final value) =>
+                                'raised=$value local=${service.progressOf('cookbook_wins')} pushed=${seam.remote}',
+                              SdkFailure(:final message) => 'failed: $message',
+                            };
+                          } finally {
+                            storage.onClose();
+                          }
                         },
                       ),
                       _tile(
@@ -799,15 +804,26 @@ class _CookbookScreenState extends State<CookbookScreen> {
                         'RoyCasualKitContractTestKit — verifyBootstrap (consumer contract)',
                         () async {
                           final fixture = RoyCasualKitTestFixture();
-                          final report =
-                              await RoyCasualKitContractTestKit.verifyBootstrap(
-                                initialize: () => RoyCasualKit.initialize(
-                                  config: fixture.config,
-                                ),
-                                expectedModules: fixture.modules,
-                              );
-                          return 'passed=${report.passed}'
-                              '${report.passed ? '' : ', failures=${report.failures}'}';
+                          try {
+                            final report =
+                                await RoyCasualKitContractTestKit.verifyBootstrap(
+                                  initialize: () => RoyCasualKit.initialize(
+                                    config: fixture.config,
+                                  ),
+                                  expectedModules: fixture.modules,
+                                );
+                            return 'passed=${report.passed}'
+                                '${report.passed ? '' : ', failures=${report.failures}'}';
+                          } finally {
+                            // The kit keeps an already-registered service, so
+                            // the fixture's own is normally unregistered.
+                            if (!identical(
+                              StorageService.maybe,
+                              fixture.storage,
+                            )) {
+                              fixture.storage.onClose();
+                            }
+                          }
                         },
                       ),
                     ]),

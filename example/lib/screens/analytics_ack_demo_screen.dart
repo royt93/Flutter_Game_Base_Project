@@ -64,6 +64,7 @@ class _AnalyticsAckDemoScreenState extends State<AnalyticsAckDemoScreen> {
   @override
   void dispose() {
     _queue.dispose();
+    _storage.onClose();
     _consent.onClose();
     super.dispose();
   }

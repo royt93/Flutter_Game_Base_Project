@@ -916,6 +916,7 @@ class _WidgetShowcaseScreenState extends State<WidgetShowcaseScreen> {
     _reviewWinStreakController.close();
     _tutorialSequenceController.dispose();
     _analyticsQueue.dispose();
+    _analyticsDemoStorage.onClose();
     _wheelController.dispose();
     _multiplierWheelController.dispose();
     _candyTextFieldController.dispose();
