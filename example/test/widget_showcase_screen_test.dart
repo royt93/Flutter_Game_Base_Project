@@ -36,6 +36,8 @@ import 'package:roy_casual_kit_example/screens/home_screen.dart';
 import 'package:roy_casual_kit_example/screens/widget_showcase_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/leak_tracking.dart';
+
 /// Smoke test for the common-widget-kit demo screen. `NeonBg` (used by the
 /// screen) runs a permanent `Ticker`, so `pumpAndSettle()` never returns here
 /// — use a bounded `pump(duration)` instead (see CLAUDE.md's testing note).
@@ -102,7 +104,7 @@ class _ThrowingOnKeyStorage extends StorageService {
 
 void main() {
   _newWidgetDemoTests();
-  tearDown(Get.reset);
+  tearDown(resetGet);
 
   testWidgets('direct Home entry opens analytics ACK demo section', (
     tester,
