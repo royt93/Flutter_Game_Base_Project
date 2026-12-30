@@ -164,7 +164,7 @@ class _DebugQaOverlayState extends State<DebugQaOverlay> {
           height: 48,
           child: GestureDetector(
             key: const Key('debugQaOverlayTrigger'),
-            behavior: HitTestBehavior.opaque,
+            behavior: HitTestBehavior.translucent,
             onLongPress: _toggle,
             child: const SizedBox.expand(),
           ),

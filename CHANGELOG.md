@@ -1,6 +1,7 @@
 ## Unreleased
 
-- `RoyGame` now clears its image cache when its `GameWidget` is disposed, releasing cached image handles without clearing other games' caches.
+- `DebugQaOverlay` (debug/profile builds only) no longer swallows taps in the top-right 48x48 corner, so a button under it works; a long press there still opens the panel. Behavior change: a long press in that corner now opens the panel instead of the covered button's own long-press action.
+- `RoyGame` now clears its image cache when its `GameWidget` is disposed, releasing cached image handles without clearing other games' caches. `flame_tiled`'s shared atlas cache is cleared with it, so the next game can load the same multi-tileset map.
 
 - Example app (no package API change): the Analytics ACK demo, the Widget showcase and two Cookbook tiles created a `StorageService` and never closed it, leaving its two `ValueNotifier`s undisposed; they now close it. Leak tracking is also switched on per test file for the 37 example test files that are clean (or only show known GetX route leftovers).
 - Example app (no package API change): `SpriteArenaGame` now disposes the 13 `ValueNotifier`s it owns when the game is removed; they were never released before. Found by enabling leak tracking on the example tests.

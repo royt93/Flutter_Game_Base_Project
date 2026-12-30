@@ -77,6 +77,34 @@ void main() {
     expect(calls.last, ['DeviceOrientation.portraitUp']);
   });
 
+  testWidgets('a tap in the corner still reaches the button under it', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => DebugQaOverlay(child: child!),
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topRight,
+            child: IconButton(
+              onPressed: () => taps++,
+              icon: const Icon(Icons.pause),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tapAt(const Offset(776, 24));
+    await tester.pump();
+    expect(taps, 1);
+
+    await tester.longPressAt(const Offset(776, 24));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byIcon(Icons.close), findsWidgets);
+    expect(taps, 1);
+  });
+
   testWidgets('child always renders, closed panel shows nothing', (
     tester,
   ) async {
