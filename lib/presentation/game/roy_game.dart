@@ -142,6 +142,12 @@ class RoyGame extends FlameGame with HasCollisionDetection {
     if (isLoaded && showClassicDemo) circle.position = size / 2;
   }
 
+  @override
+  void onDispose() {
+    images.clearCache();
+    super.onDispose();
+  }
+
   /// Acquires [count] [SparkleParticle]s from [sparklePool], fans them out
   /// radially from [at], and adds them to the component tree. Each one
   /// returns itself to the pool automatically (via [PooledComponent])

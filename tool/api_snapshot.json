@@ -2047,6 +2047,7 @@
     "presentation/game/roy_game.dart:RoyGame.Function(String assetName): final Future<Sprite>",
     "presentation/game/roy_game.dart:RoyGame.backgroundColor(): Color",
     "presentation/game/roy_game.dart:RoyGame.new({ this.eventBus, this.enablePlayableCharacter = false, this.showClassicDemo = true, this.arenaMapFileName, this.spriteLoader, List<TerrainCollider> terrainColliders = const [], })",
+    "presentation/game/roy_game.dart:RoyGame.onDispose(): void",
     "presentation/game/roy_game.dart:RoyGame.onGameResize(Vector2 size): void",
     "presentation/game/roy_game.dart:RoyGame.onLoad(): Future<void>",
     "presentation/game/roy_game.dart:RoyGame.spawnSparkleBurst(Vector2 at, {int count = 8}): void",

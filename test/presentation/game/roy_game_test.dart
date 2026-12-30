@@ -77,6 +77,42 @@ void main() {
     }
   });
 
+  testWidgets('disposing GameWidget releases the game-owned image cache', (
+    tester,
+  ) async {
+    final game = RoyGame(showClassicDemo: false);
+    final recorder = ui.PictureRecorder();
+    Canvas(
+      recorder,
+    ).drawRect(const Rect.fromLTWH(0, 0, 8, 8), Paint()..color = Colors.white);
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(8, 8);
+    picture.dispose();
+    game.images.add('lifecycle_probe', image);
+    addTearDown(game.images.clearCache);
+    final other = RoyGame(showClassicDemo: false);
+    final otherImage = image.clone();
+    other.images.add('lifecycle_probe', otherImage);
+    addTearDown(other.images.clearCache);
+
+    await tester.pumpWidget(MaterialApp(home: GameWidget(game: game)));
+    await _settled(tester, game);
+    expect(image.debugDisposed, isFalse);
+    expect(game.images.containsKey('lifecycle_probe'), isTrue);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(
+      {
+        'cached': game.images.containsKey('lifecycle_probe'),
+        'disposed': image.debugDisposed,
+      },
+      {'cached': false, 'disposed': true},
+    );
+    expect(other.images.containsKey('lifecycle_probe'), isTrue);
+    expect(otherImage.debugDisposed, isFalse);
+  });
+
   testWidgets('builds inside a GameWidget without throwing', (tester) async {
     final game = RoyGame();
 
