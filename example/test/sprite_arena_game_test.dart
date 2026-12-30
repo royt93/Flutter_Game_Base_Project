@@ -1286,7 +1286,7 @@ void main() {
     expect(game.monsterBullets, isEmpty);
   });
 
-  testWidgets('removing the game disposes every ValueNotifier it owns', (
+  testWidgets('a removed game reattaches; disposeNotifiers frees them all', (
     tester,
   ) async {
     final game = await loadArena(tester);
@@ -1312,6 +1312,12 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
+    await tester.pumpWidget(MaterialApp(home: GameWidget(game: game)));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    game.disposeNotifiers();
     for (final entry in notifiers.entries) {
       expect(
         () => entry.value.addListener(() {}),
@@ -1319,6 +1325,26 @@ void main() {
         reason: '${entry.key} was not disposed',
       );
     }
+  });
+
+  testWidgets('disposeNotifiers while still loading does not throw', (
+    tester,
+  ) async {
+    final game = SpriteArenaGame();
+    Object? loadError;
+    await tester.runAsync(() async {
+      rootBundle.evict('assets/tiles/character_arena.tmx');
+      await tester.pumpWidget(MaterialApp(home: GameWidget(game: game)));
+      final loading = Future<void>.sync(game.toBeLoaded);
+      expect(game.isLoaded, isFalse);
+      await tester.pumpWidget(const SizedBox());
+      game.disposeNotifiers();
+      await loading
+          .timeout(const Duration(seconds: 10))
+          .catchError((Object error) => loadError = error);
+    });
+    expect(loadError, isNull);
+    expect(tester.takeException(), isNull);
   });
 
   test('arena includes visible props aligned with collision objects', () {

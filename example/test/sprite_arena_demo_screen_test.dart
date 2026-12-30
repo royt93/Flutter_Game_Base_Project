@@ -62,6 +62,20 @@ void main() {
     );
   });
 
+  testWidgets('leaving the screen disposes the game it created', (tester) async {
+    await tester.pumpWidget(
+      const GetMaterialApp(home: SpriteArenaDemoScreen()),
+    );
+    await tester.pump();
+    final game = tester
+        .widget<GameWidget<RoyGame>>(find.byType(GameWidget<RoyGame>))
+        .game! as SpriteArenaGame;
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(() => game.phase.addListener(() {}), throwsFlutterError);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('loading state locks gameplay and keeps Back available', (
     tester,
   ) async {

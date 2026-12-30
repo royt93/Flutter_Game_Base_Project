@@ -179,6 +179,8 @@ class _SpriteArenaDemoScreenState extends State<SpriteArenaDemoScreen> {
   void dispose() {
     _stopHeldFire();
     _haptics.cancel();
+    // Children are disposed first, so the GameWidget has detached the game.
+    if (widget.game == null) _game.disposeNotifiers();
     super.dispose();
   }
 

@@ -384,6 +384,8 @@ class SpriteArenaGame extends RoyGame {
     }
   }
 
+  bool _disposed = false;
+
   @override
   Future<void> onLoad() async {
     score.addListener(_onScoreChanged);
@@ -394,6 +396,8 @@ class SpriteArenaGame extends RoyGame {
         idle: await loadSprite('survivor1_gun.png'),
         attack: await loadSprite('survivor1_machine.png'),
       );
+      // The screen can be left while the assets above are still loading.
+      if (_disposed) return;
       player!.position.setValues(480, 480);
       player!.onAttack = _shoot;
       camera.viewfinder.anchor = Anchor.center;
@@ -409,7 +413,7 @@ class SpriteArenaGame extends RoyGame {
       _ready = true;
       phase.value = paused ? ArenaPhase.paused : ArenaPhase.playing;
     } catch (_) {
-      phase.value = ArenaPhase.failed;
+      if (!_disposed) phase.value = ArenaPhase.failed;
       rethrow;
     }
   }
@@ -418,6 +422,12 @@ class SpriteArenaGame extends RoyGame {
   void onRemove() {
     score.removeListener(_onScoreChanged);
     super.onRemove();
+  }
+
+  /// Disposes the notifiers this game owns. Call once, when the game will not
+  /// be shown again: a removed game may still be attached to a new widget.
+  void disposeNotifiers() {
+    _disposed = true;
     for (final notifier in <ChangeNotifier>[
       phase,
       score,
