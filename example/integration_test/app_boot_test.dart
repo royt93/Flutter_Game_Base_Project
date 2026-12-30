@@ -40,7 +40,12 @@ Future<void> _goToWidgetShowcase(WidgetTester tester) async {
   // but a different string on a device set to another supported locale
   // (e.g. "Bộ Widget" in Vietnamese) — a real difference this test hit on
   // a real device set to vi-VN. [Settings, Widget Showcase] in that order.
-  await tester.tap(find.byType(NeonButton).at(1));
+  // Home keeps its scroll position when an earlier step scrolled it, which
+  // can leave this button above the screen and the tap silently missing.
+  final showcaseButton = find.byType(NeonButton).at(1);
+  await tester.ensureVisible(showcaseButton);
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.tap(showcaseButton);
   // NeonBg's permanent Ticker never settles (CLAUDE.md) — bounded pump. Wait
   // up to 5 s more for the route (one flaky miss seen on a loaded device);
   // never tap again, a second tap would push a duplicate route.
@@ -678,8 +683,10 @@ void main() {
       player.update(0);
       player.setMoveInput(GameJoystickDirection.idle, Offset.zero);
       await tester.tap(attackBtn);
-      await tester.pump(const Duration(milliseconds: 50));
+      // The swing lasts 200 ms of real game time, so check it before pumping:
+      // one device frame pump can already outlast it.
       expect(player.isAttacking, isTrue);
+      await tester.pump(const Duration(milliseconds: 50));
       final bullets = game.world.children.whereType<ArenaBullet>().toList();
       expect(bullets, hasLength(1));
       final bulletStart = bullets.single.position.clone();
