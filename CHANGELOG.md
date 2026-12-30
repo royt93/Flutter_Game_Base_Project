@@ -1,4 +1,4 @@
-## Unreleased
+## 0.29.0
 
 - `DebugQaOverlay` (debug/profile builds only) no longer swallows taps in the top-right 48x48 corner, so a button under it works; a long press there still opens the panel. Behavior change: a long press in that corner now opens the panel instead of the covered button's own long-press action.
 - Added `RoyGame.releaseImages()` to dispose a finished game's cached images (and `flame_tiled`'s shared atlas cache). It is not called automatically, because the same game may be attached to a new `GameWidget`.
