@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
+import 'package:flame_tiled/flame_tiled.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roy_casual_kit/core/game_event_bus.dart';
@@ -25,6 +26,26 @@ Future<void> _settled(WidgetTester tester, RoyGame game) async {
   await game.toBeLoaded();
   await tester.pump();
   await tester.pump();
+}
+
+const _twoTilesetMap = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" orientation="orthogonal" width="2" height="1" tilewidth="8" tileheight="8">
+ <tileset firstgid="1" name="a" tilewidth="8" tileheight="8" tilecount="1" columns="1">
+  <image source="a.png" width="8" height="8"/>
+ </tileset>
+ <tileset firstgid="2" name="b" tilewidth="8" tileheight="8" tilecount="1" columns="1">
+  <image source="b.png" width="8" height="8"/>
+ </tileset>
+ <layer id="1" name="l" width="2" height="1"><data encoding="csv">1,2</data></layer>
+</map>''';
+
+ui.Image _square() {
+  final recorder = ui.PictureRecorder();
+  Canvas(
+    recorder,
+  ).drawRect(const Rect.fromLTWH(0, 0, 8, 8), Paint()..color = Colors.white);
+  return recorder.endRecording().toImageSync(8, 8);
 }
 
 void main() {
@@ -111,6 +132,29 @@ void main() {
     );
     expect(other.images.containsKey('lifecycle_probe'), isTrue);
     expect(otherImage.debugDisposed, isFalse);
+  });
+
+  testWidgets('a later game can load the same multi-tileset map', (
+    tester,
+  ) async {
+    TiledAtlas.clearCache();
+    addTearDown(TiledAtlas.clearCache);
+    final map = TileMapParser.parseTmx(_twoTilesetMap);
+    for (var round = 1; round <= 2; round++) {
+      final game = RoyGame(showClassicDemo: false);
+      game.images
+        ..add('a.png', _square())
+        ..add('b.png', _square());
+      addTearDown(game.images.clearCache);
+      await tester.pumpWidget(MaterialApp(home: GameWidget(game: game)));
+      await _settled(tester, game);
+      final atlas = await tester.runAsync(
+        () => TiledAtlas.fromTiledMap(map, images: game.images),
+      );
+      expect(atlas!.atlas!.debugDisposed, isFalse, reason: 'round $round');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    }
   });
 
   testWidgets('builds inside a GameWidget without throwing', (tester) async {

@@ -145,6 +145,9 @@ class RoyGame extends FlameGame with HasCollisionDetection {
   @override
   void onDispose() {
     images.clearCache();
+    // flame_tiled keeps a process-wide atlas cache holding handles to the
+    // images just disposed; without this the next map load throws.
+    TiledAtlas.clearCache();
     super.onDispose();
   }
 
