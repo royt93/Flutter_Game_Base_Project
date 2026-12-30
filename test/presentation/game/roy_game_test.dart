@@ -98,7 +98,7 @@ void main() {
     }
   });
 
-  testWidgets('disposing GameWidget releases the game-owned image cache', (
+  testWidgets('releaseImages releases only this game\'s images', (
     tester,
   ) async {
     final game = RoyGame(showClassicDemo: false);
@@ -123,6 +123,9 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
+    // Removing the widget alone keeps them: the game may be attached again.
+    expect(image.debugDisposed, isFalse);
+    game.releaseImages();
     expect(
       {
         'cached': game.images.containsKey('lifecycle_probe'),
@@ -152,6 +155,28 @@ void main() {
         () => TiledAtlas.fromTiledMap(map, images: game.images),
       );
       expect(atlas!.atlas!.debugDisposed, isFalse, reason: 'round $round');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      game.releaseImages();
+    }
+  });
+
+  testWidgets('a removed game can be attached again and still draws', (
+    tester,
+  ) async {
+    final game = RoyGame(showClassicDemo: false);
+    game.images.add('p.png', _square());
+    addTearDown(game.releaseImages);
+    game.add(
+      SpriteComponent(
+        sprite: Sprite(game.images.fromCache('p.png')),
+        size: Vector2.all(8),
+      ),
+    );
+    for (var round = 1; round <= 2; round++) {
+      await tester.pumpWidget(MaterialApp(home: GameWidget(game: game)));
+      await _settled(tester, game);
+      expect(tester.takeException(), isNull, reason: 'round $round');
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
     }

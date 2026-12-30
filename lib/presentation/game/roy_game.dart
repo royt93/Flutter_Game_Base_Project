@@ -142,13 +142,14 @@ class RoyGame extends FlameGame with HasCollisionDetection {
     if (isLoaded && showClassicDemo) circle.position = size / 2;
   }
 
-  @override
-  void onDispose() {
+  /// Disposes every image this game cached, for a game that will not be shown
+  /// again. Not done automatically: Flame allows the same game to be attached
+  /// to a new `GameWidget`, and its components still draw those images.
+  /// Also clears `flame_tiled`'s process-wide atlas cache, which keeps handles
+  /// to them.
+  void releaseImages() {
     images.clearCache();
-    // flame_tiled keeps a process-wide atlas cache holding handles to the
-    // images just disposed; without this the next map load throws.
     TiledAtlas.clearCache();
-    super.onDispose();
   }
 
   /// Acquires [count] [SparkleParticle]s from [sparklePool], fans them out
